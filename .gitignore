@@ -1,0 +1,13 @@
+ponte.config.json
+ponte.estado.json
+ponte.timers.json
+ponte.automacoes.json
+ponte.historico.json
+ponte.energia.json
+ponte.google-tokens.json
+.env
+.env.local
+node_modules/
+*.zip
+*.apk
+APK/

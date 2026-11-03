@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b10">
+<title>Hub de Casa Inteligente</title>
+<meta name="description" content="Painel de controle para casa inteligente com Inteligência Artificial, automações e integração com Roku, eWeLink, Tuya, IFTTT e Google Home.">
+<meta property="og:title" content="Hub de Casa Inteligente">
+<meta property="og:description" content="Painel de controle para casa inteligente com Inteligência Artificial, automações e integração com Roku, eWeLink, Tuya, IFTTT e Google Home.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0b10;
+  --surface:rgba(23, 25, 34, 0.55);
+  --surface-2:rgba(31, 34, 48, 0.7);
+  --line:rgba(255, 255, 255, 0.08);
+  --brand:#e0ad38;
+  --iris:#8a43f2;
+  --cyan:#00c0d8;
+  --pulse:#fb475e;
+  --ok:#35d39a;
+  --text:#f2f4f8;
+  --muted:#868ea3;
+  --radius:24px;
+  --radius-sm:14px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background-color: var(--bg);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(138, 67, 242, 0.09), transparent 30%),
+    radial-gradient(circle at 90% 80%, rgba(0, 192, 216, 0.09), transparent 30%),
+    radial-gradient(circle at 50% 100%, rgba(224, 173, 56, 0.05), transparent 40%);
+  color:var(--text);
+  font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  font-size:16px;line-height:1.45;
+  padding:18px;display:flex;flex-direction:column;gap:16px;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:8px}
+
+/* ---------- Cabeçalho ---------- */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.clock{display:flex;flex-direction:column;line-height:1; text-shadow: 0 4px 20px rgba(0,0,0,0.5);}
+.clock .hh{font-size:clamp(3rem,9vw,5.5rem);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.clock .hh small{font-size:.35em;font-weight:400;color:var(--cyan);margin-left:.15em;letter-spacing:0}
+.clock .dd{font-size:1.05rem;color:var(--muted);margin-top:8px}
+.top-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+
+.weather{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:12px 16px;min-width:170px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);}
+.weather .ico{font-size:2rem;line-height:1; filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));}
+.weather .t{font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
+.weather .desc{font-size:.85rem;color:var(--muted)}
+
+.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--text);
+  width:52px;height:52px;border-radius:50%;font-size:1.25rem;display:flex;align-items:center;justify-content:center;
+  transition:all .3s cubic-bezier(0.4, 0, 0.2, 1); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);}
+.icon-btn:hover{border-color:var(--cyan); transform: scale(1.05); box-shadow: 0 0 15px rgba(0, 192, 216, 0.2);}
+.mic{width:66px;height:66px;font-size:1.6rem;border:2px solid var(--iris);color:var(--iris); box-shadow: 0 0 15px rgba(138,67,242,.2);}
+.mic:hover{background:var(--iris); color:#fff;}
+.mic.listening{background:var(--iris);color:#fff;animation:mic 1.4s infinite}
+@keyframes mic{0%{box-shadow:0 0 0 0 rgba(138,67,242,.6)}70%{box-shadow:0 0 0 16px rgba(138,67,242,0)}100%{box-shadow:0 0 0 0 rgba(138,67,242,0)}}
+
+/* ---------- Barra de Prompt IA (Spotlight) ---------- */
+.ai-bar{
+  display:flex;align-items:center;gap:12px;
+  background:linear-gradient(90deg, rgba(138,67,242,0.12), rgba(0,192,216,0.12));
+  border:1px solid rgba(0, 192, 216, 0.25);
+  border-radius:var(--radius);
+  padding:8px 14px;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transition:border-color .3s, box-shadow .3s;
+}
+.ai-bar:focus-within{
+  border-color:var(--cyan);
+  box-shadow: 0 0 20px rgba(0, 192, 216, 0.25);
+}
+.ai-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--iris);color:#fff;
+  font-size:.78rem;font-weight:700;
+  padding:4px 10px;border-radius:999px;flex:none;letter-spacing:.03em;
+}
+.ai-input{
+  flex:1;background:transparent;border:0;outline:none;
+  color:var(--text);font-size:1.02rem;padding:6px 0;
+}
+.ai-input::placeholder{color:var(--muted);opacity:.75}
+.ai-send{
+  background:var(--cyan);color:#03171a;border:0;
+  width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.15rem;font-weight:700;flex:none;
+  transition:transform .2s, background .2s;
+}
+.ai-send:hover{transform:scale(1.08);background:#1be0f7}
+.ai-send:disabled{opacity:.4;transform:none}
+
+/* ---------- Cenas ---------- */
+.scenes{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.scene{display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:500;transition:all .2s}
+.scene:active{transform:scale(.94)}
+.scene:hover{border-color:var(--brand); background:rgba(224, 173, 56, 0.1); box-shadow: 0 0 12px rgba(224, 173, 56, 0.15);}
+.scene .emoji{font-size:1.15rem}
+
+/* ---------- Filtros de Cômodos ---------- */
+.room-bar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px 0}
+.room-chip{
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;font-size:.85rem;color:var(--muted);white-space:nowrap;transition:all .2s;
+}
+.room-chip:hover{border-color:var(--cyan);color:var(--text)}
+.room-chip.active{background:var(--cyan);border-color:var(--cyan);color:#03171a;font-weight:600}
+
+/* ---------- Grade ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:16px;flex:1;min-height:0}
+.devices-container{display:flex;flex-direction:column;gap:10px;min-height:0}
+.devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-content:start;
+  overflow-y:auto;padding-right:4px}
+
+.device{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;text-align:left;display:flex;flex-direction:column;gap:10px;min-height:124px;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);position:relative}
+.device:hover{transform: translateY(-3px); box-shadow: 0 8px 24px -8px rgba(0,0,0,0.5); border-color:rgba(255,255,255,0.2);}
+.device .row{display:flex;justify-content:space-between;align-items:flex-start}
+.device .ico{font-size:1.75rem;line-height:1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));}
+.device .name{font-weight:600}
+.device .meta{font-size:.82rem;color:var(--muted)}
+.device .state{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.device.on .dot{background:currentColor; box-shadow: 0 0 8px currentColor;}
+.device .body{margin-top:auto}
+
+.device-actions{display:flex;align-items:center;gap:6px}
+.device-timer-btn{
+  background:rgba(255,255,255,0.06);border:1px solid var(--line);border-radius:50%;
+  width:28px;height:28px;display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;color:var(--muted);transition:all .2s;
+}
+.device-timer-btn:hover{color:var(--cyan);border-color:var(--cyan);transform:scale(1.1)}
+.device.on .device-timer-btn{background:rgba(0,0,0,0.2);color:inherit}
+
+.device-timer-badge{
+  font-size:.72rem;background:rgba(0,192,216,0.18);border:1px solid var(--cyan);
+  color:var(--cyan);border-radius:999px;padding:2px 8px;display:inline-flex;align-items:center;
+  gap:4px;margin-top:4px;font-variant-numeric:tabular-nums;
+}
+.device.on .device-timer-badge{background:rgba(0,0,0,0.25);border-color:currentColor;color:inherit}
+
+.device.on.c-brand{background:var(--brand);border-color:var(--brand);color:#14150f;box-shadow:0 8px 32px -10px rgba(224,173,56,.65)}
+.device.on.c-cyan{background:var(--cyan);border-color:var(--cyan);color:#03171a;box-shadow:0 8px 32px -10px rgba(0,192,216,.65)}
+.device.on.c-iris{background:var(--iris);border-color:var(--iris);color:#fff;box-shadow:0 8px 32px -10px rgba(138,67,242,.7)}
+.device.on.c-pulse{background:var(--pulse);border-color:var(--pulse);color:#fff;box-shadow:0 8px 32px -10px rgba(251,71,94,.65)}
+.device.on.c-ok{background:var(--ok);border-color:var(--ok);color:#052018;box-shadow:0 8px 32px -10px rgba(53,211,154,.65)}
+.device.on .meta,.device.on .state{color:inherit;opacity:.75}
+.device.busy{opacity:.55; transform: scale(0.97);}
+
+/* ---------- Painel lateral ---------- */
+.side{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 12px 40px rgba(0,0,0,0.3);}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex:none; background: rgba(0,0,0,0.2);overflow-x:auto}
+.tab{flex:1;background:transparent;border:0;padding:14px 6px;color:var(--muted);font-weight:500;
+  border-bottom:2px solid transparent;transition:all .3s;white-space:nowrap;font-size:.9rem}
+.tab:hover{color:var(--text); background:rgba(255,255,255,0.03);}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--cyan); background:rgba(0, 192, 216, 0.05);}
+.pane{display:none;padding:16px;overflow-y:auto;flex:1;min-height:0}
+.pane.active{display:flex;flex-direction:column;gap:14px; animation: fade-in 0.3s ease;}
+@keyframes fade-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Spotify */
+.np{display:flex;gap:14px;align-items:center}
+.np img{width:72px;height:72px;border-radius:var(--radius-sm);background:var(--surface-2);object-fit:cover;flex:none}
+.np .txt{min-width:0}
+.np .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .artist{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:4px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--ok);width:0;transition:width .9s linear}
+.player{display:flex;align-items:center;justify-content:center;gap:10px}
+.player button{background:var(--surface-2);border:1px solid var(--line);border-radius:50%;width:46px;height:46px;
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.player button.main{width:58px;height:58px;background:var(--ok);border-color:var(--ok);color:#052018;font-size:1.3rem}
+.vol{display:flex;align-items:center;gap:10px}
+.vol input{flex:1;accent-color:var(--ok)}
+
+/* Roku */
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:230px;margin:0 auto}
+.dpad button,.rk{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:14px 6px;display:flex;align-items:center;justify-content:center;transition:border-color .2s,background .2s}
+.dpad button:hover,.rk:hover{border-color:var(--pulse)}
+.dpad button:active,.rk:active{background:var(--pulse);color:#fff}
+.dpad .ok{background:var(--pulse);border-color:var(--pulse);color:#fff;font-weight:600}
+.rk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.app{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;
+  display:flex;align-items:center;gap:8px;font-size:.9rem}
+.app:hover{border-color:var(--pulse)}
+
+/* Lembretes */
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--cyan);flex:none}
+.item .lb{flex:1;min-width:0}
+.item .lb.done{text-decoration:line-through;color:var(--muted)}
+.item .when{font-size:.78rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+.item .del{background:none;border:0;color:var(--muted);font-size:1rem;padding:4px}
+.item .del:hover{color:var(--pulse)}
+.empty{color:var(--muted);font-size:.9rem;padding:14px 0}
+.add{display:flex;gap:8px;flex:none}
+.add input[type=text]{flex:1;min-width:0}
+input[type=text],input[type=time],input[type=password],select,textarea{
+  background:#0a0b10;border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 13px;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--cyan);outline:none}
+.btn{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 16px;font-weight:500}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#03171a;font-weight:600}
+.btn.ghost{background:transparent}
+
+/* Painel de IA & Rotinas */
+.ai-card{
+  background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:14px;display:flex;flex-direction:column;gap:10px;
+}
+.timer-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(0,192,216,0.06);border:1px solid rgba(0,192,216,0.2);
+  border-radius:var(--radius-sm);padding:10px 14px;
+}
+.timer-item .t-info{display:flex;flex-direction:column}
+.timer-item .t-name{font-weight:600;font-size:.92rem}
+.timer-item .t-time{font-size:.8rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+
+/* Log */
+.log{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;max-height:160px;overflow-y:auto}
+.log b{color:var(--text);font-weight:500}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(6,7,11,.78);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal.open{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+.sheet h2{margin:0;font-size:1.2rem}
+.sheet .content{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:22px}
+.sheet footer{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+fieldset{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;margin:0}
+legend{padding:0 8px;color:var(--brand);font-weight:600}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:.88rem;color:var(--muted)}
+.hint{font-size:.8rem;color:var(--muted);line-height:1.5}
+.hint code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:.92em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea{min-height:190px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;line-height:1.5}
+
+/* Popup de Timer Rápido */
+.timer-popover{
+  position:fixed;background:var(--surface-2);border:1px solid var(--cyan);
+  border-radius:var(--radius-sm);padding:10px;z-index:70;box-shadow:0 12px 36px rgba(0,0,0,0.6);
+  display:flex;flex-direction:column;gap:6px;min-width:160px;backdrop-filter:blur(10px);
+}
+.timer-popover button{
+  background:transparent;border:0;text-align:left;padding:8px 10px;border-radius:8px;
+  color:var(--text);font-size:.86rem;transition:background .2s;
+}
+.timer-popover button:hover{background:rgba(0,192,216,0.15);color:var(--cyan)}
+
+/* Toast */
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;display:flex;flex-direction:column;
+  gap:8px;z-index:80;align-items:center;pointer-events:none}
+.toast{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:11px 20px;
+  font-size:.9rem;box-shadow:0 12px 30px -12px #000;animation:toast-pop .25s ease}
+@keyframes toast-pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.toast.err{border-color:var(--pulse);color:var(--pulse)}
+.toast.ok{border-color:var(--ok)}
+.toast.ai{border-color:var(--iris);color:#fff;background:rgba(30, 18, 48, 0.95)}
+
+.pill{font-size:.75rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.live{border-color:var(--ok);color:var(--ok)}
+.section-title{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--muted);flex:none}
+
+@media (max-width:900px){
+  body{padding:14px;height:auto;min-height:100%}
+  .grid{grid-template-columns:1fr;flex:none}
+  .side{min-height:440px}
+  .devices{overflow:visible}
+  .weather{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- BANNER DE AVISO PROTOCOLO FILE -->
+<div id="banner-file" style="display:none;background:rgba(251,71,94,0.14);border:1px solid var(--pulse);border-radius:var(--radius-sm);padding:12px 18px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+  <span style="font-size:.9rem;">⚠️ <strong>Servidor Local Necessário:</strong> Você abriu o arquivo diretamente (<code>file://</code>). O login do <strong>Spotify</strong> e os recursos de <strong>IA</strong> exigem o servidor local ativo. Inicie com <strong>iniciar.bat</strong> ou acesse:</span>
+  <a href="http://127.0.0.1:8099" style="background:var(--cyan);color:#03171a;padding:8px 16px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.85rem;white-space:nowrap;">Abrir em 127.0.0.1:8099 ↗</a>
+</div>
+
+<header class="top">
+  <div class="clock">
+    <div class="greeting" id="greeting" style="font-size:1.35rem; color:var(--cyan); font-weight:600; margin-bottom:-4px; text-shadow: 0 2px 10px rgba(0,192,216,0.3);">Olá</div>
+    <div class="hh" id="time">--:--</div>
+    <div class="dd" id="date">Carregando…</div>
+  </div>
+  <div class="top-right">
+    <div class="weather" id="battery-widget" style="min-width:auto; padding:12px; display:none;">
+      <span id="bat-ico" style="font-size:1.3rem;">🔋</span>
+      <span id="bat-pct" style="font-weight:600; margin-left:6px;">--%</span>
+    </div>
+    <div class="weather" id="weather" hidden>
+      <div class="ico" id="w-ico">·</div>
+      <div>
+        <div class="t" id="w-temp">--°</div>
+        <div class="desc" id="w-desc">—</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-full" title="Tela cheia" aria-label="Tela cheia">⛶</button>
+    <button class="icon-btn" id="btn-config" title="Configurações" aria-label="Configurações">⚙️</button>
+    <button class="icon-btn mic" id="btn-mic" title="Falar com o Hub (IA)" aria-label="Falar com o Hub">🎙️</button>
+  </div>
+</header>
+
+<!-- BARRA DE COMANDO INTELIGENTE (IA SPOTLIGHT) -->
+<div class="ai-bar" id="ai-bar" role="search">
+  <span class="ai-badge">✨ IA</span>
+  <input type="text" id="ai-input" class="ai-input" placeholder="Peça qualquer coisa (ex: 'desligue o ar em 20 min', 'tá calor', 'apague a sala')... (Ctrl+K)" aria-label="Comando inteligente com Inteligência Artificial">
+  <button class="ai-send" id="ai-send" title="Executar comando com IA" aria-label="Enviar comando">↵</button>
+</div>
+
+<!-- CENAS RÁPIDAS -->
+<nav class="scenes" id="scenes" aria-label="Cenas"></nav>
+
+<main class="grid">
+  <!-- COLUNA DE DISPOSITIVOS -->
+  <div class="devices-container">
+    <!-- FILTROS POR CÔMODO -->
+    <div class="room-bar" id="room-bar" role="toolbar" aria-label="Filtro de cômodos"></div>
+    <section class="devices" id="devices" aria-label="Dispositivos"></section>
+  </div>
+
+  <!-- PAINEL LATERAL -->
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-pane="music">🎵 Música</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="tv">📺 TV</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="ai">🧠 IA & Rotinas</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="notes">📝 Notas</button>
+    </div>
+
+    <!-- MÚSICA -->
+    <div class="pane active" id="pane-music" role="tabpanel">
+      <div class="section-title">
+        <span>Spotify</span>
+        <span class="pill" id="sp-status">desconectado</span>
+      </div>
+
+      <div id="sp-connected" hidden>
+        <div class="np">
+          <img id="sp-art" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+          <div class="txt">
+            <div class="title" id="sp-title">Nada tocando</div>
+            <div class="artist" id="sp-artist">Abra o Spotify em algum aparelho</div>
+            <div class="artist" id="sp-device" style="font-size:.78rem"></div>
+          </div>
+        </div>
+        <div class="bar" style="margin:14px 0"><span id="sp-bar"></span></div>
+        <div class="player">
+          <button id="sp-prev" title="Anterior">⏮</button>
+          <button id="sp-play" class="main" title="Tocar ou pausar">▶</button>
+          <button id="sp-next" title="Próxima">⏭</button>
+        </div>
+        <div class="vol" style="margin-top:14px">
+          <span>🔈</span><input type="range" id="sp-vol" min="0" max="100" value="50" aria-label="Volume do Spotify"><span id="sp-vol-n" class="pill">50</span>
+        </div>
+      </div>
+
+      <div id="sp-disconnected">
+        <p class="hint" style="margin-top:0">Conecte sua conta para ver o que está tocando e controlar a reprodução em qualquer aparelho — celular, Echo, TV. Enquanto isso, a playlist abaixo funciona normalmente.</p>
+        <button class="btn primary" id="sp-login" style="width:100%">Conectar Spotify</button>
+      </div>
+
+      <iframe id="sp-embed" title="Playlist do Spotify" style="border-radius:12px;border:0;width:100%;height:152px;margin-top:auto"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+    </div>
+
+    <!-- TV -->
+    <div class="pane" id="pane-tv" role="tabpanel">
+      <div class="section-title">
+        <span>Roku</span>
+        <span class="pill" id="roku-status">sem IP</span>
+      </div>
+
+      <div class="rk-row">
+        <button class="rk" data-key="PowerOff" title="Desligar">⏻</button>
+        <button class="rk" data-key="Back" title="Voltar">↩</button>
+        <button class="rk" data-key="Home" title="Início">🏠</button>
+        <button class="rk" data-key="InstantReplay" title="Repetir">⟲</button>
+      </div>
+
+      <div class="dpad">
+        <span></span>
+        <button data-key="Up" aria-label="Cima">▲</button>
+        <span></span>
+        <button data-key="Left" aria-label="Esquerda">◀</button>
+        <button data-key="Select" class="ok" aria-label="Selecionar">OK</button>
+        <button data-key="Right" aria-label="Direita">▶</button>
+        <span></span>
+        <button data-key="Down" aria-label="Baixo">▼</button>
+        <span></span>
+      </div>
+
+      <div class="rk-row">
+        <button class="rk" data-key="Rev" title="Voltar">⏪</button>
+        <button class="rk" data-key="Play" title="Tocar ou pausar">⏯</button>
+        <button class="rk" data-key="Fwd" title="Avançar">⏩</button>
+        <button class="rk" data-key="VolumeMute" title="Mudo">🔇</button>
+      </div>
+      <div class="rk-row">
+        <button class="rk" data-key="VolumeDown" title="Menos volume">🔉</button>
+        <button class="rk" data-key="VolumeUp" title="Mais volume" style="grid-column:span 2">🔊</button>
+        <button class="rk" data-key="Info" title="Opções">✳</button>
+      </div>
+
+      <div class="section-title" style="margin-top:4px"><span>Abrir aplicativo</span></div>
+      <div class="apps" id="roku-apps"></div>
+      <p class="hint" id="roku-hint"></p>
+    </div>
+
+    <!-- INTELIGÊNCIA & ROTINAS -->
+    <div class="pane" id="pane-ai" role="tabpanel">
+      <div class="section-title">
+        <span>Cérebro da Casa</span>
+        <span class="pill live" id="ai-engine-status">Gemini IA Ativo</span>
+      </div>
+
+      <div class="ai-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:600;font-size:.95rem;">⏱️ Sleep Timers Ativos</span>
+          <span class="pill" id="timers-count">0</span>
+        </div>
+        <div id="timers-list" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="empty" style="padding:6px 0;">Nenhum temporizador em andamento.</div>
+        </div>
+      </div>
+
+      <div class="ai-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:600;font-size:.95rem;">⚡ Automações Programadas</span>
+          <span class="pill" id="auto-count">1</span>
+        </div>
+        <div id="auto-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="ai-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:600;font-size:.95rem;">📊 Energia Estimada Hoje</span>
+          <span class="pill live" id="energy-kwh">0.00 kWh</span>
+        </div>
+        <div style="font-size:.85rem;color:var(--muted);display:flex;justify-content:space-between;">
+          <span>Custo Estimado (R$):</span>
+          <strong id="energy-cost" style="color:var(--ok);">R$ 0,00</strong>
+        </div>
+        <div id="energy-devices-list" style="font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <div class="ai-card" style="border-color:rgba(138,67,242,0.3);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:600;font-size:.95rem;">🛡️ Modo Férias / Sentinela</span>
+          <button class="btn ghost" id="btn-toggle-ferias" style="padding:4px 12px;font-size:.8rem;border-color:var(--iris);color:var(--iris);">Ativar</button>
+        </div>
+        <p class="hint" style="margin:0;font-size:.78rem;">Simula presença na casa vazia alternando luzes aleatoriamente durante a noite.</p>
+      </div>
+
+      <div class="section-title" style="margin-top:4px">
+        <span>Histórico Recente</span>
+        <button class="btn ghost" id="clear-history" style="padding:4px 10px;font-size:.8rem">limpar</button>
+      </div>
+      <div class="log" id="history-log"></div>
+    </div>
+
+    <!-- LEMBRETES -->
+    <div class="pane" id="pane-notes" role="tabpanel">
+      <div class="section-title"><span>Lembretes</span><span class="pill" id="notes-count">0</span></div>
+      <ul class="list" id="reminders"></ul>
+      <div class="add" style="margin-top:auto">
+        <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
+        <input type="time" id="new-time" style="width:118px" aria-label="Horário do lembrete">
+        <button class="btn primary" id="add-reminder">Adicionar</button>
+      </div>
+      <div class="section-title" style="margin-top:8px"><span>Atividade</span><button class="btn ghost" id="clear-log" style="padding:4px 10px;font-size:.8rem">limpar</button></div>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- CONFIGURAÇÕES -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="sheet">
+    <header>
+      <h2 id="modal-title">Configurações do Hub</h2>
+      <button class="icon-btn" id="modal-close" aria-label="Fechar">✕</button>
+    </header>
+    <div class="content">
+
+      <fieldset>
+        <legend>Casa</legend>
+        <div class="two">
+          <div class="field"><label for="cfg-nome">Nome da casa</label><input type="text" id="cfg-nome" placeholder="Casa"></div>
+          <div class="field"><label for="cfg-voz">Resposta falada</label>
+            <select id="cfg-voz"><option value="1">Ligada</option><option value="0">Desligada</option></select></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="cfg-lat">Latitude (clima)</label><input type="text" id="cfg-lat" placeholder="-23.55"></div>
+          <div class="field"><label for="cfg-lon">Longitude (clima)</label><input type="text" id="cfg-lon" placeholder="-46.63"></div>
+        </div>
+        <button class="btn" id="btn-geo" type="button">Usar minha localização</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Inteligência Artificial (Google Gemini)</legend>
+        <div class="field">
+          <label for="cfg-gemini">Chave de API do Gemini</label>
+          <input type="password" id="cfg-gemini" placeholder="Cole sua chave do Google AI Studio">
+        </div>
+        <p class="hint">Permite entender comandos naturais complexos, intenções térmicas, controle por cômodo e temporizadores inteligentes por voz ou texto. Se vazia, o hub usa o motor NLP local.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Ponte e Acesso Remoto</legend>
+        <div class="field">
+          <label for="cfg-bridge">Endereço da ponte</label>
+          <input type="text" id="cfg-bridge" placeholder="http://192.168.0.10:3000 ou https://casa.seudominio.com">
+        </div>
+        <div class="field">
+          <label for="cfg-bridge-token">Token da ponte</label>
+          <input type="password" id="cfg-bridge-token" placeholder="Token de segurança">
+        </div>
+        <p class="hint">A ponte roda em casa e executa comandos Tuya, Roku, Sonoff, IFTTT e IA para todos os aparelhos sincronizados em tempo real.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Roku</legend>
+        <div class="two">
+          <div class="field"><label for="cfg-roku">IP da TV na rede local</label><input type="text" id="cfg-roku" placeholder="192.168.0.15"></div>
+          <div class="field"><label for="cfg-roku-apps">Apps (nome:ID, separados por vírgula)</label><input type="text" id="cfg-roku-apps" placeholder="Netflix:12, YouTube:837"></div>
+        </div>
+        <button class="btn" id="btn-descobrir-roku" type="button" style="margin-top:8px;">🔍 Buscar Roku na Rede Local</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>IFTTT Webhooks</legend>
+        <div class="field">
+          <label for="cfg-ifttt">Chave do Webhooks Maker</label>
+          <input type="password" id="cfg-ifttt" placeholder="ifttt.com/maker_webhooks/settings">
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Spotify</legend>
+        <div class="field"><label for="cfg-sp-id">Client ID</label><input type="text" id="cfg-sp-id" placeholder="developer.spotify.com"></div>
+        <div class="field"><label for="cfg-sp-redirect">Redirect URI Customizado (opcional)</label><input type="text" id="cfg-sp-redirect" placeholder="Ex: http://192.168.0.179:8099 ou http://127.0.0.1:8099"></div>
+        <div class="field"><label for="cfg-sp-play">Playlist embutida (URI / ID)</label><input type="text" id="cfg-sp-play" placeholder="37i9dQZF1DXcBWIGoYBM5M"></div>
+        <p class="hint">Redirect URI atualmente em uso: <code id="cfg-redirect"></code><br>Cadastre no developer.spotify.com exatamente as opções:<br><code>http://192.168.0.179:8099</code> e <code>http://127.0.0.1:8099</code></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Dispositivos da Casa</legend>
+        <div class="field">
+          <label for="cfg-devices">Configuração em JSON</label>
+          <textarea id="cfg-devices" spellcheck="false"></textarea>
+        </div>
+        <button class="btn" id="btn-reset-devices" type="button">Restaurar lista de exemplo</button>
+      </fieldset>
+
+    </div>
+    <footer>
+      <button class="btn ghost" id="cfg-cancel">Cancelar</button>
+      <button class="btn primary" id="cfg-save">Salvar</button>
+    </footer>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+   HUB RESIDENCIAL INTELIGENTE
+   ========================================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+const DEVICES_EXEMPLO = [
+  { nome:'Luz da sala',      local:'Sala',    icone:'💡', cor:'brand', via:'ifttt',   on:'luz_sala_on',  off:'luz_sala_off' },
+  { nome:'Ar condicionado',  local:'Quarto',  icone:'❄️', cor:'cyan',  via:'ifttt',   on:'ar_on',        off:'ar_off' },
+  { nome:'Abajur',           local:'Quarto',  icone:'🛏️', cor:'iris',  via:'ewelink', ip:'192.168.0.32', deviceid:'1000a74e04' },
+  { nome:'TV da sala',       local:'Sala',    icone:'📺', cor:'pulse', via:'roku',    on:'PowerOn',      off:'PowerOff' },
+  { nome:'Cafeteira',        local:'Cozinha', icone:'☕', cor:'ok',    via:'tuya',    id:'COLE_O_DEVICE_ID', codigo:'switch_1' },
+  { nome:'Umidificador',     local:'Quarto',  icone:'💧', cor:'cyan',  via:'simulado' }
+];
+
+const PADRAO = {
+  nome:'Casa', voz:true, lat:'', lon:'',
+  gemini:'',
+  ifttt:'', roku:'', rokuApps:'Netflix:12, YouTube:837, Prime Video:13, Disney+:291097',
+  bridge:'', bridgeToken:'', spotifyId:'1e6afdb492a34b4ebf17d6da359ae942', spotifyRedirect:'', playlist:'37i9dQZF1DXcBWIGoYBM5M',
+  devices: DEVICES_EXEMPLO
+};
+
+let CFG = carregarConfig();
+let comodoAtivo = 'Todos';
+let timersAtivos = [];
+let automacoesAtivas = [];
+
+function carregarConfig(){
+  try {
+    const salvo = JSON.parse(localStorage.getItem('hub_cfg') || '{}');
+    const cfg = Object.assign({}, PADRAO, salvo);
+    if (!cfg.bridge && window.location && location.origin && location.protocol.startsWith('http')) {
+      cfg.bridge = location.origin;
+    }
+    if (window.__PONTE_CONFIG__) {
+      if (!cfg.bridgeToken && window.__PONTE_CONFIG__.token) cfg.bridgeToken = window.__PONTE_CONFIG__.token;
+      if (!cfg.ifttt && window.__PONTE_CONFIG__.ifttt) cfg.ifttt = window.__PONTE_CONFIG__.ifttt;
+      if (!cfg.roku && window.__PONTE_CONFIG__.roku) cfg.roku = window.__PONTE_CONFIG__.roku;
+    }
+    return cfg;
+  } catch { return { ...PADRAO }; }
+}
+function salvarConfig(){ localStorage.setItem('hub_cfg', JSON.stringify(CFG)); }
+
+/* ---------- UTILIDADES ---------- */
+function toast(msg, tipo = ''){
+  const el = document.createElement('div');
+  el.className = 'toast ' + tipo;
+  el.textContent = msg;
+  $('#toasts').append(el);
+  setTimeout(() => el.remove(), 3400);
+}
+
+function registrar(msg){
+  const hora = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  const linha = document.createElement('div');
+  linha.innerHTML = '<b>' + hora + '</b> · ' + msg;
+  const log = $('#log');
+  if (log) {
+    log.prepend(linha);
+    while (log.children.length > 40) log.lastChild.remove();
+  }
+  const hlog = $('#history-log');
+  if (hlog) {
+    const cl = linha.cloneNode(true);
+    hlog.prepend(cl);
+    while (hlog.children.length > 40) hlog.lastChild.remove();
+  }
+}
+
+function falar(texto){
+  if (!CFG.voz || !window.speechSynthesis) return;
+  const f = new SpeechSynthesisUtterance(texto);
+  f.lang = 'pt-BR'; f.rate = 1.05;
+  speechSynthesis.cancel(); speechSynthesis.speak(f);
+}
+const semAcento = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* ---------- RELÓGIO E CLIMA ---------- */
+function relogio(){
+  const agora = new Date();
+  const [h, m] = agora.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }).split(':');
+  $('#time').innerHTML = h + ':' + m + '<small>' + String(agora.getSeconds()).padStart(2, '0') + '</small>';
+  const d = agora.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
+  $('#date').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+  
+  const hora = agora.getHours();
+  let saudacao = 'Boa noite';
+  if(hora >= 5 && hora < 12) saudacao = 'Bom dia';
+  else if(hora >= 12 && hora < 18) saudacao = 'Boa tarde';
+  if($('#greeting')) $('#greeting').textContent = saudacao + ', ' + (CFG.nome || 'Casa');
+}
+setInterval(relogio, 1000); relogio();
+
+if(navigator.getBattery) {
+  navigator.getBattery().then(bat => {
+    const updateBat = () => {
+      $('#battery-widget').style.display = 'flex';
+      $('#bat-pct').textContent = Math.round(bat.level * 100) + '%';
+      $('#bat-ico').textContent = bat.charging ? '⚡' : (bat.level < 0.2 ? '🪫' : '🔋');
+      $('#bat-ico').style.color = bat.charging ? 'var(--cyan)' : (bat.level < 0.2 ? 'var(--pulse)' : 'var(--ok)');
+    };
+    updateBat();
+    bat.addEventListener('levelchange', updateBat);
+    bat.addEventListener('chargingchange', updateBat);
+  });
+}
+
+const CLIMA = {
+  0:['☀️','Céu limpo'], 1:['🌤️','Poucas nuvens'], 2:['⛅','Parcialmente nublado'], 3:['☁️','Nublado'],
+  45:['🌫️','Neblina'], 48:['🌫️','Neblina'], 51:['🌦️','Garoa'], 53:['🌦️','Garoa'], 55:['🌦️','Garoa forte'],
+  61:['🌧️','Chuva fraca'], 63:['🌧️','Chuva'], 65:['🌧️','Chuva forte'], 71:['🌨️','Neve'], 73:['🌨️','Neve'],
+  80:['🌦️','Pancadas'], 81:['🌦️','Pancadas'], 82:['⛈️','Pancadas fortes'], 95:['⛈️','Tempestade']
+};
+async function clima(){
+  if (!CFG.lat || !CFG.lon) { $('#weather').hidden = true; return; }
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + CFG.lat + '&longitude=' + CFG.lon +
+              '&current=temperature_2m,weather_code&timezone=auto';
+    const r = await fetch(u);
+    const d = await r.json();
+    const [ico, desc] = CLIMA[d.current.weather_code] || ['🌡️', 'Tempo'];
+    $('#w-ico').textContent = ico;
+    $('#w-temp').textContent = Math.round(d.current.temperature_2m) + '°';
+    $('#w-desc').textContent = desc;
+    $('#weather').hidden = false;
+  } catch { $('#weather').hidden = true; }
+}
+clima(); setInterval(clima, 15 * 60 * 1000);
+
+/* ---------- ADAPTADORES ---------- */
+const Adaptadores = {
+  async ifttt(evento){
+    if (CFG.bridge){
+      return this.ponteComando({ acao:'ifttt', evento });
+    }
+    if (!CFG.ifttt) throw new Error('Configure a chave do IFTTT');
+    await fetch('https://maker.ifttt.com/trigger/' + evento + '/with/key/' + CFG.ifttt, { mode:'no-cors' });
+    return 'IFTTT · ' + evento;
+  },
+  async ewelink(ip, deviceid, ligado){
+    await fetch('http://' + ip + ':8081/zeroconf/switch', {
+      method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' },
+      body: JSON.stringify({ deviceid, data:{ switch: ligado ? 'on' : 'off' } })
+    });
+    return 'eWeLink · ' + deviceid;
+  },
+  async roku(tecla){
+    if (CFG.bridge){
+      const r = await fetch(CFG.bridge.replace(/\/$/, '') + '/api/roku', {
+        method:'POST',
+        headers: Object.assign({ 'Content-Type':'application/json' },
+                 CFG.bridgeToken ? { Authorization:'Bearer ' + CFG.bridgeToken } : {}),
+        body: JSON.stringify({ tecla })
+      });
+      if (r.ok) return 'Roku · ' + tecla;
+    }
+    if (!CFG.roku) throw new Error('Informe o IP da Roku');
+    const rota = /^\d+$/.test(String(tecla)) ? 'launch/' : 'keypress/';
+    await fetch('http://' + CFG.roku + ':8060/' + rota + tecla, { method:'POST', mode:'no-cors' });
+    return 'Roku · ' + tecla;
+  },
+  async ponte(id, acao){
+    if (!CFG.bridge) throw new Error('Configure a URL da ponte');
+    const r = await fetch(CFG.bridge.replace(/\/$/, '') + '/api/comando', {
+      method:'POST',
+      headers: Object.assign({ 'Content-Type':'application/json' },
+               CFG.bridgeToken ? { Authorization:'Bearer ' + CFG.bridgeToken } : {}),
+      body: JSON.stringify({ dispositivo: id, acao })
+    });
+    if (!r.ok) throw new Error('Ponte respondeu ' + r.status);
+    const d = await r.json();
+    return d.via || 'Ponte';
+  },
+  async url(endereco){
+    await fetch(endereco, { mode:'no-cors' });
+    return 'Webhook';
+  }
+};
+
+async function acionar(dev, ligar){
+  if (CFG.bridge){
+    return Adaptadores.ponte(dev.nome, ligar ? 'on' : 'off');
+  }
+  switch (dev.via){
+    case 'ifttt':   return Adaptadores.ifttt(ligar ? dev.on : (dev.off || dev.on));
+    case 'ewelink': return Adaptadores.ewelink(dev.ip, dev.deviceid, ligar);
+    case 'roku':    return Adaptadores.roku(ligar ? (dev.on || 'PowerOn') : (dev.off || 'PowerOff'));
+    case 'url':     return Adaptadores.url(ligar ? dev.on : dev.off);
+    default:        return 'Simulado';
+  }
+}
+
+/* ---------- DISPOSITIVOS E CÔMODOS ---------- */
+let estados = JSON.parse(localStorage.getItem('hub_estados') || '{}');
+
+function desenharComodos(){
+  const bar = $('#room-bar');
+  if (!bar) return;
+  const comodos = ['Todos', ...new Set(CFG.devices.map(d => d.local || 'Outros').filter(Boolean))];
+  bar.innerHTML = '';
+  comodos.forEach(comodo => {
+    const btn = document.createElement('button');
+    btn.className = 'room-chip' + (comodo === comodoAtivo ? ' active' : '');
+    btn.textContent = comodo;
+    btn.addEventListener('click', () => {
+      comodoAtivo = comodo;
+      desenharComodos();
+      desenharDispositivos();
+    });
+    bar.append(btn);
+  });
+}
+
+function desenharDispositivos(){
+  const alvo = $('#devices');
+  alvo.innerHTML = '';
+  const filtrados = comodoAtivo === 'Todos'
+    ? CFG.devices
+    : CFG.devices.filter(d => (d.local || 'Outros') === comodoAtivo);
+
+  filtrados.forEach((dev) => {
+    const realIndex = CFG.devices.indexOf(dev);
+    const ligado = !!estados[dev.nome];
+    const card = document.createElement('div');
+    card.className = 'device c-' + (dev.cor || 'brand') + (ligado ? ' on' : '');
+    card.dataset.i = realIndex;
+
+    const timer = timersAtivos.find(t => t.dispositivo === dev.nome);
+    let timerBadge = '';
+    if (timer){
+      const segRestantes = Math.max(0, Math.round((timer.alvo - Date.now()) / 1000));
+      const m = Math.floor(segRestantes / 60);
+      const s = segRestantes % 60;
+      timerBadge = `<div class="device-timer-badge" title="Sleep timer ativo">⏳ ${m}:${String(s).padStart(2,'0')}</div>`;
+    }
+
+    card.innerHTML =
+      '<div class="row">' +
+        '<span class="ico">' + (dev.icone || '🔌') + '</span>' +
+        '<div class="device-actions">' +
+          '<button class="device-timer-btn" title="Programar desligamento" aria-label="Timer">⏱️</button>' +
+          '<span class="meta">' + (dev.local || '') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="body">' +
+        '<div class="name">' + dev.nome + '</div>' +
+        '<div class="state"><span class="dot"></span>' + (ligado ? 'Ligado' : 'Desligado') + '</div>' +
+        timerBadge +
+      '</div>';
+
+    card.querySelector('.device-timer-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      abrirMenuTimer(dev, e);
+    });
+
+    card.addEventListener('click', () => alternar(realIndex));
+    alvo.append(card);
+  });
+}
+
+async function alternar(i, forcar){
+  const dev = CFG.devices[i];
+  if (!dev) return;
+  const ligar = forcar === undefined ? !estados[dev.nome] : forcar;
+  const card = $('.device[data-i="' + i + '"]');
+  if (card) card.classList.add('busy');
+  try {
+    const onde = await acionar(dev, ligar);
+    estados[dev.nome] = ligar;
+    localStorage.setItem('hub_estados', JSON.stringify(estados));
+    desenharDispositivos();
+    registrar(dev.nome + ' → ' + (ligar ? 'ligado' : 'desligado') + ' · ' + onde);
+  } catch (e){
+    toast(dev.nome + ': ' + e.message, 'err');
+    registrar('falhou · ' + dev.nome + ' · ' + e.message);
+    if (card) card.classList.remove('busy');
+  }
+}
+
+/* Menu Flutuante de Timer */
+let popoverAtivo = null;
+function abrirMenuTimer(dev, event){
+  if (popoverAtivo) { popoverAtivo.remove(); popoverAtivo = null; }
+  const pop = document.createElement('div');
+  pop.className = 'timer-popover';
+  pop.innerHTML = `
+    <div style="font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 8px;">TIMER: ${dev.nome}</div>
+    <button data-min="15">Desligar em 15 min</button>
+    <button data-min="30">Desligar em 30 min</button>
+    <button data-min="60">Desligar em 1 hora</button>
+    <button data-min="cancel" style="color:var(--pulse);">Cancelar timer</button>
+  `;
+
+  const rect = event.target.getBoundingClientRect();
+  pop.style.top = (rect.bottom + 6) + 'px';
+  pop.style.left = Math.min(window.innerWidth - 180, Math.max(10, rect.left - 60)) + 'px';
+
+  pop.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', async () => {
+      const min = b.dataset.min;
+      if (min === 'cancel'){
+        const t = timersAtivos.find(x => x.dispositivo === dev.nome);
+        if (t) cancelarTimer(t.id);
+        toast('Timer cancelado');
+      } else {
+        criarTimer(dev.nome, 'off', Number(min));
+        toast(`Desligamento agendado para ${min} min!`, 'ok');
+      }
+      pop.remove(); popoverAtivo = null;
+    });
+  });
+
+  document.body.append(pop);
+  popoverAtivo = pop;
+
+  const fechar = (e) => {
+    if (!pop.contains(e.target) && e.target !== event.target){
+      pop.remove(); popoverAtivo = null;
+      document.removeEventListener('click', fechar);
+    }
+  };
+  setTimeout(() => document.addEventListener('click', fechar), 10);
+}
+
+async function criarTimer(dispositivo, acao, minutos){
+  if (!CFG.bridge) {
+    toast('Conecte a ponte para usar temporizadores em segundo plano', 'err');
+    return;
+  }
+  try {
+    const r = await fetch(CFG.bridge.replace(/\/$/, '') + '/api/timer', {
+      method:'POST',
+      headers: Object.assign({ 'Content-Type':'application/json' },
+               CFG.bridgeToken ? { Authorization:'Bearer ' + CFG.bridgeToken } : {}),
+      body: JSON.stringify({ dispositivo, acao, minutos })
+    });
+    if (r.ok){
+      const d = await r.json();
+      if (d.timer) {
+        timersAtivos.push(d.timer);
+        desenharTimers();
+        desenharDispositivos();
+      }
+    }
+  } catch {}
+}
+
+async function cancelarTimer(id){
+  if (!CFG.bridge) return;
+  try {
+    await fetch(CFG.bridge.replace(/\/$/, '') + '/api/timer', {
+      method:'DELETE',
+      headers: Object.assign({ 'Content-Type':'application/json' },
+               CFG.bridgeToken ? { Authorization:'Bearer ' + CFG.bridgeToken } : {}),
+      body: JSON.stringify({ id })
+    });
+    timersAtivos = timersAtivos.filter(t => t.id !== id);
+    desenharTimers();
+    desenharDispositivos();
+  } catch {}
+}
+
+function desenharTimers(){
+  const alvo = $('#timers-list');
+  const count = $('#timers-count');
+  if (count) count.textContent = timersAtivos.length;
+  if (!alvo) return;
+  if (!timersAtivos.length){
+    alvo.innerHTML = '<div class="empty" style="padding:6px 0;">Nenhum temporizador em andamento.</div>';
+    return;
+  }
+  alvo.innerHTML = '';
+  timersAtivos.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'timer-item';
+    const segRestantes = Math.max(0, Math.round((t.alvo - Date.now()) / 1000));
+    const m = Math.floor(segRestantes / 60);
+    const s = segRestantes % 60;
+    el.innerHTML = `
+      <div class="t-info">
+        <span class="t-name">${t.dispositivo} (${t.acao === 'on' ? 'Ligar' : 'Desligar'})</span>
+        <span class="t-time">Faltam ${m}m ${String(s).padStart(2,'0')}s</span>
+      </div>
+      <button class="btn ghost del" style="padding:4px 8px;color:var(--pulse);" title="Cancelar">✕</button>
+    `;
+    el.querySelector('.del').addEventListener('click', () => cancelarTimer(t.id));
+    alvo.append(el);
+  });
+}
+
+function desenharAutomacoes(){
+  const alvo = $('#auto-list');
+  const count = $('#auto-count');
+  if (count) count.textContent = automacoesAtivas.length;
+  if (!alvo) return;
+  alvo.innerHTML = '';
+  automacoesAtivas.forEach(a => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <input type="checkbox" ${a.ativo ? 'checked' : ''} aria-label="Ativar automação">
+      <div class="lb" style="display:flex;flex-direction:column;">
+        <span style="font-weight:600;font-size:.9rem;">${a.nome}</span>
+        <span style="font-size:.78rem;color:var(--muted);">${a.hora ? 'Todos os dias às ' + a.hora : ''} → ${a.alvo}</span>
+      </div>
+    `;
+    el.querySelector('input').addEventListener('change', async (e) => {
+      a.ativo = e.target.checked;
+      salvarAutomacoesRemotas();
+    });
+    alvo.append(el);
+  });
+}
+
+async function salvarAutomacoesRemotas(){
+  if (!CFG.bridge) return;
+  try {
+    await fetch(CFG.bridge.replace(/\/$/, '') + '/api/automacoes', {
+      method:'POST',
+      headers: Object.assign({ 'Content-Type':'application/json' },
+               CFG.bridgeToken ? { Authorization:'Bearer ' + CFG.bridgeToken } : {}),
+      body: JSON.stringify({ automacoes: automacoesAtivas })
+    });
+  } catch {}
+}
+
+setInterval(() => {
+  if (timersAtivos.length > 0){
+    desenharTimers();
+    desenharDispositivos();
+  }
+}, 1000);
+
+/* ---------- CENAS ---------- */
+const CENAS = [
+  { nome:'Bom dia', emoji:'🌅', fazer: async () => {
+      await ligarPorLocal('Sala', true); await ligarPorLocal('Cozinha', true);
+      Spotify.tocar(); falar('Bom dia! Luzes acesas e música no ar.');
+  }},
+  { nome:'Modo cinema', emoji:'🎬', fazer: async () => {
+      await ligarPorLocal('Sala', false);
+      await Adaptadores.roku('PowerOn').catch(() => {});
+      Spotify.pausar(); falar('Modo cinema.');
+  }},
+  { nome:'Boa noite', emoji:'🌙', fazer: async () => {
+      await tudo(false); Spotify.pausar(); falar('Boa noite. Desligando tudo.');
+  }},
+  { nome:'Sair', emoji:'🚪', fazer: async () => {
+      await tudo(false); Spotify.pausar();
+      await Adaptadores.roku('PowerOff').catch(() => {});
+      falar('Casa desligada. Até logo.');
+  }},
+  { nome:'Tudo ligado', emoji:'⚡', fazer: () => tudo(true) }
+];
+
+async function tudo(ligar){
+  for (let i = 0; i < CFG.devices.length; i++){
+    if (estados[CFG.devices[i].nome] !== ligar) await alternar(i, ligar);
+  }
+}
+async function ligarPorLocal(local, ligar){
+  for (let i = 0; i < CFG.devices.length; i++){
+    if (semAcento(CFG.devices[i].local) === semAcento(local) && estados[CFG.devices[i].nome] !== ligar){
+      await alternar(i, ligar);
+    }
+  }
+}
+function desenharCenas(){
+  const alvo = $('#scenes'); alvo.innerHTML = '';
+  CENAS.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'scene';
+    b.innerHTML = '<span class="emoji">' + c.emoji + '</span>' + c.nome;
+    b.addEventListener('click', async () => {
+      registrar('cena · ' + c.nome);
+      toast('Cena ' + c.nome);
+      try { await c.fazer(); } catch (e){ toast(e.message, 'err'); }
+    });
+    alvo.append(b);
+  });
+}
+
+/* ---------- ROKU ---------- */
+function roku(tecla){
+  Adaptadores.roku(tecla)
+    .then(r => registrar(r))
+    .catch(e => toast(e.message, 'err'));
+}
+$$('[data-key]').forEach(b => b.addEventListener('click', () => roku(b.dataset.key)));
+
+function desenharRoku(){
+  $('#roku-status').textContent = CFG.roku || 'sem IP';
+  $('#roku-status').className = 'pill' + (CFG.roku ? ' live' : '');
+  $('#roku-hint').textContent = CFG.roku
+    ? 'Comandos enviados à Roku na rede local.'
+    : 'Informe o IP da Roku em ⚙️ Configurações para ativar o controle.';
+  const alvo = $('#roku-apps'); alvo.innerHTML = '';
+  (CFG.rokuApps || '').split(',').map(s => s.trim()).filter(Boolean).forEach(par => {
+    const [nome, id] = par.split(':').map(s => (s || '').trim());
+    if (!nome || !id) return;
+    const b = document.createElement('button');
+    b.className = 'app';
+    b.innerHTML = '<span>▶</span>' + nome;
+    b.addEventListener('click', () => roku(id));
+    alvo.append(b);
+  });
+}
+
+/* ---------- SPOTIFY ---------- */
+const Spotify = {
+  token: null, expira: 0, refresh: null, tocando: false, timer: null,
+  redirect(){
+    if (CFG.spotifyRedirect && CFG.spotifyRedirect.trim()){
+      return CFG.spotifyRedirect.trim();
+    }
+    if (location.protocol === 'file:' || !location.origin || location.origin === 'null'){
+      return 'http://127.0.0.1:8099';
+    }
+    if (location.hostname === '192.168.0.179') {
+      return 'http://192.168.0.179:8099';
+    }
+    return 'http://127.0.0.1:8099';
+  },
+
+  async iniciar(){
+    this.token   = localStorage.getItem('sp_token');
+    this.refresh = localStorage.getItem('sp_refresh');
+    this.expira  = +(localStorage.getItem('sp_expira') || 0);
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('code')) { await this.trocarCodigo(params.get('code')); }
+    else if (params.get('error')) { toast('Spotify: acesso negado', 'err'); history.replaceState({}, '', this.redirect()); }
+
+    if (this.token && Date.now() < this.expira) this.conectado();
+    else if (this.refresh) this.renovarToken();
+  },
+
+  async entrar(){
+    if (location.protocol === 'file:'){
+      toast('Abra por http://127.0.0.1:8099 para conectar ao Spotify!', 'err');
+      const ir = confirm('O Spotify exige que o Hub seja servido por um servidor web (http://127.0.0.1:8099) e rejeita o protocolo file:// por segurança.\n\nDeseja abrir http://127.0.0.1:8099 agora?\n\n(Lembre-se de iniciar a ponte dando 2 cliques em "iniciar.bat" ou rodando "node server.js")');
+      if (ir) window.location.href = 'http://127.0.0.1:8099';
+      return;
+    }
+    if (!CFG.spotifyId) { toast('Configure o Client ID do Spotify em ⚙️', 'err'); return; }
+    const verifier = crypto.randomUUID() + crypto.randomUUID();
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
+      .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+
+    const redirectAlvo = this.redirect();
+    localStorage.setItem('sp_verifier', verifier);
+    localStorage.setItem('sp_redirect_usado', redirectAlvo);
+    const escopos = 'user-read-playback-state user-modify-playback-state user-read-currently-playing';
+    const url = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({
+      client_id: CFG.spotifyId,
+      response_type: 'code',
+      redirect_uri: redirectAlvo,
+      scope: escopos,
+      code_challenge_method: 'S256',
+      code_challenge: challenge
+    });
+    location.href = url;
+  },
+
+  async trocarCodigo(codigo){
+    const verifier = localStorage.getItem('sp_verifier') || '';
+    const redirectUsado = localStorage.getItem('sp_redirect_usado') || this.redirect();
+    history.replaceState({}, '', location.pathname);
+    try {
+      const r = await fetch('https://accounts.spotify.com/api/token', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: CFG.spotifyId, grant_type:'authorization_code',
+          code: codigo, redirect_uri: redirectUsado, code_verifier: verifier
+        })
+      });
+      const d = await r.json();
+      if (d.access_token) {
+        this.guardarTokens(d);
+        toast('Spotify conectado com sucesso!', 'ok');
+      } else {
+        const msg = d.error_description || d.error || 'falha no login';
+        toast('Spotify: ' + msg, 'err');
+        registrar('Spotify erro: ' + msg);
+        console.error('Spotify token error:', d);
+      }
+    } catch (err){
+      toast('Spotify: erro de rede (' + err.message + ')', 'err');
+    }
+  },
+
+  guardarTokens(d){
+    this.token = d.access_token;
+    this.expira = Date.now() + (d.expires_in - 60) * 1000;
+    localStorage.setItem('sp_token', this.token);
+    localStorage.setItem('sp_expira', this.expira);
+    if (d.refresh_token){
+      this.refresh = d.refresh_token;
+      localStorage.setItem('sp_refresh', this.refresh);
+    }
+    this.conectado();
+  },
+
+  async renovarToken(){
+    if (!this.refresh) return;
+    try {
+      const r = await fetch('https://accounts.spotify.com/api/token', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: CFG.spotifyId, grant_type:'refresh_token', refresh_token: this.refresh
+        })
+      });
+      const d = await r.json();
+      if (d.access_token) this.guardarTokens(d);
+    } catch {}
+  },
+
+  conectado(){
+    $('#sp-connected').hidden = false;
+    $('#sp-disconnected').hidden = true;
+    $('#sp-status').textContent = 'conectado';
+    $('#sp-status').className = 'pill live';
+    this.atualizar();
+    if (!this.timer) this.timer = setInterval(() => this.atualizar(), 3000);
+  },
+
+  async api(caminho, metodo = 'GET', corpo){
+    if (!this.token) throw new Error('Não conectado ao Spotify');
+    if (Date.now() >= this.expira) await this.renovarToken();
+    const r = await fetch('https://api.spotify.com/v1' + caminho, {
+      method: metodo,
+      headers: { Authorization:'Bearer ' + this.token, 'Content-Type':'application/json' },
+      body: corpo ? JSON.stringify(corpo) : undefined
+    });
+    if (r.status === 204) return null;
+    if (!r.ok) throw new Error('Spotify ' + r.status);
+    return r.json();
+  },
+
+  async atualizar(){
+    try {
+      const d = await this.api('/me/player');
+      if (!d || !d.item){
+        $('#sp-title').textContent = 'Nada tocando';
+        $('#sp-artist').textContent = 'Abra o Spotify em algum aparelho';
+        $('#sp-device').textContent = '';
+        $('#sp-bar').style.width = '0%';
+        this.tocando = false;
+        $('#sp-play').textContent = '▶';
+        return;
+      }
+      this.tocando = d.is_playing;
+      $('#sp-play').textContent = d.is_playing ? '⏸' : '▶';
+      $('#sp-title').textContent = d.item.name;
+      $('#sp-artist').textContent = d.item.artists.map(a => a.name).join(', ');
+      $('#sp-device').textContent = (d.device ? 'Tocando em ' + d.device.name : '');
+      const pct = Math.min(100, Math.round((d.progress_ms / d.item.duration_ms) * 100));
+      $('#sp-bar').style.width = pct + '%';
+      if (d.item.album && d.item.album.images && d.item.album.images[0]){
+        $('#sp-art').src = d.item.album.images[0].url;
+      }
+    } catch {}
+  },
+
+  comando(fn, ok){
+    return this.api(fn.caminho, fn.metodo)
+      .then(() => { registrar('Spotify · ' + ok); setTimeout(() => this.atualizar(), 400); })
+      .catch(e => toast(e.message, 'err'));
+  },
+  tocar(){  return this.comando({ caminho:'/me/player/play',  metodo:'PUT'  }, 'tocar'); },
+  pausar(){ return this.comando({ caminho:'/me/player/pause', metodo:'PUT'  }, 'pausar'); },
+  proxima(){return this.comando({ caminho:'/me/player/next',  metodo:'POST' }, 'próxima'); },
+  anterior(){return this.comando({ caminho:'/me/player/previous', metodo:'POST' }, 'anterior'); },
+  alternarPlay(){ return this.tocando ? this.pausar() : this.tocar(); },
+  volume(v){ return this.api('/me/player/volume?volume_percent=' + v, 'PUT').catch(e => toast(e.message, 'err')); }
+};
+
+$('#sp-login').addEventListener('click', () => Spotify.entrar());
+$('#sp-play').addEventListener('click',  () => Spotify.alternarPlay());
+$('#sp-next').addEventListener('click',  () => Spotify.proxima());
+$('#sp-prev').addEventListener('click',  () => Spotify.anterior());
+$('#sp-vol').addEventListener('change', e => { $('#sp-vol-n').textContent = e.target.value; Spotify.volume(e.target.value); });
+$('#sp-vol').addEventListener('input',  e => { $('#sp-vol-n').textContent = e.target.value; });
+
+/* ---------- LEMBRETES ---------- */
+let lembretes = JSON.parse(localStorage.getItem('hub_lembretes') || 'null') || [
+  { texto:'Comprar café', feito:false, hora:'' }
+];
+
+function desenharLembretes(){
+  const lista = $('#reminders');
+  lista.innerHTML = '';
+  if (!lembretes.length){
+    lista.innerHTML = '<li class="empty">Nada pendente. Diga “lembrar de…” ou escreva abaixo.</li>';
+  }
+  lembretes.forEach((l, i) => {
+    const li = document.createElement('li');
+    li.className = 'item';
+    li.innerHTML =
+      '<input type="checkbox" ' + (l.feito ? 'checked' : '') + ' aria-label="Concluir">' +
+      '<span class="lb' + (l.feito ? ' done' : '') + '">' + escapar(l.texto) + '</span>' +
+      (l.hora ? '<span class="when">' + l.hora + '</span>' : '') +
+      '<button class="del" aria-label="Remover">✕</button>';
+    li.querySelector('input').addEventListener('change', () => { l.feito = !l.feito; guardarLembretes(); });
+    li.querySelector('.del').addEventListener('click', () => { lembretes.splice(i, 1); guardarLembretes(); });
+    lista.append(li);
+  });
+  $('#notes-count').textContent = lembretes.filter(l => !l.feito).length;
+}
+function escapar(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function guardarLembretes(){ localStorage.setItem('hub_lembretes', JSON.stringify(lembretes)); desenharLembretes(); }
+function novoLembrete(texto, hora = ''){
+  const t = (texto || '').trim();
+  if (!t) return;
+  lembretes.push({ texto:t, feito:false, hora, avisado:false });
+  guardarLembretes();
+  registrar('lembrete · ' + t + (hora ? ' às ' + hora : ''));
+}
+$('#add-reminder').addEventListener('click', () => {
+  novoLembrete($('#new-reminder').value, $('#new-time').value);
+  $('#new-reminder').value = ''; $('#new-time').value = '';
+});
+$('#new-reminder').addEventListener('keydown', e => { if (e.key === 'Enter') $('#add-reminder').click(); });
+$('#clear-log').addEventListener('click', () => { $('#log').innerHTML = ''; });
+$('#clear-history').addEventListener('click', async () => {
+  $('#history-log').innerHTML = '';
+  if (CFG.bridge){
+    fetch(CFG.bridge.replace(/\/$/, '') + '/api/historico', {
+      method:'DELETE',
+      headers: CFG.bridgeToken ? { Authorization:'Bearer ' + CFG.bridgeToken } : {}
+    }).catch(() => {});
+  }
+});
+
+/* ---------- INTELIGÊNCIA ARTIFICIAL E VOZ ---------- */
+async function executarComandoIA(fala){
+  if (!fala || !fala.trim()) return;
+  const texto = fala.trim();
+  registrar('Comando IA · “' + texto + '”');
+  const sendBtn = $('#ai-send');
+  if (sendBtn) sendBtn.disabled = true;
+
+  // Se a ponte estiver configurada, usa o cérebro avançado na ponte (Gemini / NLP)
+  if (CFG.bridge){
+    try {
+      toast('Processando com IA…', 'ai');
+      const r = await fetch(CFG.bridge.replace(/\/$/, '') + '/api/assistente', {
+        method:'POST',
+        headers: Object.assign({ 'Content-Type':'application/json' },
+                 CFG.bridgeToken ? { Authorization:'Bearer ' + CFG.bridgeToken } : {}),
+        body: JSON.stringify({
+          comando: texto,
+          contexto: {
+            clima: $('#w-temp') ? $('#w-temp').textContent + ' ' + $('#w-desc').textContent : ''
+          }
+        })
+      });
+      if (r.ok){
+        const d = await r.json();
+        if (d.resposta){
+          toast('✨ ' + d.resposta, 'ai');
+          falar(d.resposta);
+        }
+        if (sendBtn) sendBtn.disabled = false;
+        $('#ai-input').value = '';
+        return;
+      }
+    } catch (e){
+      console.warn('IA remota falhou, usando local:', e);
+    }
+  }
+
+  // Fallback para interpretação direta no cliente
+  await interpretarLocal(texto);
+  if (sendBtn) sendBtn.disabled = false;
+  $('#ai-input').value = '';
+}
+
+async function interpretarLocal(fala){
+  const t = semAcento(fala);
+
+  if (/lembr|anot|nao esquec/.test(t)){
+    const texto = fala.replace(/.*?(lembrar de|lembre-me de|me lembra de|lembrete|anota que|anotar)\s*/i, '').trim();
+    const h = t.match(/(\d{1,2})[:h](\d{2})/);
+    novoLembrete(texto || fala, h ? h[1].padStart(2, '0') + ':' + h[2] : '');
+    falar('Anotado.'); toast('Lembrete salvo'); return;
+  }
+  if (/(tocar|toca|play|musica|continuar musica)/.test(t) && !/pausa/.test(t)){ Spotify.tocar(); falar('Tocando.'); return; }
+  if (/(pausa|pausar|parar musica|para a musica)/.test(t)){ Spotify.pausar(); falar('Pausado.'); return; }
+  if (/(proxima|pular|proximo)/.test(t)){ Spotify.proxima(); return; }
+  if (/(anterior|voltar musica)/.test(t)){ Spotify.anterior(); return; }
+  if (/(aumentar|mais) (o )?volume/.test(t)){ Spotify.volume(Math.min(100, +$('#sp-vol').value + 15)); falar('Aumentando.'); return; }
+  if (/(diminuir|abaixar|menos) (o )?volume/.test(t)){ Spotify.volume(Math.max(0, +$('#sp-vol').value - 15)); falar('Abaixando.'); return; }
+
+  if (/(tv|televisao|roku)/.test(t)){
+    if (/desligar|apagar/.test(t)){ roku('PowerOff'); falar('Desligando a TV.'); return; }
+    if (/ligar|acender/.test(t)) { roku('PowerOn');  falar('Ligando a TV.');    return; }
+  }
+
+  const cena = CENAS.find(c => t.includes(semAcento(c.nome)));
+  if (cena){ toast('Cena ' + cena.nome); await cena.fazer(); return; }
+
+  if (/(ligar|acender|ativar|desligar|apagar|desativar)/.test(t)){
+    const ligar = /(ligar|acender|ativar)/.test(t);
+    if (/tudo|todas|todos/.test(t)){ await tudo(ligar); falar(ligar ? 'Tudo ligado.' : 'Tudo desligado.'); return; }
+    const i = acharDispositivo(t);
+    if (i > -1){ await alternar(i, ligar); falar(CFG.devices[i].nome + (ligar ? ' ligado.' : ' desligado.')); return; }
+  }
+
+  toast('Não entendi: “' + fala + '”', 'err');
+  falar('Não entendi.');
+}
+
+function acharDispositivo(texto){
+  const t = semAcento(texto);
+  let achado = -1, maior = 0;
+  CFG.devices.forEach((d, i) => {
+    const nome = semAcento(d.nome);
+    if (t.includes(nome) && nome.length > maior){ achado = i; maior = nome.length; }
+  });
+  if (achado > -1) return achado;
+  return CFG.devices.findIndex(d => semAcento(d.nome).split(' ').some(p => p.length > 3 && t.includes(p)));
+}
+
+// Disparar comando pela barra de IA
+$('#ai-send').addEventListener('click', () => executarComandoIA($('#ai-input').value));
+$('#ai-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') executarComandoIA($('#ai-input').value);
+});
+
+// Atalho Ctrl+K ou Command+K para focar na barra de IA
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+    e.preventDefault();
+    $('#ai-input').focus();
+    $('#ai-input').select();
+  }
+});
+
+/* Reconhecimento de Voz */
+const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Reconhecimento){
+  const rec = new Reconhecimento();
+  rec.lang = 'pt-BR'; rec.continuous = false; rec.interimResults = false;
+  let ativo = false;
+
+  rec.onstart  = () => { ativo = true;  $('#btn-mic').classList.add('listening'); toast('Ouvindo comando…', 'ai'); };
+  rec.onend    = () => { ativo = false; $('#btn-mic').classList.remove('listening'); };
+  rec.onerror  = e => { ativo = false; $('#btn-mic').classList.remove('listening');
+                        toast(e.error === 'not-allowed' ? 'Permita o microfone no navegador' : 'Não consegui ouvir', 'err'); };
+  rec.onresult = e => {
+    const fala = e.results[0][0].transcript;
+    $('#ai-input').value = fala;
+    executarComandoIA(fala);
+  };
+
+  $('#btn-mic').addEventListener('click', () => { if (ativo) rec.stop(); else { try { rec.start(); } catch {} } });
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && e.target === document.body){ e.preventDefault(); $('#btn-mic').click(); }
+  });
+} else {
+  $('#btn-mic').hidden = true;
+}
+
+/* ---------- SERVER-SENT EVENTS (SINCRONIZAÇÃO EM TEMPO REAL) ---------- */
+function iniciarSSE(){
+  if (!CFG.bridge) return;
+  const url = CFG.bridge.replace(/\/$/, '') + '/api/stream?token=' + encodeURIComponent(CFG.bridgeToken || '');
+  try {
+    const ev = new EventSource(url);
+    ev.addEventListener('conectado', e => {
+      try {
+        const d = JSON.parse(e.data);
+        if (d.estado) Object.assign(estados, d.estado);
+        if (d.timers) timersAtivos = d.timers;
+        if (d.automacoes) automacoesAtivas = d.automacoes;
+        desenharDispositivos();
+        desenharTimers();
+        desenharAutomacoes();
+      } catch {}
+    });
+    ev.addEventListener('estado', e => {
+      try {
+        const d = JSON.parse(e.data);
+        if (d.estado){
+          Object.assign(estados, d.estado);
+          localStorage.setItem('hub_estados', JSON.stringify(estados));
+          desenharDispositivos();
+        }
+      } catch {}
+    });
+    ev.addEventListener('timers', e => {
+      try {
+        timersAtivos = JSON.parse(e.data);
+        desenharTimers();
+        desenharDispositivos();
+      } catch {}
+    });
+    ev.addEventListener('automacoes', e => {
+      try {
+        automacoesAtivas = JSON.parse(e.data);
+        desenharAutomacoes();
+      } catch {}
+    });
+    ev.addEventListener('historico', e => {
+      try {
+        const item = JSON.parse(e.data);
+        registrar(item.texto);
+      } catch {}
+    });
+  } catch {}
+}
+
+/* ---------- CONFIGURAÇÕES ---------- */
+function abrirConfig(){
+  $('#cfg-nome').value        = CFG.nome;
+  $('#cfg-voz').value         = CFG.voz ? '1' : '0';
+  $('#cfg-lat').value         = CFG.lat;
+  $('#cfg-lon').value         = CFG.lon;
+  $('#cfg-gemini').value      = CFG.gemini || '';
+  $('#cfg-ifttt').value       = CFG.ifttt;
+  $('#cfg-roku').value        = CFG.roku;
+  $('#cfg-roku-apps').value   = CFG.rokuApps;
+  $('#cfg-bridge').value      = CFG.bridge;
+  $('#cfg-bridge-token').value= CFG.bridgeToken;
+  $('#cfg-sp-id').value       = CFG.spotifyId;
+  $('#cfg-sp-redirect').value = CFG.spotifyRedirect || '';
+  $('#cfg-sp-play').value     = CFG.playlist;
+  $('#cfg-devices').value     = JSON.stringify(CFG.devices, null, 2);
+  $('#cfg-redirect').textContent = Spotify.redirect();
+  $('#modal').classList.add('open');
+}
+function fecharConfig(){ $('#modal').classList.remove('open'); }
+
+$('#btn-config').addEventListener('click', abrirConfig);
+$('#modal-close').addEventListener('click', fecharConfig);
+$('#cfg-cancel').addEventListener('click', fecharConfig);
+$('#modal').addEventListener('click', e => { if (e.target === $('#modal')) fecharConfig(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharConfig(); });
+$('#btn-reset-devices').addEventListener('click', () => {
+  $('#cfg-devices').value = JSON.stringify(DEVICES_EXEMPLO, null, 2);
+});
+$('#btn-geo').addEventListener('click', () => {
+  if (!navigator.geolocation){ toast('Localização indisponível', 'err'); return; }
+  navigator.geolocation.getCurrentPosition(
+    p => { $('#cfg-lat').value = p.coords.latitude.toFixed(3); $('#cfg-lon').value = p.coords.longitude.toFixed(3); toast('Localização preenchida', 'ok'); },
+    () => toast('Não consegui a localização', 'err')
+  );
+});
+$('#cfg-save').addEventListener('click', () => {
+  let devs;
+  try { devs = JSON.parse($('#cfg-devices').value); if (!Array.isArray(devs)) throw 0; }
+  catch { toast('JSON dos dispositivos inválido', 'err'); return; }
+  Object.assign(CFG, {
+    nome: $('#cfg-nome').value.trim() || 'Casa',
+    voz: $('#cfg-voz').value === '1',
+    lat: $('#cfg-lat').value.trim(), lon: $('#cfg-lon').value.trim(),
+    gemini: $('#cfg-gemini').value.trim(),
+    ifttt: $('#cfg-ifttt').value.trim(),
+    roku: $('#cfg-roku').value.trim(), rokuApps: $('#cfg-roku-apps').value.trim(),
+    bridge: $('#cfg-bridge').value.trim(), bridgeToken: $('#cfg-bridge-token').value.trim(),
+    spotifyId: $('#cfg-sp-id').value.trim(), spotifyRedirect: $('#cfg-sp-redirect').value.trim(), playlist: $('#cfg-sp-play').value.trim() || PADRAO.playlist,
+    devices: devs
+  });
+  salvarConfig();
+  document.title = 'Hub · ' + CFG.nome;
+  desenharComodos();
+  desenharDispositivos();
+  desenharRoku();
+  clima();
+  $('#sp-embed').src = 'https://open.spotify.com/embed/playlist/' + CFG.playlist + '?theme=0';
+  fecharConfig();
+  toast('Configurações salvas', 'ok');
+});
+
+/* ---------- ABAS E TELA CHEIA ---------- */
+$$('.tab').forEach(tab => tab.addEventListener('click', () => {
+  $$('.tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+  $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab.dataset.pane));
+}));
+
+let wakeLock = null;
+async function manterAcesa(){
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) manterAcesa(); });
+$('#btn-full').addEventListener('click', () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen().then(manterAcesa).catch(() => toast('Tela cheia bloqueada', 'err'));
+});
+
+/* ---------- INICIALIZAÇÃO ---------- */
+document.title = 'Hub · ' + CFG.nome;
+
+if (location.protocol === 'file:') {
+  const bf = $('#banner-file');
+  if (bf) bf.style.display = 'flex';
+}
+
+desenharCenas();
+desenharComodos();
+desenharDispositivos();
+desenharRoku();
+desenharLembretes();
+Spotify.iniciar();
+registrar('Hub inteligente iniciado');
+iniciarSSE();
+
+// Descoberta de Roku na LAN
+const btnDescRoku = $('#btn-descobrir-roku');
+if (btnDescRoku){
+  btnDescRoku.addEventListener('click', async () => {
+    btnDescRoku.disabled = true;
+    btnDescRoku.textContent = 'Procurando na rede…';
+    toast('Varrendo a rede local…', 'ai');
+    try {
+      const r = await fetch((CFG.bridge || '').replace(/\/$/, '') + '/api/descobrir', {
+        method: 'POST',
+        headers: CFG.bridgeToken ? { Authorization: 'Bearer ' + CFG.bridgeToken } : {}
+      });
+      if (r.ok){
+        const d = await r.json();
+        if (d.achados && d.achados.roku && d.achados.roku.length > 0){
+          const ipEncontrado = d.achados.roku[0];
+          $('#cfg-roku').value = ipEncontrado;
+          toast(`Roku encontrada em ${ipEncontrado}!`, 'ok');
+        } else {
+          toast('Nenhuma Roku detectada. Verifique se a TV está ligada no Wi-Fi.', 'err');
+        }
+      }
+    } catch {
+      toast('Falha ao buscar. Verifique se a ponte está ativa.', 'err');
+    } finally {
+      btnDescRoku.disabled = false;
+      btnDescRoku.textContent = '🔍 Buscar Roku na Rede Local';
+    }
+  });
+}
+
+// Modo Férias / Sentinela
+let modoFeriasAtivo = false;
+const btnFerias = $('#btn-toggle-ferias');
+async function atualizarModoFeriasUI(ativo){
+  modoFeriasAtivo = ativo;
+  if (!btnFerias) return;
+  btnFerias.textContent = ativo ? 'Desativar' : 'Ativar';
+  btnFerias.style.background = ativo ? 'var(--iris)' : 'transparent';
+  btnFerias.style.color = ativo ? '#fff' : 'var(--iris)';
+}
+if (btnFerias){
+  btnFerias.addEventListener('click', async () => {
+    if (!CFG.bridge){ toast('Conecte a ponte para usar o Modo Férias', 'err'); return; }
+    try {
+      const r = await fetch(CFG.bridge.replace(/\/$/, '') + '/api/modo-ferias', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' },
+                 CFG.bridgeToken ? { Authorization: 'Bearer ' + CFG.bridgeToken } : {}),
+        body: JSON.stringify({ ativo: !modoFeriasAtivo })
+      });
+      if (r.ok){
+        const d = await r.json();
+        atualizarModoFeriasUI(d.modoFerias);
+        toast(`Modo Férias ${d.modoFerias ? 'ATIVADO 🛡️' : 'desativado'}`, 'ok');
+      }
+    } catch {}
+  });
+}
+
+// Atualização de Energia
+async function atualizarEnergiaUI(){
+  if (!CFG.bridge) return;
+  try {
+    const r = await fetch(CFG.bridge.replace(/\/$/, '') + '/api/energia', {
+      headers: CFG.bridgeToken ? { Authorization: 'Bearer ' + CFG.bridgeToken } : {}
+    });
+    if (r.ok){
+      const d = await r.json();
+      if ($('#energy-kwh')) $('#energy-kwh').textContent = (d.kwhTotal || 0).toFixed(2) + ' kWh';
+      if ($('#energy-cost')) $('#energy-cost').textContent = 'R$ ' + (d.custoEstimadoReais || 0).toFixed(2).replace('.', ',');
+      const list = $('#energy-devices-list');
+      if (list && d.energia && d.energia.dispositivos){
+        list.innerHTML = '';
+        Object.entries(d.energia.dispositivos).forEach(([nome, info]) => {
+          const m = Math.floor((info.segundos || 0) / 60);
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.justifyContent = 'space-between';
+          row.innerHTML = `<span>${nome} (${m} min):</span><strong>${(info.kwh || 0).toFixed(2)} kWh</strong>`;
+          list.append(row);
+        });
+      }
+    }
+  } catch {}
+}
+setInterval(atualizarEnergiaUI, 15000);
+setTimeout(atualizarEnergiaUI, 1200);
+
+async function carregarEstadoRemoto(){
+  if (!CFG.bridge) return;
+  try {
+    const r = await fetch(CFG.bridge.replace(/\/$/, '') + '/api/estado', {
+      headers: CFG.bridgeToken ? { Authorization: 'Bearer ' + CFG.bridgeToken } : {}
+    });
+    if (r.ok) {
+      const dados = await r.json();
+      if (dados && dados.estado) {
+        Object.assign(estados, dados.estado);
+        localStorage.setItem('hub_estados', JSON.stringify(estados));
+      }
+      if (dados && dados.timers) timersAtivos = dados.timers;
+      if (dados && dados.automacoes) automacoesAtivas = dados.automacoes;
+      if (dados && typeof dados.modoFerias === 'boolean') atualizarModoFeriasUI(dados.modoFerias);
+      desenharDispositivos();
+      desenharTimers();
+      desenharAutomacoes();
+    }
+  } catch {}
+}
+carregarEstadoRemoto();
+
+if (window.__PONTE_CONFIG__ && window.__PONTE_CONFIG__.hasGemini){
+  $('#ai-engine-status').textContent = 'Gemini IA Ativo 🧠';
+} else {
+  $('#ai-engine-status').textContent = 'NLP Local Ativo ⚡';
+}
+</script>
+</body>
+</html>

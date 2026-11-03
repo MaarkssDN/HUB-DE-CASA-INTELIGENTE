@@ -1,0 +1,8 @@
+{
+  "name": "Hub de Casa Inteligente",
+  "description": "Painel de controle para casa inteligente conectando Roku, eWeLink, Tuya, IFTTT e Google Home.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
