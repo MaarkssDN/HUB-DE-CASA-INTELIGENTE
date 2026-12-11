@@ -1,0 +1,39 @@
+name: CI
+
+"on":
+  push:
+  pull_request:
+
+# Sem mascaramento: qualquer falha de sintaxe ou de teste reprova o job.
+# Nada de continue-on-error aqui.
+
+jobs:
+  verificar:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # O projeto é Node puro, zero dependências: não há npm install.
+      - name: Verificar sintaxe de todos os arquivos JS
+        run: |
+          find . -name '*.js' -not -path './node_modules/*' -print0 \
+            | xargs -0 -n 1 node --check
+
+      - name: Rodar os testes (se a pasta tests/ existir)
+        run: |
+          if [ -d tests ]; then
+            node --test tests/*.test.js
+          else
+            echo "Pasta tests/ ainda não existe — nenhum teste executado."
+          fi
