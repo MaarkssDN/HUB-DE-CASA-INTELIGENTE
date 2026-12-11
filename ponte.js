@@ -89,7 +89,10 @@ const CONFIG_EXEMPLO = {
   localizacao: { latitude: null, longitude: null },
   notificacoes: { webhookUrl: '' },
   presenca: { cenaAoChegar: '', cenaAoSair: '' },
-  acesso: { moradorToken: '', visitanteToken: '' },
+  acesso: { moradorToken: '', visitanteToken: '',
+    // Origens do painel hospedado fora da ponte (ex.: GitHub Pages).
+    // Lista vazia = só mesma origem. Nunca use '*': é a sua casa.
+    origensPermitidas: [] },
   // Sensores lidos de verdade: HA {nome, entityId, alertaQuando} ou
   // MQTT/Zigbee2MQTT {nome, topico, campoJson, alertaQuando}
   sensores: []
@@ -133,7 +136,7 @@ function carregarConfig(){
   padrao('localizacao', { latitude:null, longitude:null });
   padrao('notificacoes', { webhookUrl:'' });
   padrao('presenca', { cenaAoChegar:'', cenaAoSair:'' });
-  padrao('acesso', { moradorToken:'', visitanteToken:'' });
+  padrao('acesso', { moradorToken:'', visitanteToken:'', origensPermitidas:[] });
   padrao('sensores', []);
   if (!cfg.google.clientSecret){ cfg.google.clientSecret = crypto.randomBytes(24).toString('base64url'); mudou = true; }
   if (!Array.isArray(cfg.dispositivos)) throw new Error('ponte.config.json: "dispositivos" precisa ser uma lista');
@@ -1244,13 +1247,32 @@ catch { console.log('  (google-home.js não encontrado — integração com Goog
 /* ---------------------------------------------------------------------------
    8. DISPATCHER PRINCIPAL
    -------------------------------------------------------------------------- */
+function origemPermitida(req){
+  const origem = req.headers.origin;
+  if (!origem) return false;
+  const lista = Array.isArray(cfg.acesso?.origensPermitidas) ? cfg.acesso.origensPermitidas : [];
+  return lista.includes(origem);
+}
+
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const rota = url.pathname;
   const ip = req.socket.remoteAddress;
 
+  /* CORS só para origens declaradas (painel no GitHub Pages, por exemplo).
+     Sem declaração, cross-origin continua bloqueado. */
+  if (origemPermitida(req)){
+    res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+    res.setHeader('Vary', 'Origin');
+  }
   if (req.method === 'OPTIONS'){
-    res.writeHead(204, { ...CABECALHOS_SEGURANCA });
+    if (!origemPermitida(req)) return responder(res, 403, { erro:'Origem não permitida' });
+    res.writeHead(204, {
+      ...CABECALHOS_SEGURANCA,
+      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Max-Age': '600'
+    });
     return res.end();
   }
 
