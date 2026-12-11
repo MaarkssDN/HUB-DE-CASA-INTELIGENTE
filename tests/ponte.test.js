@@ -43,7 +43,7 @@ before(async () => {
     ],
     homeAssistant: { baseUrl: `http://127.0.0.1:${portaHa}`, token: 'ha-token-teste' },
     cenas: { 'Boa noite': [{ tudo: 'off' }] },
-    acesso: { moradorToken: 'morador-123', visitanteToken: 'visitante-123' }
+    acesso: { moradorToken: 'morador-123', visitanteToken: 'visitante-123', origensPermitidas: ['https://maarkssdn.github.io'] }
   }));
   const porta = 18000 + Math.floor(Math.random() * 2000);
   base = `http://127.0.0.1:${porta}`;
@@ -162,4 +162,15 @@ test('fechadura via HA usa lock.lock (não turn_on) e confirma por leitura', asy
   assert.equal(r.status, 200, JSON.stringify(d));
   assert.ok(haHits.includes('POST /api/services/lock/lock'), haHits.join(','));
   assert.equal(d.confirmado, true);
+});
+
+test('CORS só para origem declarada (painel no GitHub Pages)', async () => {
+  const ok = await fetch(base + '/api/estado', { method: 'OPTIONS',
+    headers: { Origin: 'https://maarkssdn.github.io', 'Access-Control-Request-Method': 'GET' } });
+  assert.equal(ok.status, 204);
+  assert.equal(ok.headers.get('access-control-allow-origin'), 'https://maarkssdn.github.io');
+  const nao = await fetch(base + '/api/estado', { method: 'OPTIONS',
+    headers: { Origin: 'https://site-malicioso.example', 'Access-Control-Request-Method': 'GET' } });
+  assert.equal(nao.status, 403);
+  assert.equal(nao.headers.get('access-control-allow-origin'), null);
 });
