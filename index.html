@@ -573,6 +573,33 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
         <button class="btn primary" id="add-nota">Adicionar</button>
       </div>
       <p class="hint">Por voz: “adicionar leite na lista de compras”. Fica salvo na ponte, igual em todos os aparelhos.</p>
+      <div class="section-title"><span>Vida: agenda, remédios, treino, visita</span></div>
+      <div class="ai-card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="agenda-ics" placeholder="URL secreta do Google Agenda (iCal)" aria-label="URL iCal da agenda" style="flex:1;min-width:200px">
+          <button class="btn" id="btn-agenda">🗓️ Agenda de hoje</button>
+          <button class="btn" id="btn-aniversarios">🎂 Aniversários</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="remedio-nome" placeholder="Remédio" aria-label="Nome do remédio" style="width:140px">
+          <input type="time" id="remedio-hora" aria-label="Hora do remédio" style="width:110px">
+          <button class="btn" id="btn-remedio">💊 Cadastrar remédio</button>
+          <button class="btn" id="btn-treino">🏋️ Treino guiado</button>
+          <button class="btn" id="btn-diario">📔 Diário falado</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <textarea id="receita-passos" rows="2" placeholder="Cole a receita, um passo por linha" aria-label="Passos da receita" style="flex:1;min-width:200px"></textarea>
+          <button class="btn" id="btn-receita">👩‍🍳 Receita passo a passo</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="file" id="cofre-arquivo" aria-label="Arquivo para o cofre">
+          <button class="btn" id="btn-cofre">🔐 Guardar no cofre</button>
+          <button class="btn" id="btn-qr-visita">📱 QR para visita</button>
+          <button class="btn" id="btn-modo-visita">👋 Modo visita</button>
+        </div>
+        <img id="qr-visita" alt="QR code do hub para visita" width="180" hidden>
+        <div id="vida-info" class="log" style="max-height:160px"></div>
+      </div>
       <ul class="list" id="reminders"></ul>
       <div class="add" style="margin-top:auto">
         <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
@@ -1865,6 +1892,13 @@ async function interpretarLocal(fala){
     } catch (e){ falar('Playlist: ' + e.message); }
     return;
   }
+  if (/ja tomei/.test(t)){
+    const hoje = new Date().toDateString();
+    remedios.forEach(r => { r.tomadoEm = hoje; });
+    localStorage.setItem('hub_remedios', JSON.stringify(remedios));
+    falar('Registrado. Cuide-se.');
+    return;
+  }
   const compraVoz = t.match(/adicionar (.+?) (?:na|a) lista(?: de compras)?$/);
   if (compraVoz){
     try { await adicionarNota(compraVoz[1], 'compra'); falar(compraVoz[1] + ' adicionado à lista de compras.'); }
@@ -2601,6 +2635,136 @@ setInterval(() => {
     localStorage.setItem('hub_ar_horas', horas.toFixed(2));
   }
 }, 60000);
+
+/* ---------- PR8: vida e organização (itens 31–40) ---------- */
+$('#agenda-ics').value = localStorage.getItem('hub_agenda_ics') || '';
+$('#btn-agenda').addEventListener('click', async () => {
+  const url = $('#agenda-ics').value.trim();
+  if (!url){ toast('Cole a URL iCal secreta do Google Agenda', 'err'); return; }
+  localStorage.setItem('hub_agenda_ics', url);
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('agenda respondeu ' + r.status);
+    const texto = await r.text();
+    const hoje = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const eventos = [];
+    for (const bloco of texto.split('BEGIN:VEVENT').slice(1)){
+      const inicio = (bloco.match(/DTSTART[^:]*:(\d{8}T?\d{0,6})/) || [])[1] || '';
+      const titulo = (bloco.match(/SUMMARY:(.+)/) || [])[1] || 'Evento';
+      if (inicio.startsWith(hoje)) eventos.push(titulo.trim());
+    }
+    const fala = eventos.length
+      ? 'Hoje você tem: ' + eventos.join('; ') + '.'
+      : 'Nenhum evento hoje na agenda.';
+    $('#vida-info').textContent = fala;
+    falar(fala);
+  } catch (e){
+    $('#vida-info').textContent = 'Agenda indisponível: ' + e.message +
+      ' (o Google pode bloquear leitura direta; a URL iCal fica só neste aparelho).';
+  }
+});
+$('#btn-aniversarios').addEventListener('click', async () => {
+  const nome = prompt('Aniversário de quem? (deixe vazio para ouvir os próximos)');
+  let lista = parseJSONSeguro(localStorage.getItem('hub_aniversarios'), []);
+  if (nome){
+    const data = prompt('Data (DD/MM) de ' + nome);
+    if (data){ lista.push({ nome, data }); localStorage.setItem('hub_aniversarios', JSON.stringify(lista)); }
+  }
+  const hoje = new Date();
+  const proximos = lista.map(a => {
+    const [d, m] = a.data.split('/').map(Number);
+    let quando = new Date(hoje.getFullYear(), m - 1, d);
+    if (quando < hoje) quando = new Date(hoje.getFullYear() + 1, m - 1, d);
+    return { ...a, dias: Math.ceil((quando - hoje) / 86400000) };
+  }).sort((a, b) => a.dias - b.dias).slice(0, 3);
+  falar(proximos.length
+    ? 'Próximos aniversários: ' + proximos.map(a =>
+        a.nome + ' em ' + a.dias + ' dias').join('; ') + '.'
+    : 'Nenhum aniversário cadastrado.');
+});
+let remedios = parseJSONSeguro(localStorage.getItem('hub_remedios'), []);
+$('#btn-remedio').addEventListener('click', () => {
+  const nome = $('#remedio-nome').value.trim(), hora = $('#remedio-hora').value;
+  if (!nome || !hora){ toast('Nome e hora do remédio', 'err'); return; }
+  remedios.push({ nome, hora, tomadoEm: '' });
+  localStorage.setItem('hub_remedios', JSON.stringify(remedios));
+  falar('Remédio ' + nome + ' às ' + hora.replace(':', ' e ') + ' cadastrado. Diga já tomei para confirmar.');
+});
+setInterval(() => {
+  const agora = new Date();
+  const hhmm = String(agora.getHours()).padStart(2, '0') + ':' +
+               String(agora.getMinutes()).padStart(2, '0');
+  for (const r of remedios)
+    if (r.hora === hhmm && r.tomadoEm !== agora.toDateString())
+      falar('Hora do remédio: ' + r.nome + '.');
+}, 30000);
+$('#btn-treino').addEventListener('click', async () => {
+  const exercicios = ['agachamento', 'flexão', 'prancha', 'afundo'];
+  falar('Treino guiado: 4 exercícios, 40 segundos cada, 20 de descanso.');
+  for (const ex of exercicios){
+    falar('Comece: ' + ex + '.');
+    await new Promise(r => setTimeout(r, 40000));
+    falar('Descanso de 20 segundos.');
+    await new Promise(r => setTimeout(r, 20000));
+  }
+  falar('Treino concluído. Bom trabalho!');
+});
+$('#btn-diario').addEventListener('click', () => {
+  if (!Reconhecimento){ toast('Sem reconhecimento de voz', 'err'); return; }
+  const rec = new Reconhecimento(); rec.lang = 'pt-BR';
+  falar('Pode falar do seu dia.');
+  rec.onresult = async e => {
+    const texto = new Date().toLocaleDateString('pt-BR') + ' — ' +
+      e.results[0][0].transcript;
+    try { await adicionarNota(texto, 'nota'); falar('Diário salvo na ponte.'); }
+    catch (err){ falar('Não salvei: ' + err.message); }
+  };
+  rec.start();
+});
+let passoReceita = 0;
+$('#btn-receita').addEventListener('click', () => {
+  const passos = $('#receita-passos').value.split('\n').map(x => x.trim()).filter(Boolean);
+  if (!passos.length){ toast('Cole a receita, um passo por linha', 'err'); return; }
+  if (passoReceita >= passos.length){ passoReceita = 0; falar('Receita concluída. Bom apetite!'); return; }
+  falar('Passo ' + (passoReceita + 1) + ' de ' + passos.length + ': ' + passos[passoReceita] +
+    '. Aperte de novo para o próximo passo.');
+  passoReceita++;
+});
+$('#btn-cofre').addEventListener('click', async () => {
+  const arquivo = $('#cofre-arquivo').files[0];
+  if (!arquivo){ toast('Escolha um arquivo', 'err'); return; }
+  const buffer = await arquivo.arrayBuffer();
+  let binario = '';
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.length; i += 8192)
+    binario += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  try {
+    await ponteFetch('/api/cofre', { method: 'POST',
+      body: { nome: arquivo.name, conteudoBase64: btoa(binario) } });
+    falar(arquivo.name + ' guardado no cofre do hub.');
+  } catch (e){ toast('Cofre: ' + e.message, 'err'); }
+});
+$('#btn-qr-visita').addEventListener('click', () => {
+  const img = $('#qr-visita');
+  img.hidden = false;
+  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' +
+    encodeURIComponent(location.href);
+  falar('QR do hub na tela. A visita escaneia e abre o painel.');
+});
+$('#btn-modo-visita').addEventListener('click', () => {
+  const pin = prompt('PIN para sair do modo visita (4 dígitos)');
+  if (!pin || pin.length < 4) return;
+  sessionStorage.setItem('hub_visita_pin', pin);
+  document.body.classList.add('modo-visita');
+  falar('Modo visita ligado: só música e luzes. Para sair, aperte o botão de novo.');
+  $('#btn-modo-visita').onclick = () => {
+    if (prompt('PIN de saída') === sessionStorage.getItem('hub_visita_pin')){
+      document.body.classList.remove('modo-visita');
+      sessionStorage.removeItem('hub_visita_pin');
+      falar('Modo visita desligado.');
+    } else toast('PIN errado', 'err');
+  };
+});
 
 /* ---------- SSE com ticket de curta duração (token nunca na URL) ---------- */
 let sse = null, sseTentativa = 0, sseTimer = null;

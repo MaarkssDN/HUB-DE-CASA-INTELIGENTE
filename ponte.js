@@ -1593,6 +1593,28 @@ const servidor = http.createServer(async (req, res) => {
       salvarNotas(); transmitir('notas', { notas });
       return responder(res, 200, { ok:true, removidas: antes - notas.length, notas });
     }
+    if (rota === '/api/cofre' && req.method === 'GET'){
+      const pasta = path.join(PASTA, 'cofre');
+      let arquivos = [];
+      try {
+        arquivos = fs.readdirSync(pasta).map(nome => ({
+          nome, bytes: fs.statSync(path.join(pasta, nome)).size }));
+      } catch {}
+      return responder(res, 200, { arquivos });
+    }
+    if (rota === '/api/cofre' && req.method === 'POST'){
+      if (papel !== 'admin') return responder(res, 403, { erro:'cofre é só do admin' });
+      const corpo = await corpoDe(req);
+      const nome = path.basename(String(corpo.nome || '')).slice(0, 120);
+      const conteudo = Buffer.from(String(corpo.conteudoBase64 || ''), 'base64');
+      if (!nome || !conteudo.length) return responder(res, 400, { erro:'nome/conteúdo vazios' });
+      if (conteudo.length > 5 * 1024 * 1024) return responder(res, 413, { erro:'máximo 5 MB por arquivo' });
+      const pasta = path.join(PASTA, 'cofre');
+      fs.mkdirSync(pasta, { recursive: true });
+      fs.writeFileSync(path.join(pasta, nome), conteudo, { mode: 0o600 });
+      registrar('cofre: guardou', nome);
+      return responder(res, 201, { ok: true, nome, bytes: conteudo.length });
+    }
     if (rota === '/api/historico' && req.method === 'GET'){
       return responder(res, 200, { historico });
     }
