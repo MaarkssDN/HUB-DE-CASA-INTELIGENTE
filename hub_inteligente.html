@@ -230,6 +230,8 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
   .two{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.alto-contraste{--bg:#000;--card:#111;--text:#fff;--muted:#ddd;--border:#fff}
+body.modo-visita #btn-config,body.modo-visita .tab[data-tab="sistema"]{display:none}
 </style>
 </head>
 <body>
@@ -599,6 +601,13 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
         </div>
         <img id="qr-visita" alt="QR code do hub para visita" width="180" hidden>
         <div id="vida-info" class="log" style="max-height:160px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="btn-atualizar-hub">⬆️ Atualizar hub</button>
+          <button class="btn" id="btn-saude-hub">🩺 Saúde do hub</button>
+          <button class="btn" id="btn-exportar-tudo">📦 Exportar tudo</button>
+          <button class="btn" id="btn-fonte-grande" aria-pressed="false">🔎 Fonte grande</button>
+          <button class="btn" id="btn-contraste" aria-pressed="false">◐ Alto contraste</button>
+        </div>
       </div>
       <ul class="list" id="reminders"></ul>
       <div class="add" style="margin-top:auto">
@@ -2765,6 +2774,59 @@ $('#btn-modo-visita').addEventListener('click', () => {
     } else toast('PIN errado', 'err');
   };
 });
+
+/* ---------- PR9: plataforma (itens 41–50) ---------- */
+$('#btn-atualizar-hub').addEventListener('click', async () => {
+  if (!confirm('Atualizar o hub agora? Ele baixa a versão nova do GitHub.')) return;
+  falar('Atualizando o hub.');
+  try {
+    const d = await ponteFetch('/api/atualizar', { method: 'POST', body: {}, timeout: 70000 });
+    falar('Atualizado. ' + (d.observacao || ''));
+    $('#vida-info').textContent = d.saida || 'Atualizado.';
+  } catch (e){ falar('Atualização falhou: ' + e.message); }
+});
+$('#btn-saude-hub').addEventListener('click', async () => {
+  try {
+    const [sis, smoke] = await Promise.all([
+      ponteFetch('/api/sistema'), ponteFetch('/api/smoke')]);
+    const texto = 'Hub versão ' + sis.versao + ', ligado há ' +
+      Math.floor(sis.uptimeSegundos / 3600) + ' horas, usando ' + sis.memoriaMB +
+      ' megabytes' + (sis.discoLivreMB != null
+        ? ', ' + sis.discoLivreMB + ' megabytes livres' : '') +
+      '. Testes internos: ' + (smoke.ok ? 'todos verdes' : 'com falha') + '.';
+    $('#vida-info').textContent = texto;
+    falar(texto);
+  } catch (e){ toast('Saúde: ' + e.message, 'err'); }
+});
+$('#btn-exportar-tudo').addEventListener('click', async () => {
+  try {
+    const d = await ponteFetch('/api/backup');
+    const url = URL.createObjectURL(new Blob(
+      [JSON.stringify(d, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'hub-backup-completo.json'; a.click();
+    falar('Backup completo baixado: configuração, notas, energia e histórico.');
+  } catch (e){ toast('Exportar: ' + e.message, 'err'); }
+});
+function aplicarAcessibilidade(){
+  document.documentElement.style.fontSize =
+    localStorage.getItem('hub_fonte_grande') === '1' ? '20px' : '';
+  document.body.classList.toggle('alto-contraste',
+    localStorage.getItem('hub_contraste') === '1');
+}
+$('#btn-fonte-grande').addEventListener('click', e => {
+  const ligado = localStorage.getItem('hub_fonte_grande') === '1';
+  localStorage.setItem('hub_fonte_grande', ligado ? '0' : '1');
+  e.currentTarget.setAttribute('aria-pressed', String(!ligado));
+  aplicarAcessibilidade();
+});
+$('#btn-contraste').addEventListener('click', e => {
+  const ligado = localStorage.getItem('hub_contraste') === '1';
+  localStorage.setItem('hub_contraste', ligado ? '0' : '1');
+  e.currentTarget.setAttribute('aria-pressed', String(!ligado));
+  aplicarAcessibilidade();
+});
+aplicarAcessibilidade();
 
 /* ---------- SSE com ticket de curta duração (token nunca na URL) ---------- */
 let sse = null, sseTentativa = 0, sseTimer = null;

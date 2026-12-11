@@ -1615,6 +1615,43 @@ const servidor = http.createServer(async (req, res) => {
       registrar('cofre: guardou', nome);
       return responder(res, 201, { ok: true, nome, bytes: conteudo.length });
     }
+    if (rota === '/api/sistema' && req.method === 'GET'){
+      let discoLivre = null;
+      try {
+        const st = fs.statfsSync(PASTA);
+        discoLivre = st.bavail * st.bsize;
+      } catch {}
+      return responder(res, 200, {
+        versao: VERSAO, uptimeSegundos: Math.floor(process.uptime()),
+        memoriaMB: Math.round(process.memoryUsage().rss / 1048576),
+        discoLivreMB: discoLivre == null ? null : Math.round(discoLivre / 1048576),
+        node: process.version, plataforma: process.platform
+      });
+    }
+    if (rota === '/api/smoke' && req.method === 'GET'){
+      const testes = [];
+      const checar = (nome, ok) => testes.push({ nome, ok: !!ok });
+      checar('config carregada', !!cfg);
+      checar('dispositivos é lista', Array.isArray(cfg.dispositivos));
+      checar('histórico é lista', Array.isArray(historico));
+      checar('notas é lista', Array.isArray(notas));
+      checar('energia presente', !!energia);
+      return responder(res, 200, { ok: testes.every(t => t.ok), testes });
+    }
+    if (rota === '/api/atualizar' && req.method === 'POST'){
+      if (papel !== 'admin') return responder(res, 403, { erro:'atualizar é só do admin' });
+      const { execFile } = require('child_process');
+      const resultado = await new Promise(resolve => {
+        execFile('git', ['pull', '--ff-only'], { cwd: PASTA, timeout: 60000 },
+          (erro, stdout, stderr) => resolve({
+            ok: !erro, saida: String(stdout || '').slice(0, 500),
+            erro: erro ? String(stderr || erro.message).slice(0, 500) : null }));
+      });
+      registrar('atualização solicitada:', resultado.ok ? 'ok' : resultado.erro);
+      return responder(res, resultado.ok ? 200 : 502, {
+        ...resultado,
+        observacao: 'reinicie a ponte para aplicar (no Termux: feche e abra, ou o boot sobe sozinho)' });
+    }
     if (rota === '/api/historico' && req.method === 'GET'){
       return responder(res, 200, { historico });
     }
@@ -1844,6 +1881,15 @@ servidor.listen(PORTA, HOST, () => {
   };
   fazerBackupAutomatico();
   setInterval(fazerBackupAutomatico, 24 * 60 * 60 * 1000);
+  /* Heartbeat: avisa o webhook configurado que o hub está vivo */
+  setInterval(() => {
+    if (cfg.notificacoes && cfg.notificacoes.heartbeatUrl)
+      fetch(cfg.notificacoes.heartbeatUrl, { method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ origem: 'hub-casa-inteligente', versao: VERSAO,
+          uptimeSegundos: Math.floor(process.uptime()) }),
+        signal: AbortSignal.timeout(8000) }).catch(() => {});
+  }, 5 * 60 * 1000);
   iniciarSensoresMqtt();
   if (HOST === '0.0.0.0') console.log('  AVISO: escutando em todas as interfaces (LAN). Para fora de casa, use Tailscale/Cloudflare Tunnel — nunca abra porta no roteador.');
 });
