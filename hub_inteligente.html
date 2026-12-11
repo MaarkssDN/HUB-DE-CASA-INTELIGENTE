@@ -320,6 +320,28 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
       </div>
       <p class="hint" id="sp-embed-hint">Nenhuma playlist configurada. Informe o ID da playlist em ⚙️ Configurações para embutir o player aqui.</p>
+
+      <div class="section-title"><span>Amazon Music</span></div>
+      <div class="ai-card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" id="am-busca" placeholder="Artista, álbum ou música" aria-label="Buscar no Amazon Music" style="flex:1;min-width:160px">
+          <button class="btn primary" id="am-abrir">Buscar e ouvir</button>
+          <button class="btn" id="am-biblioteca">Minha biblioteca</button>
+        </div>
+        <p class="hint" style="margin:0">A Amazon não oferece API pública de reprodução: o hub abre o Amazon Music já na sua busca, logado na sua conta, e a reprodução acontece lá. Nada é simulado aqui.</p>
+      </div>
+
+      <div class="section-title"><span>Rádio FM online</span><span class="pill" id="radio-status">parada</span></div>
+      <div class="ai-card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" id="radio-busca" placeholder="Nome da rádio ou cidade (ex.: Ribeirão Preto)" aria-label="Buscar rádio" style="flex:1;min-width:160px">
+          <button class="btn primary" id="radio-procurar">Procurar</button>
+          <button class="btn" id="radio-parar" disabled>Parar</button>
+        </div>
+        <div id="radio-lista" class="log" style="max-height:220px"><div class="empty">Busque uma rádio para ouvir de verdade, via diretório público radio-browser.</div></div>
+        <p class="hint" style="margin:0" id="radio-agora">Nenhuma rádio tocando.</p>
+        <audio id="radio-player" preload="none"></audio>
+      </div>
     </div>
 
     <div class="pane" id="pane-tv" role="tabpanel" aria-labelledby="tab-tv">
@@ -450,9 +472,17 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
       <div class="add" style="margin-top:auto">
         <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
         <input type="time" id="new-time" style="width:118px" aria-label="Horário do lembrete">
+        <select id="new-antecedencia" aria-label="Avisar antes" style="width:128px">
+          <option value="0">na hora</option>
+          <option value="5">5 min antes</option>
+          <option value="10" selected>10 min antes</option>
+          <option value="15">15 min antes</option>
+          <option value="30">30 min antes</option>
+          <option value="60">1 h antes</option>
+        </select>
         <button class="btn primary" id="add-reminder">Adicionar</button>
       </div>
-      <p class="hint">Com horário, o lembrete dispara alarme de verdade na hora (notificação do navegador, se você permitir, + aviso na tela e som).</p>
+      <p class="hint">Com horário, o hub <strong>fala o lembrete antes</strong> (antecedência escolhida) e de novo na hora, com notificação e som. Por voz: “lembrar de tomar o remédio às 15:30”.</p>
       <div class="section-title" style="margin-top:8px"><span>Atividade</span>
         <button class="btn ghost small" id="clear-log">limpar</button></div>
       <div class="log" id="log"></div>
@@ -1470,7 +1500,8 @@ function desenharLembretes(){
     li.innerHTML = '<input type="checkbox" ' + (l.feito ? 'checked' : '') +
       ' aria-label="Concluir lembrete ' + esc(l.texto) + '">' +
       '<span class="lb' + (l.feito ? ' done' : '') + '">' + esc(l.texto) + '</span>' +
-      (l.hora ? '<span class="when">' + esc(l.hora) + '</span>' : '') +
+      (l.hora ? '<span class="when">' + esc(l.hora) +
+        (l.antecedenciaMin ? ' (−' + l.antecedenciaMin + 'min)' : '') + '</span>' : '') +
       '<button class="del" aria-label="Remover lembrete ' + esc(l.texto) + '">✕</button>';
     li.querySelector('input').addEventListener('change', e => {
       l.feito = e.target.checked; guardarLembretes();
@@ -1486,10 +1517,11 @@ function guardarLembretes(){
   localStorage.setItem('hub_lembretes', JSON.stringify(lembretes));
   desenharLembretes();
 }
-function novoLembrete(texto, hora = ''){
+function novoLembrete(texto, hora = '', antecedenciaMin = 10){
   const t = String(texto || '').trim();
   if (!t) return;
-  lembretes.push({ texto:t, feito:false, hora: hora || '', avisado:false });
+  lembretes.push({ texto:t, feito:false, hora: hora || '',
+    antecedenciaMin: Number(antecedenciaMin) || 0, avisado:false, preAvisado:false });
   guardarLembretes();
   registrar('lembrete · ' + t + (hora ? ' às ' + hora : ''));
   if (hora && 'Notification' in window && Notification.permission === 'default')
@@ -1501,6 +1533,19 @@ function verificarAlarmes(){
                String(agora.getMinutes()).padStart(2, '0');
   let mudou = false;
   for (const l of lembretes){
+    if (!l.feito && !l.preAvisado && l.hora && l.antecedenciaMin){
+      const [h, m] = l.hora.split(':').map(Number);
+      const alvo = new Date(agora); alvo.setHours(h, m - l.antecedenciaMin, 0, 0);
+      const pre = String(alvo.getHours()).padStart(2, '0') + ':' +
+                  String(alvo.getMinutes()).padStart(2, '0');
+      if (pre === hhmm){
+        l.preAvisado = true; mudou = true;
+        toast('⏰ Em ' + l.antecedenciaMin + ' min: ' + l.texto, 'ai');
+        falar('Lembrete em ' + l.antecedenciaMin + ' minutos: ' + l.texto +
+              ', às ' + l.hora.replace(':', ' e ') + '.');
+        tocarAlarme();
+      }
+    }
     if (!l.feito && !l.avisado && l.hora === hhmm){
       l.avisado = true; mudou = true;
       toast('⏰ Lembrete: ' + l.texto, 'ai');
@@ -1516,7 +1561,7 @@ function verificarAlarmes(){
 }
 setInterval(verificarAlarmes, 20000);
 $('#add-reminder').addEventListener('click', () => {
-  novoLembrete($('#new-reminder').value, $('#new-time').value);
+  novoLembrete($('#new-reminder').value, $('#new-time').value, $('#new-antecedencia').value);
   $('#new-reminder').value = ''; $('#new-time').value = '';
 });
 $('#new-reminder').addEventListener('keydown', e => { if (e.key === 'Enter') $('#add-reminder').click(); });
@@ -1622,6 +1667,40 @@ async function interpretarLocal(fala){
     } catch (e){ toast('TV: ' + e.message, 'err'); }
     return;
   }
+  const lembreteVoz = t.match(/lembr(?:ar|a|e)(?:-me)? de (.+?)(?: as (\d{1,2})[:h](\d{2})?)?$/);
+  if (lembreteVoz){
+    const hora = lembreteVoz[2]
+      ? String(lembreteVoz[2]).padStart(2, '0') + ':' + (lembreteVoz[3] || '00') : '';
+    novoLembrete(lembreteVoz[1], hora, 10);
+    falar('Lembrete criado: ' + lembreteVoz[1] +
+      (hora ? ', às ' + hora.replace(':', ' e ') + '. Aviso dez minutos antes.' : '.'));
+    return;
+  }
+  if (/\b(radio)\b/.test(t) && /\b(parar|para|desligar|desliga)\b/.test(t)){
+    Radio.parar(); falar('Rádio parada.'); return;
+  }
+  const radioVoz = t.match(/(?:tocar|ouvir|colocar|ligar)(?: a)? radio(?: (.+))?/);
+  if (radioVoz){
+    const termo = (radioVoz[1] || '').trim();
+    if (!termo){ falar('Qual rádio você quer ouvir?'); return; }
+    const achadas = await Radio.procurar(termo);
+    if (achadas.length) await Radio.tocar(achadas[0]);
+    else falar('Não achei essa rádio.');
+    return;
+  }
+  const amazonVoz = t.match(/(?:tocar|ouvir|colocar)(?: no| na)? amazon(?: music)?(?: (.+))?/) ||
+                    t.match(/amazon music(?: (.+))?/);
+  if (amazonVoz){ abrirAmazonMusic((amazonVoz[1] || '').trim()); return; }
+  if (/\b(spotify)\b/.test(t) && /\b(tocar|toca|play|continuar)\b/.test(t)){
+    try { await Spotify.tocar(); falar('Tocando no Spotify.'); }
+    catch (e){ falar('Spotify: ' + e.message); }
+    return;
+  }
+  if (/\b(spotify|musica)\b/.test(t) && /\b(pausar|pausa|parar|para)\b/.test(t)){
+    try { await Spotify.pausar(); falar('Música pausada.'); }
+    catch (e){ falar('Spotify: ' + e.message); }
+    return;
+  }
   const cena = CENAS.find(c => t.includes(semAcento(c.nome)));
   if (cena && ligar === null){ await cena.fazer(); return; }
   if (ligar !== null){
@@ -1686,6 +1765,85 @@ if (Reconhecimento){
     if (ativo) rec.stop(); else { try { rec.start(); } catch {} }
   });
 } else $('#btn-mic').hidden = true;
+
+/* ---------- AMAZON MUSIC (abertura real; sem API pública de player) ---------- */
+function abrirAmazonMusic(busca){
+  const q = String(busca || '').trim();
+  const url = q
+    ? 'https://music.amazon.com.br/search/' + encodeURIComponent(q)
+    : 'https://music.amazon.com.br/my/library';
+  window.open(url, '_blank', 'noopener');
+  registrar('Amazon Music · ' + (q || 'biblioteca'));
+  falar(q ? 'Abrindo ' + q + ' no Amazon Music.' : 'Abrindo sua biblioteca do Amazon Music.');
+}
+$('#am-abrir').addEventListener('click', () => abrirAmazonMusic($('#am-busca').value));
+$('#am-busca').addEventListener('keydown', e => { if (e.key === 'Enter') abrirAmazonMusic($('#am-busca').value); });
+$('#am-biblioteca').addEventListener('click', () => abrirAmazonMusic(''));
+
+/* ---------- RÁDIO FM ONLINE (diretório público radio-browser) ---------- */
+const Radio = {
+  atual: null,
+  async procurar(termo){
+    const lista = $('#radio-lista');
+    lista.innerHTML = '<div class="empty">Procurando…</div>';
+    try {
+      const url = 'https://de1.api.radio-browser.info/json/stations/search?' +
+        new URLSearchParams({ name: termo, country: 'Brazil', hidebroken: 'true',
+          order: 'votes', reverse: 'true', limit: '20' });
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('diretório respondeu ' + r.status);
+      const estacoes = (await r.json()).filter(e => e.url_resolved);
+      if (!estacoes.length){
+        lista.innerHTML = '<div class="empty">Nenhuma rádio encontrada para “' + esc(termo) + '”.</div>';
+        return [];
+      }
+      lista.innerHTML = '';
+      for (const e of estacoes){
+        const linha = document.createElement('div');
+        linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
+        linha.innerHTML = '<button class="btn small">▶ Ouvir</button><span><b>' +
+          esc(e.name.trim()) + '</b>' +
+          (e.state ? ' · ' + esc(e.state) : '') +
+          (e.bitrate ? ' · ' + e.bitrate + ' kbps' : '') + '</span>';
+        linha.querySelector('button').addEventListener('click', () => this.tocar(e));
+        lista.append(linha);
+      }
+      return estacoes;
+    } catch (err){
+      lista.innerHTML = '<div class="empty">Não consegui buscar rádios: ' + esc(err.message) + '</div>';
+      return [];
+    }
+  },
+  async tocar(estacao){
+    const player = $('#radio-player');
+    player.src = estacao.url_resolved;
+    try {
+      await player.play();
+      this.atual = estacao;
+      $('#radio-status').textContent = 'tocando';
+      $('#radio-status').className = 'pill live';
+      $('#radio-agora').textContent = 'Tocando: ' + estacao.name.trim();
+      $('#radio-parar').disabled = false;
+      registrar('rádio · ' + estacao.name.trim());
+      falar('Tocando ' + estacao.name.trim() + '.');
+    } catch (err){
+      $('#radio-agora').textContent = 'Essa rádio não respondeu (' + err.message + '). Tente outra da lista.';
+      falar('Essa rádio não respondeu.');
+    }
+  },
+  parar(){
+    const player = $('#radio-player');
+    player.pause(); player.removeAttribute('src'); player.load();
+    this.atual = null;
+    $('#radio-status').textContent = 'parada';
+    $('#radio-status').className = 'pill';
+    $('#radio-agora').textContent = 'Nenhuma rádio tocando.';
+    $('#radio-parar').disabled = true;
+  }
+};
+$('#radio-procurar').addEventListener('click', () => Radio.procurar($('#radio-busca').value));
+$('#radio-busca').addEventListener('keydown', e => { if (e.key === 'Enter') Radio.procurar($('#radio-busca').value); });
+$('#radio-parar').addEventListener('click', () => Radio.parar());
 
 /* ---------- SSE com ticket de curta duração (token nunca na URL) ---------- */
 let sse = null, sseTentativa = 0, sseTimer = null;
