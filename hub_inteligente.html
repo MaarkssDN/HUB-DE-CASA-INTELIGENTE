@@ -368,6 +368,24 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
           <button class="btn" id="btn-sono">🌙 Timer de dormir</button>
         </div>
         <p class="hint" style="margin:0">Escuta contínua: diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho — desligue quando não quiser.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <label class="hint">Palavra de ativação
+            <input type="text" id="wake-word" style="width:110px" aria-label="Palavra de ativação"></label>
+          <label class="hint">Voz do hub
+            <select id="voz-select" style="width:180px" aria-label="Voz do hub"></select></label>
+          <label class="hint">Velocidade
+            <input type="range" id="fala-rate" min="70" max="130" value="100" aria-label="Velocidade da fala"></label>
+          <button class="btn" id="btn-ditar-nota">🎤 Ditar nota</button>
+          <button class="btn" id="btn-ler-texto">📖 Ler texto</button>
+        </div>
+        <textarea id="texto-leitura" rows="2" placeholder="Cole um texto para o hub ler em voz alta" aria-label="Texto para leitura" style="width:100%"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="time" id="alarme-hora" aria-label="Hora do alarme" style="width:110px">
+          <input type="text" id="alarme-nome" placeholder="Nome do alarme" aria-label="Nome do alarme" style="width:150px">
+          <span id="alarme-dias" role="group" aria-label="Dias da semana"></span>
+          <button class="btn" id="btn-alarme">⏰ Criar alarme</button>
+        </div>
+        <ul class="list" id="alarmes-lista"></ul>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" data-modo="cinema">🎬 Modo cinema</button>
           <button class="btn" data-modo="foco">🎧 Modo foco</button>
@@ -682,10 +700,15 @@ function registrar(msg){
     while (log.children.length > 40) log.lastChild.remove();
   }
 }
+let ultimaFala = '';
 function falar(texto){
+  ultimaFala = texto;
   if (!CFG.voz || !window.speechSynthesis) return;
   const f = new SpeechSynthesisUtterance(texto);
-  f.lang = 'pt-BR'; f.rate = 1.05;
+  f.lang = 'pt-BR';
+  f.rate = Number(localStorage.getItem('hub_fala_rate')) || 1.05;
+  const vozEscolhida = speechSynthesis.getVoices().find(v => v.name === localStorage.getItem('hub_voz'));
+  if (vozEscolhida) f.voice = vozEscolhida;
   speechSynthesis.cancel(); speechSynthesis.speak(f);
 }
 
@@ -1754,6 +1777,45 @@ async function interpretarLocal(fala){
     catch (e){ falar('Spotify: ' + e.message); }
     return;
   }
+  if (/^repete/.test(t)){ falar(ultimaFala || 'Ainda não falei nada.'); return; }
+  if (/mais devagar/.test(t)){
+    const atual = Number(localStorage.getItem('hub_fala_rate')) || 1;
+    localStorage.setItem('hub_fala_rate', String(Math.max(0.6, atual - 0.15)));
+    falar(ultimaFala || 'Certo, vou falar mais devagar.');
+    return;
+  }
+  const timerVoz = t.match(/timer(?: de cozinha)? (?:de )?(\d+) minutos?/);
+  if (timerVoz){
+    const min = Number(timerVoz[1]);
+    falar('Timer de ' + min + ' minutos iniciado.');
+    setTimeout(() => { falar('Timer acabou: ' + min + ' minutos.'); toast('⏲️ Timer de ' + min + ' min acabou'); }, min * 60000);
+    return;
+  }
+  const tradVoz = t.match(/traduzir? (.+?) para (ingles|espanhol)/);
+  if (tradVoz){ await traduzirFalado(tradVoz[1], tradVoz[2] === 'ingles' ? 'en' : 'es'); return; }
+  const calcVoz = t.match(/quanto (?:e|da) ([\d\s+\-*/().,]+)$/);
+  if (calcVoz){
+    const expr = calcVoz[1].replace(/,/g, '.');
+    if (/^[\d\s+\-*/().]+$/.test(expr)){
+      try {
+        const resultado = Function('"use strict"; return (' + expr + ')')();
+        falar('Dá ' + String(resultado).replace('.', ',') + '.');
+      } catch { falar('Não consegui calcular isso.'); }
+      return;
+    }
+  }
+  const convVoz = t.match(/converter (\d+(?:[.,]\d+)?) (km|quilometros|milhas|kg|quilos|libras|celsius|fahrenheit)/);
+  if (convVoz){
+    const v = Number(convVoz[1].replace(',', '.')), unidade = convVoz[2];
+    const mapa = { km:[v * 0.621371, 'milhas'], quilometros:[v * 0.621371, 'milhas'],
+      milhas:[v * 1.60934, 'quilômetros'], kg:[v * 2.20462, 'libras'],
+      quilos:[v * 2.20462, 'libras'], libras:[v * 0.453592, 'quilos'],
+      celsius:[v * 9 / 5 + 32, 'graus Fahrenheit'],
+      fahrenheit:[(v - 32) * 5 / 9, 'graus Celsius'] };
+    const [resultado, nome] = mapa[unidade];
+    falar(v + ' ' + unidade + ' são ' + resultado.toFixed(2).replace('.', ',') + ' ' + nome + '.');
+    return;
+  }
   const compraVoz = t.match(/adicionar (.+?) (?:na|a) lista(?: de compras)?$/);
   if (compraVoz){
     try { await adicionarNota(compraVoz[1], 'compra'); falar(compraVoz[1] + ' adicionado à lista de compras.'); }
@@ -2067,7 +2129,7 @@ function desenharGraficoEnergia(dispositivos){
 }
 
 /* Escuta contínua com palavra de ativação "Hub" */
-let escutaContinua = false, recContinuo = null;
+let escutaContinua = false, recContinuo = null, janelaConversa = 0;
 $('#btn-escuta').addEventListener('click', () => {
   const btn = $('#btn-escuta');
   if (!Reconhecimento){ toast('Este navegador não tem reconhecimento de voz', 'err'); return; }
@@ -2079,8 +2141,16 @@ $('#btn-escuta').addEventListener('click', () => {
   recContinuo.lang = 'pt-BR'; recContinuo.continuous = true; recContinuo.interimResults = false;
   recContinuo.onresult = e => {
     const fala = e.results[e.results.length - 1][0].transcript.trim();
-    const m = fala.match(/^hub[,. ]+(.+)$/i);
-    if (m){ $('#ai-input').value = m[1]; executarComandoIA(m[1]); }
+    const wake = (localStorage.getItem('hub_wake') || 'hub').toLowerCase();
+    const padrao = new RegExp('^' + wake.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[,. ]+(.+)$', 'i');
+    const m = fala.match(padrao);
+    if (m){
+      janelaConversa = Date.now() + 10000;
+      $('#ai-input').value = m[1]; executarComandoIA(m[1]);
+    } else if (Date.now() < janelaConversa){
+      janelaConversa = Date.now() + 10000;
+      $('#ai-input').value = fala; executarComandoIA(fala);
+    }
   };
   recContinuo.onend = () => { if (escutaContinua) { try { recContinuo.start(); } catch {} } };
   recContinuo.onerror = e => {
@@ -2171,6 +2241,110 @@ $('#vol-geral').addEventListener('input', e => {
   $('#pod-player').volume = v;
 });
 carregarNotas();
+
+/* ---------- PR5: voz e conversa (itens 1–10) ---------- */
+const wakeEl = $('#wake-word');
+wakeEl.value = localStorage.getItem('hub_wake') || 'hub';
+wakeEl.addEventListener('change', () => {
+  localStorage.setItem('hub_wake', wakeEl.value.trim().toLowerCase() || 'hub');
+  falar('Palavra de ativação agora é ' + wakeEl.value + '.');
+});
+function encherVozes(){
+  const sel = $('#voz-select');
+  const vozes = speechSynthesis.getVoices().filter(v => v.lang.startsWith('pt'));
+  sel.innerHTML = vozes.map(v => '<option>' + esc(v.name) + '</option>').join('') ||
+    '<option value="">voz padrão</option>';
+  sel.value = localStorage.getItem('hub_voz') || sel.value;
+}
+if ('speechSynthesis' in window){
+  encherVozes();
+  speechSynthesis.onvoiceschanged = encherVozes;
+}
+$('#voz-select').addEventListener('change', e => {
+  localStorage.setItem('hub_voz', e.target.value);
+  falar('Oi, Marcelo. Essa é a minha nova voz.');
+});
+const rateEl = $('#fala-rate');
+rateEl.value = Math.round((Number(localStorage.getItem('hub_fala_rate')) || 1) * 100);
+rateEl.addEventListener('change', () => {
+  localStorage.setItem('hub_fala_rate', String(Number(rateEl.value) / 100));
+  falar('Velocidade ajustada.');
+});
+$('#btn-ler-texto').addEventListener('click', () => {
+  const texto = $('#texto-leitura').value.trim();
+  if (texto) falar(texto); else toast('Cole um texto primeiro', 'err');
+});
+$('#btn-ditar-nota').addEventListener('click', () => {
+  if (!Reconhecimento){ toast('Sem reconhecimento de voz neste navegador', 'err'); return; }
+  const rec = new Reconhecimento(); rec.lang = 'pt-BR';
+  falar('Pode ditar a nota.');
+  rec.onresult = async e => {
+    const texto = e.results[0][0].transcript;
+    if (confirm('Salvar esta nota?\n\n' + texto)){
+      try { await adicionarNota(texto, 'nota'); falar('Nota salva.'); }
+      catch (err){ falar('Não salvei: ' + err.message); }
+    } else falar('Nota descartada.');
+  };
+  rec.start();
+});
+
+/* Alarmes com nome e dias da semana */
+const DIAS_SEMANA = ['dom','seg','ter','qua','qui','sex','sáb'];
+$('#alarme-dias').innerHTML = DIAS_SEMANA.map((d, i) =>
+  '<label class="hint"><input type="checkbox" value="' + i + '" checked> ' + d + '</label>').join(' ');
+let alarmes = parseJSONSeguro(localStorage.getItem('hub_alarmes'), []);
+function desenharAlarmes(){
+  const lista = $('#alarmes-lista');
+  lista.innerHTML = alarmes.length ? '' : '<li class="empty">Nenhum alarme.</li>';
+  alarmes.forEach((a, i) => {
+    const li = document.createElement('li'); li.className = 'item';
+    li.innerHTML = '<span class="lb">⏰ ' + esc(a.hora) + ' · ' + esc(a.nome) + ' · ' +
+      a.dias.map(d => DIAS_SEMANA[d]).join(', ') + '</span>' +
+      '<button class="del" aria-label="Remover alarme ' + esc(a.nome) + '">✕</button>';
+    li.querySelector('.del').addEventListener('click', () => {
+      alarmes.splice(i, 1);
+      localStorage.setItem('hub_alarmes', JSON.stringify(alarmes));
+      desenharAlarmes();
+    });
+    lista.append(li);
+  });
+}
+$('#btn-alarme').addEventListener('click', () => {
+  const hora = $('#alarme-hora').value;
+  if (!hora){ toast('Escolha a hora do alarme', 'err'); return; }
+  const dias = [...document.querySelectorAll('#alarme-dias input:checked')].map(c => Number(c.value));
+  alarmes.push({ hora, nome: $('#alarme-nome').value.trim() || 'Alarme', dias });
+  localStorage.setItem('hub_alarmes', JSON.stringify(alarmes));
+  desenharAlarmes();
+  falar('Alarme ' + ($('#alarme-nome').value || '') + ' às ' + hora.replace(':', ' e ') + ' criado.');
+});
+desenharAlarmes();
+let ultimoAlarme = '';
+setInterval(() => {
+  const agora = new Date();
+  const hhmm = String(agora.getHours()).padStart(2, '0') + ':' +
+               String(agora.getMinutes()).padStart(2, '0');
+  for (const a of alarmes){
+    const chave = agora.toDateString() + a.hora + a.nome;
+    if (a.hora === hhmm && a.dias.includes(agora.getDay()) && ultimoAlarme !== chave){
+      ultimoAlarme = chave;
+      falar('Alarme: ' + a.nome + '. São ' + hhmm.replace(':', ' e ') + '.');
+      toast('⏰ ' + a.nome);
+    }
+  }
+}, 20000);
+
+async function traduzirFalado(texto, destino){
+  try {
+    const u = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(texto) +
+      '&langpair=' + (destino === 'en' ? 'pt|en' : 'pt|es');
+    const r = await fetch(u); if (!r.ok) throw new Error('tradutor ' + r.status);
+    const d = await r.json();
+    const traducao = d.responseData && d.responseData.translatedText;
+    if (!traducao) throw new Error('sem tradução');
+    falar(traducao);
+  } catch { falar('Não consegui traduzir agora.'); }
+}
 
 /* ---------- SSE com ticket de curta duração (token nunca na URL) ---------- */
 let sse = null, sseTentativa = 0, sseTimer = null;
