@@ -1428,6 +1428,13 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     /* Webhooks de entrada (Atalhos/Tasker/HA) — só POST, sem fake */
+    if (rota === '/api/webhook/campainha' && req.method === 'POST'){
+      registrar('campainha tocou');
+      transmitir('campainha', { em: new Date().toISOString() });
+      if (cfg.notificacoes && cfg.notificacoes.webhookUrl)
+        notificar('Campainha tocou').catch(() => {});
+      return responder(res, 200, { ok: true });
+    }
     if (rota.startsWith('/api/webhook/')){
       if (req.method !== 'POST') return responder(res, 405, { erro:'Use POST' });
       const acaoWebhook = rota.replace('/api/webhook/', '');
