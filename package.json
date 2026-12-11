@@ -1,14 +1,14 @@
 {
   "name": "hub-de-casa-inteligente",
-  "version": "1.0.0",
-  "description": "Painel de controle para casa inteligente conectando Roku, eWeLink, Tuya, IFTTT e Google Home.",
+  "version": "2.0.0",
+  "description": "Hub de casa inteligente real: Home Assistant, MQTT/Zigbee2MQTT, Shelly, Hue, ESPHome, Kasa, Tuya, Roku, eWeLink, IFTTT, Spotify e Google Home. Sem simulado, sem mock.",
   "main": "server.js",
   "type": "commonjs",
   "scripts": {
-    "dev": "node server.js",
     "start": "node server.js",
-    "build": "echo 'Build complete'",
-    "lint": "node --check server.js && node --check ponte.js && node --check google-home.js"
+    "dev": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "lint": "node --check server.js && node --check ponte.js && node --check google-home.js && for f in src/*.js src/integracoes/*.js tests/*.js; do node --check \"$f\" || exit 1; done"
   },
   "keywords": [
     "smart-home",

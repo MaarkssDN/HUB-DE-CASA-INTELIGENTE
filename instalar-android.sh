@@ -29,14 +29,19 @@ echo "  Node $(node -v)"
 
 # --- 2. Arquivos -------------------------------------------------------------
 mkdir -p "$DESTINO"
-for arquivo in ponte.js google-home.js hub_inteligente.html; do
+for arquivo in ponte.js google-home.js hub_inteligente.html index.html; do
   if [ -f "$ORIGEM/$arquivo" ]; then
     cp "$ORIGEM/$arquivo" "$DESTINO/"
     echo "  copiado: $arquivo"
   else
-    echo "  FALTANDO: $arquivo — copie para $ORIGEM e rode de novo"
+    echo "  ERRO: falta $arquivo em $ORIGEM — copie e rode de novo" >&2
+    exit 1
   fi
 done
+if [ -d "$ORIGEM/src" ]; then
+  cp -r "$ORIGEM/src" "$DESTINO/"
+  echo "  copiado: src/ (integrações)"
+fi
 
 # --- 3. Primeira execução para gerar a configuração --------------------------
 cd "$DESTINO"
@@ -44,7 +49,11 @@ if [ ! -f ponte.config.json ]; then
   echo
   echo "  Gerando ponte.config.json…"
   timeout 6 node ponte.js > /dev/null 2>&1 || true
-  chmod 600 ponte.config.json 2>/dev/null || true
+  if [ ! -f ponte.config.json ]; then
+    echo "  ERRO: a ponte não gerou ponte.config.json. Rode 'node ponte.js' e veja o erro." >&2
+    exit 1
+  fi
+  chmod 600 ponte.config.json
 fi
 
 # --- 4. Atalho para subir a ponte --------------------------------------------

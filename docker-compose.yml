@@ -1,0 +1,46 @@
+# Hub de Casa Inteligente — serviço único
+#
+# Uso:
+#   docker compose up -d --build
+#   O token fica em ponte.config.json dentro do volume (não aparece no log):
+#   docker compose exec hub cat /dados/ponte.config.json
+#
+# Depois abra http://localhost:8099 e cole o token em Configurações.
+# A configuração (ponte.config.json, com o token) e os arquivos de estado
+# ficam no volume nomeado "hub-dados" e sobrevivem a rebuilds da imagem.
+
+services:
+  hub:
+    build: .
+    container_name: hub-casa-inteligente
+    restart: unless-stopped
+    ports:
+      # Painel e API na rede local. NÃO abra esta porta no roteador:
+      # para acesso de fora de casa use Tailscale ou Cloudflare Tunnel
+      # (ver docs/GUIA-INSTALACAO.md).
+      - "8099:8099"
+    volumes:
+      - hub-dados:/dados
+    environment:
+      PORT: "8099"
+      HOST: "0.0.0.0"
+      # Integrações opcionais — descomente e preencha com os SEUS valores,
+      # ou prefira um arquivo .env ao lado deste compose (nunca versione
+      # segredos reais). Sem preencher, a integração fica simplesmente
+      # desativada; o hub não inventa dispositivo nem estado.
+      # PONTE_TOKEN: "troque-por-um-token-longo-e-aleatorio"
+      # GEMINI_API_KEY: "sua-chave-do-google-ai-studio"
+      # IFTTT_KEY: "sua-chave-do-maker-webhooks"
+      # ROKU_IP: "192.168.0.15"
+      # TUYA_CLIENT_ID: "do-painel-iot.tuya.com"
+      # TUYA_SECRET: "do-painel-iot.tuya.com"
+      # TUYA_REGION: "https://openapi.tuyaus.com"
+    # Endurecimento básico: o processo não precisa de nenhuma capability.
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  hub-dados:
+    name: hub-casa-inteligente-dados

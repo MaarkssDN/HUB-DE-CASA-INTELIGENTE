@@ -1,25 +1,28 @@
 @echo off
 chcp 65001 > nul
 title Hub de Casa Inteligente
+cd /d "%~dp0"
 cls
 echo ========================================================
-echo       HUB DE CASA INTELIGENTE - ASSISTENTE & IA
+echo       HUB DE CASA INTELIGENTE
 echo ========================================================
 echo.
-echo  1. Iniciando o servidor da ponte na porta 8099...
-echo  2. Abrindo o painel no seu navegador: http://localhost:8099
-echo     (Acesso tambem disponivel por http://192.168.0.179:8099)
-echo.
+where node >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo [ERRO] Node.js nao encontrado. Instale em https://nodejs.org e tente de novo.
+    pause
+    exit /b 1
+)
+echo  Subindo a ponte na porta 8099...
+echo  O painel abre em http://127.0.0.1:8099
 echo  (Mantenha esta janela aberta enquanto estiver usando o Hub)
 echo ========================================================
 echo.
-
-start "" "http://localhost:8099"
+start "" /min cmd /c "timeout /t 2 >nul & start http://127.0.0.1:8099"
 node server.js
-
 if %ERRORLEVEL% NEQ 0 (
     echo.
-    echo [ERRO] O Node.js nao conseguiu iniciar o servidor.
-    echo Verifique se o Node.js esta instalado ou se a porta 8099 ja esta em uso.
+    echo [ERRO] O servidor nao conseguiu iniciar.
+    echo Verifique se a porta 8099 ja esta em uso por outro programa.
     pause
 )
