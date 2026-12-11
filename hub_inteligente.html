@@ -422,6 +422,20 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
             <input type="time" id="briefing-hora" style="width:110px" aria-label="Hora do briefing automático"></label>
         </div>
         <p class="hint" style="margin:0">Gráfico: energia <strong>medida</strong> hoje por dispositivo (sem medidor, fica vazio — nada inventado).</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn" id="btn-conta-luz">💡 Conta de luz do mês</button>
+          <label class="hint">Meta R$ <input type="number" id="meta-luz" style="width:90px" min="0"></label>
+          <button class="btn" id="btn-desligar-tudo">🔌 Desligar tudo</button>
+          <input type="text" id="excecoes-desligar" placeholder="Exceções: geladeira, roteador" aria-label="Exceções ao desligar tudo" style="width:200px">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="camera-url" placeholder="URL do snapshot da câmera (HA/RTSP→JPEG)" aria-label="URL da câmera" style="flex:1;min-width:200px">
+          <button class="btn" id="btn-camera">📷 Ver câmera</button>
+          <button class="btn" id="btn-irrigacao">💧 Irrigação (pausa se chover)</button>
+          <button class="btn" id="btn-manutencao-ar">❄️ Manutenção do ar</button>
+        </div>
+        <img id="camera-img" alt="Snapshot da câmera" style="max-width:100%;border-radius:12px" hidden>
+        <div id="casa-info" class="log" style="max-height:160px"></div>
       </div>
     </div>
 
@@ -2095,6 +2109,10 @@ async function briefingFalado(){
   partes.push('Bom dia. São ' + agora.getHours() + ' horas e ' + agora.getMinutes() + ' minutos.');
   if (!$('#weather').hidden)
     partes.push('Agora faz ' + $('#w-temp').textContent + ', ' + $('#w-desc').textContent + '.');
+  const sensorAr = (window.__sensores || []).find(x =>
+    /co2|qualidade|pm2|umidade/i.test(x.nome || ''));
+  if (sensorAr && sensorAr.valor != null)
+    partes.push(sensorAr.nome + ': ' + sensorAr.valor + (sensorAr.unidade || '') + '.');
   const pendentes = lembretes.filter(l => !l.feito);
   partes.push(pendentes.length
     ? 'Você tem ' + pendentes.length + ' lembrete' + (pendentes.length > 1 ? 's' : '') +
@@ -2502,6 +2520,88 @@ function ligarEqualizador(){
 $('#eq-grave').addEventListener('input', e => { ligarEqualizador(); eqGrave.gain.value = Number(e.target.value); });
 $('#eq-agudo').addEventListener('input', e => { ligarEqualizador(); eqAgudo.gain.value = Number(e.target.value); });
 
+/* ---------- PR7: casa e energia (itens 21–30) ---------- */
+$('#meta-luz').value = localStorage.getItem('hub_meta_luz') || '';
+$('#meta-luz').addEventListener('change', e =>
+  localStorage.setItem('hub_meta_luz', e.target.value));
+$('#btn-conta-luz').addEventListener('click', async () => {
+  const box = $('#casa-info');
+  try {
+    const d = await ponteFetch('/api/energia');
+    const dias = (d.energia.historicoDias || []);
+    const totalKwh = dias.reduce((a, x) => a + x.medidaKwh, 0);
+    const tarifa = d.energia.tarifaKwh;
+    const ranking = Object.entries(d.energia.dispositivos || {})
+      .sort((a, b) => (b[1].medidaKwh || 0) - (a[1].medidaKwh || 0))
+      .map(([nome, v]) => nome + ': ' + (v.medidaKwh || 0).toFixed(3) + ' kWh').join('\n');
+    let texto = 'Energia medida nos últimos ' + dias.length + ' dias: ' +
+      totalKwh.toFixed(2) + ' kWh.';
+    if (tarifa) {
+      const custo = totalKwh * tarifa;
+      texto += ' Custo no período: R$ ' + custo.toFixed(2).replace('.', ',') + '.';
+      const meta = Number(localStorage.getItem('hub_meta_luz'));
+      if (meta && custo > meta) texto += ' Atenção: passou da meta de R$ ' + meta + '.';
+    } else texto += ' Configure a tarifa na ponte para ver o custo.';
+    box.textContent = texto + (ranking ? '\nRanking de hoje:\n' + ranking : '');
+    falar(texto);
+  } catch (e){ box.textContent = 'Energia indisponível: ' + e.message; }
+});
+$('#btn-desligar-tudo').addEventListener('click', async () => {
+  const excecoes = $('#excecoes-desligar').value.toLowerCase()
+    .split(',').map(x => x.trim()).filter(Boolean);
+  const alvos = CFG.devices.filter(d =>
+    !excecoes.some(e => d.nome.toLowerCase().includes(e)));
+  if (!confirm('Desligar ' + alvos.length + ' dispositivos? Exceções: ' +
+    (excecoes.join(', ') || 'nenhuma'))) return;
+  let ok = 0, falhou = 0;
+  for (const d of alvos){
+    try { await executarComandoIA('desligar ' + d.nome); ok++; }
+    catch { falhou++; }
+  }
+  falar('Desliguei ' + ok + ' dispositivos' + (falhou ? ', ' + falhou + ' falharam' : '') + '.');
+});
+$('#camera-url').value = localStorage.getItem('hub_camera_url') || '';
+$('#btn-camera').addEventListener('click', () => {
+  const url = $('#camera-url').value.trim();
+  if (!url){ toast('Informe a URL do snapshot', 'err'); return; }
+  localStorage.setItem('hub_camera_url', url);
+  const img = $('#camera-img');
+  img.hidden = false;
+  img.src = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+  img.onerror = () => { img.hidden = true; toast('Câmera não respondeu nessa URL', 'err'); };
+});
+$('#btn-irrigacao').addEventListener('click', async () => {
+  const ll = latLonValidos();
+  if (ll){
+    try {
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + ll.lat +
+        '&longitude=' + ll.lon +
+        '&daily=precipitation_probability_max&timezone=auto&forecast_days=1');
+      const d = await r.json();
+      const chance = d.daily.precipitation_probability_max[0] || 0;
+      if (chance >= 60){
+        falar('Irrigação pausada: ' + chance + ' por cento de chance de chuva hoje.');
+        return;
+      }
+    } catch {}
+  }
+  await executarComandoIA('ligar irrigação');
+});
+$('#btn-manutencao-ar').addEventListener('click', () => {
+  const horas = Number(localStorage.getItem('hub_ar_horas')) || 0;
+  const limite = 500;
+  falar(horas >= limite
+    ? 'Hora de limpar o filtro do ar-condicionado: ' + horas + ' horas de uso registradas.'
+    : 'Filtro do ar ok: ' + horas + ' de ' + limite + ' horas até a limpeza.');
+});
+setInterval(() => {
+  const ar = CFG.devices.find(d => /ar.condicionado|ar split/i.test(d.nome));
+  if (ar && estadoDe(ar.nome).ligado === true){
+    const horas = (Number(localStorage.getItem('hub_ar_horas')) || 0) + 1 / 60;
+    localStorage.setItem('hub_ar_horas', horas.toFixed(2));
+  }
+}, 60000);
+
 /* ---------- SSE com ticket de curta duração (token nunca na URL) ---------- */
 let sse = null, sseTentativa = 0, sseTimer = null;
 function seloSSE(texto, classe){
@@ -2562,6 +2662,10 @@ async function iniciarSSE(){
   }));
   ev.addEventListener('presenca', aoReceber(() => carregarPresenca()));
   ev.addEventListener('energia', aoReceber(() => atualizarEnergiaUI()));
+  ev.addEventListener('campainha', aoReceber(() => {
+    falar('A campainha tocou.');
+    toast('🔔 Campainha');
+  }));
 }
 function agendarReconectarSSE(){
   if (sseTimer || !CFG.bridge) return;
