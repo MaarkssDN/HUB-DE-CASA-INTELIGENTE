@@ -342,6 +342,42 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
         <p class="hint" style="margin:0" id="radio-agora">Nenhuma rádio tocando.</p>
         <audio id="radio-player" preload="none"></audio>
       </div>
+
+      <div class="section-title"><span>Podcasts e notícias</span></div>
+      <div class="ai-card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="text" id="pod-busca" placeholder="Nome do podcast" aria-label="Buscar podcast" style="flex:1;min-width:140px">
+          <button class="btn primary" id="pod-procurar">Procurar</button>
+          <button class="btn" id="noticias-falar">🗞️ Notícias faladas</button>
+          <button class="btn" id="yt-abrir">YouTube Music</button>
+        </div>
+        <div id="pod-lista" class="log" style="max-height:220px"></div>
+        <audio id="pod-player" controls preload="none" style="width:100%"></audio>
+      </div>
+
+      <div class="section-title"><span>Voz e rotinas</span></div>
+      <div class="ai-card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="btn-escuta" aria-pressed="false">🎙️ Escuta contínua: desligada</button>
+          <button class="btn" id="btn-briefing">☀️ Briefing falado</button>
+          <select id="sono-min" aria-label="Timer de dormir" style="width:130px">
+            <option value="15">dormir em 15 min</option>
+            <option value="30" selected>dormir em 30 min</option>
+            <option value="60">dormir em 1 h</option>
+          </select>
+          <button class="btn" id="btn-sono">🌙 Timer de dormir</button>
+        </div>
+        <p class="hint" style="margin:0">Escuta contínua: diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho — desligue quando não quiser.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" data-modo="cinema">🎬 Modo cinema</button>
+          <button class="btn" data-modo="foco">🎧 Modo foco</button>
+          <button class="btn" data-modo="festa">🎉 Modo festa</button>
+          <button class="btn" id="btn-cheguei">🏠 Cheguei</button>
+          <button class="btn" id="btn-sai">🚪 Saí</button>
+        </div>
+        <canvas id="energia-grafico" width="640" height="160" style="width:100%;max-width:640px" aria-label="Gráfico de energia medida por dispositivo"></canvas>
+        <p class="hint" style="margin:0">Gráfico: energia <strong>medida</strong> hoje por dispositivo (sem medidor, fica vazio — nada inventado).</p>
+      </div>
     </div>
 
     <div class="pane" id="pane-tv" role="tabpanel" aria-labelledby="tab-tv">
@@ -1701,6 +1737,10 @@ async function interpretarLocal(fala){
     catch (e){ falar('Spotify: ' + e.message); }
     return;
   }
+  if (/\b(briefing|bom dia|resumo do dia)\b/.test(t)){ await briefingFalado(); return; }
+  if (/\b(noticias|noticia)\b/.test(t)){ await noticiasFaladas(); return; }
+  const podVoz = t.match(/(?:tocar|ouvir) podcast(?: (.+))?/);
+  if (podVoz && podVoz[1]){ await procurarPodcast(podVoz[1]); falar('Achei podcasts de ' + podVoz[1] + '. Escolha na lista.'); return; }
   const cena = CENAS.find(c => t.includes(semAcento(c.nome)));
   if (cena && ligar === null){ await cena.fazer(); return; }
   if (ligar !== null){
@@ -1845,6 +1885,190 @@ $('#radio-procurar').addEventListener('click', () => Radio.procurar($('#radio-bu
 $('#radio-busca').addEventListener('keydown', e => { if (e.key === 'Enter') Radio.procurar($('#radio-busca').value); });
 $('#radio-parar').addEventListener('click', () => Radio.parar());
 
+/* ---------- PR3: mídia completa + voz + casa ---------- */
+const RadioFav = {
+  get(){ return parseJSONSeguro(localStorage.getItem('hub_radio_fav'), []); },
+  guardar(e){
+    const fav = this.get().filter(x => x.url_resolved !== e.url_resolved);
+    fav.unshift({ name:e.name, url_resolved:e.url_resolved, state:e.state || '' });
+    localStorage.setItem('hub_radio_fav', JSON.stringify(fav.slice(0, 10)));
+    localStorage.setItem('hub_radio_ultima', JSON.stringify(fav[0]));
+  }
+};
+const _tocarRadioOriginal = Radio.tocar.bind(Radio);
+Radio.tocar = async function(e){ await _tocarRadioOriginal(e); if (this.atual) RadioFav.guardar(e); };
+
+async function procurarPodcast(termo){
+  const lista = $('#pod-lista');
+  lista.innerHTML = '<div class="empty">Procurando…</div>';
+  try {
+    const r = await fetch('https://itunes.apple.com/search?' + new URLSearchParams(
+      { term: termo, media: 'podcast', country: 'BR', limit: '10' }));
+    if (!r.ok) throw new Error('busca respondeu ' + r.status);
+    const d = await r.json();
+    if (!d.results.length){ lista.innerHTML = '<div class="empty">Nenhum podcast encontrado.</div>'; return; }
+    lista.innerHTML = '';
+    for (const pod of d.results){
+      const linha = document.createElement('div');
+      linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
+      linha.innerHTML = '<button class="btn small">▶ Episódios</button><span><b>' +
+        esc(pod.collectionName) + '</b> · ' + esc(pod.artistName || '') + '</span>';
+      linha.querySelector('button').addEventListener('click', () => episodiosPodcast(pod));
+      lista.append(linha);
+    }
+  } catch (err){ lista.innerHTML = '<div class="empty">Falha: ' + esc(err.message) + '</div>'; }
+}
+async function episodiosPodcast(pod){
+  const lista = $('#pod-lista');
+  lista.innerHTML = '<div class="empty">Carregando episódios de ' + esc(pod.collectionName) + '…</div>';
+  try {
+    const r = await fetch(pod.feedUrl);
+    if (!r.ok) throw new Error('feed respondeu ' + r.status);
+    const xml = new DOMParser().parseFromString(await r.text(), 'text/xml');
+    const itens = [...xml.querySelectorAll('item')].slice(0, 10);
+    if (!itens.length) throw new Error('feed sem episódios');
+    lista.innerHTML = '';
+    for (const item of itens){
+      const titulo = item.querySelector('title')?.textContent || 'Episódio';
+      const audio = item.querySelector('enclosure')?.getAttribute('url');
+      if (!audio) continue;
+      const linha = document.createElement('div');
+      linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
+      linha.innerHTML = '<button class="btn small">▶ Ouvir</button><span>' + esc(titulo) + '</span>';
+      linha.querySelector('button').addEventListener('click', async () => {
+        const player = $('#pod-player'); player.src = audio;
+        try { await player.play(); falar('Tocando ' + titulo + '.'); }
+        catch { falar('Esse episódio não respondeu.'); }
+      });
+      lista.append(linha);
+    }
+  } catch (err){
+    lista.innerHTML = '<div class="empty">Não consegui ler o feed (' + esc(err.message) +
+      '). Alguns podcasts bloqueiam leitura direta no navegador.</div>';
+  }
+}
+$('#pod-procurar').addEventListener('click', () => procurarPodcast($('#pod-busca').value));
+$('#yt-abrir').addEventListener('click', () => {
+  window.open('https://music.youtube.com/search?q=' +
+    encodeURIComponent($('#pod-busca').value || ''), '_blank', 'noopener');
+  falar('Abrindo o YouTube Music.');
+});
+async function noticiasFaladas(){
+  falar('Buscando as notícias.');
+  try {
+    const feed = encodeURIComponent('https://g1.globo.com/rss/g1/');
+    const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + feed);
+    if (!r.ok) throw new Error('fonte respondeu ' + r.status);
+    const d = await r.json();
+    const titulos = (d.items || []).slice(0, 5).map(i => i.title);
+    if (!titulos.length) throw new Error('sem notícias');
+    falar('Principais notícias: ' + titulos.join('. ') + '.');
+    registrar('notícias faladas · ' + titulos.length);
+  } catch (err){ falar('Não consegui buscar as notícias agora.'); }
+}
+$('#noticias-falar').addEventListener('click', noticiasFaladas);
+
+async function briefingFalado(){
+  const partes = [];
+  const agora = new Date();
+  partes.push('Bom dia. São ' + agora.getHours() + ' horas e ' + agora.getMinutes() + ' minutos.');
+  if (!$('#weather').hidden)
+    partes.push('Agora faz ' + $('#w-temp').textContent + ', ' + $('#w-desc').textContent + '.');
+  const pendentes = lembretes.filter(l => !l.feito);
+  partes.push(pendentes.length
+    ? 'Você tem ' + pendentes.length + ' lembrete' + (pendentes.length > 1 ? 's' : '') +
+      ': ' + pendentes.map(l => l.texto + (l.hora ? ' às ' + l.hora.replace(':', ' e ') : '')).join('; ') + '.'
+    : 'Nenhum lembrete pendente.');
+  falar(partes.join(' '));
+}
+$('#btn-briefing').addEventListener('click', briefingFalado);
+
+let timerSono = null;
+$('#btn-sono').addEventListener('click', () => {
+  const min = Number($('#sono-min').value) || 30;
+  clearTimeout(timerSono);
+  falar('Timer de dormir: em ' + min + ' minutos desligo a música e as luzes.');
+  timerSono = setTimeout(async () => {
+    Radio.parar();
+    $('#pod-player').pause();
+    if (Spotify.token) await Spotify.pausar().catch(() => {});
+    const boaNoite = CENAS.find(c => semAcento(c.nome).includes('boa noite'));
+    if (boaNoite) await boaNoite.fazer().catch(() => {});
+    falar('Boa noite.');
+  }, min * 60000);
+});
+
+document.querySelectorAll('[data-modo]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const modo = btn.dataset.modo;
+    const cena = CENAS.find(c => semAcento(c.nome).includes(modo));
+    if (cena) await cena.fazer().catch(() => {});
+    if (modo === 'festa'){
+      const fav = RadioFav.get()[0];
+      if (fav) await Radio.tocar(fav);
+      else falar('Modo festa: escolha uma rádio primeiro para eu lembrar dela.');
+    } else if (modo === 'foco'){
+      Radio.parar();
+      if (Spotify.token) await Spotify.tocar().catch(() => {});
+      falar('Modo foco.');
+    } else falar('Modo cinema.');
+  });
+});
+async function marcarPresenca(presente){
+  try {
+    await ponteFetch('/api/presenca', { method:'POST',
+      body:{ pessoa: CFG.nome || 'Marcelo', presente } });
+    falar(presente ? 'Bem-vindo de volta.' : 'Até logo. Casa em modo ausente.');
+  } catch (e){ falar('Presença: ' + e.message); }
+}
+$('#btn-cheguei').addEventListener('click', () => marcarPresenca(true));
+$('#btn-sai').addEventListener('click', () => marcarPresenca(false));
+
+function desenharGraficoEnergia(dispositivos){
+  const canvas = $('#energia-grafico'); if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const entradas = Object.entries(dispositivos || {})
+    .map(([nome, d]) => [nome, d.medidaKwh || 0]).filter(([, v]) => v > 0);
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--muted') || '#888';
+  ctx.font = '14px sans-serif';
+  if (!entradas.length){ ctx.fillText('Sem medição de energia hoje.', 10, 30); return; }
+  const max = Math.max(...entradas.map(([, v]) => v));
+  entradas.slice(0, 6).forEach(([nome, v], i) => {
+    const y = 20 + i * 24, largura = (v / max) * 360;
+    ctx.fillText(nome.slice(0, 18), 10, y + 12);
+    ctx.fillRect(170, y, largura, 14);
+    ctx.fillText(v.toFixed(3) + ' kWh', 180 + largura, y + 12);
+  });
+}
+
+/* Escuta contínua com palavra de ativação "Hub" */
+let escutaContinua = false, recContinuo = null;
+$('#btn-escuta').addEventListener('click', () => {
+  const btn = $('#btn-escuta');
+  if (!Reconhecimento){ toast('Este navegador não tem reconhecimento de voz', 'err'); return; }
+  escutaContinua = !escutaContinua;
+  btn.setAttribute('aria-pressed', String(escutaContinua));
+  btn.textContent = '🎙️ Escuta contínua: ' + (escutaContinua ? 'ligada (diga “Hub…”)' : 'desligada');
+  if (!escutaContinua){ if (recContinuo) recContinuo.stop(); return; }
+  recContinuo = new Reconhecimento();
+  recContinuo.lang = 'pt-BR'; recContinuo.continuous = true; recContinuo.interimResults = false;
+  recContinuo.onresult = e => {
+    const fala = e.results[e.results.length - 1][0].transcript.trim();
+    const m = fala.match(/^hub[,. ]+(.+)$/i);
+    if (m){ $('#ai-input').value = m[1]; executarComandoIA(m[1]); }
+  };
+  recContinuo.onend = () => { if (escutaContinua) { try { recContinuo.start(); } catch {} } };
+  recContinuo.onerror = e => {
+    if (e.error === 'not-allowed'){
+      escutaContinua = false;
+      btn.textContent = '🎙️ Escuta contínua: desligada';
+      toast('Permita o microfone para a escuta contínua', 'err');
+    }
+  };
+  try { recContinuo.start(); falar('Escuta contínua ligada. Diga Hub e o comando.'); } catch {}
+});
+
 /* ---------- SSE com ticket de curta duração (token nunca na URL) ---------- */
 let sse = null, sseTentativa = 0, sseTimer = null;
 function seloSSE(texto, classe){
@@ -1980,6 +2204,7 @@ async function atualizarEnergiaUI(){
   }
   try {
     const d = await ponteFetch('/api/energia');
+    if (d && d.energia) desenharGraficoEnergia(d.energia.dispositivos);
     const medida = numeroOuNull(d && (d.medida ?? d.kwhMedido));
     let estimada = numeroOuNull(d && (d.estimadaDeclarada ?? d.estimada ?? d.kwhEstimado));
     if (estimada === null && d && d.estimadaDeclarada === true)
