@@ -33,7 +33,7 @@ Abra o arquivo e preencha:
   "porta": 8099,
   "token": "já vem preenchido — é a senha do seu hub",
   "ifttt": { "chave": "sua chave do Webhooks" },
-  "roku":  { "ip": "192.168.0.15" },
+  "roku":  { "ip": "IP_DA_SUA_ROKU" },
   "tuya":  {
     "clientId": "do painel iot.tuya.com",
     "secret":   "do painel iot.tuya.com",
@@ -128,10 +128,10 @@ Se você abrir o arquivo dando dois cliques direto no `.html` pelo Windows Explo
 
 Para usar o Spotify, a IA e o controle em tempo real:
 1. Dê dois cliques no arquivo **`iniciar.bat`** (ou rode `npm start` / `node server.js` no terminal).
-2. O Hub abrirá automaticamente no navegador em **`http://localhost:3000`**.
+2. O Hub abrirá automaticamente no navegador em **`http://127.0.0.1:8099`**.
 3. No painel [developer.spotify.com](https://developer.spotify.com), cadastre como Redirect URIs:
-   - `http://localhost:3000/`
-   - `http://127.0.0.1:3000/`
+   - `http://127.0.0.1:8099/`
+   - `http://127.0.0.1:8099/`
    - `https://casa.seudominio.com/` (se usar túnel Cloudflare)
 
 ---
@@ -338,7 +338,7 @@ O Hub agora conta com raciocínio inteligente em linguagem natural:
 
 1. **Google Gemini 2.5/1.5 Flash:** Entende contexto, intenções indiretas ("está muito quente", "prepare o quarto para dormir", "desligue tudo menos o abajur") e controla a casa com respostas faladas humanizadas.
 2. **Fallback NLP Local Robusto:** Caso você não configure uma chave ou fique temporariamente sem internet, o hub processa comandos compostos, filtros por cômodo e sleep timers localmente.
-3. **Como ativar:** Defina `GEMINI_API_KEY=sua_chave` no arquivo `.env` (ou cole em `⚙️ Configurações` no painel web). Chaves gratuitas podem ser geradas no Google AI Studio.
+3. **Como ativar:** defina `GEMINI_API_KEY` no arquivo `.env` (veja `.env.example`) ou `gemini.chave` no `ponte.config.json`. A chave fica só no servidor, nunca no navegador.
 
 ---
 
@@ -347,7 +347,7 @@ O Hub agora conta com raciocínio inteligente em linguagem natural:
 - **Multi-telas sem atraso:** Se você ligar uma luz pelo celular ou pelo Google Home, a tela do tablet na parede ou do notebook atualiza no mesmo instante via Server-Sent Events (`/api/stream`).
 - **Sleep Timers:** Cada card possui um botão `⏱️` para desligamento automático programado (15 min, 30 min, 1 hora), exibindo um badge de contagem regressiva em tempo real.
 
-Todas, menos `/api/saude`, exigem `Authorization: Bearer SEU-TOKEN`. Isso
+Todas as rotas `/api/*`, menos `/api/saude`, exigem `Authorization: Bearer SEU-TOKEN`. Isso
 significa que dá para acionar a casa de um script, de um atalho do iPhone ou de
 uma automação qualquer:
 

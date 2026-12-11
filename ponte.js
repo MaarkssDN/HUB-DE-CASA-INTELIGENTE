@@ -78,19 +78,36 @@ const CONFIG_EXEMPLO = {
     regiao: 'https://openapi.tuyaus.com'
   },
   google: { clientId: 'hub-residencial', clientSecret: '' },
-  cenas: {
-    'Modo cinema': [ { dispositivo:'Luz da sala', acao:'off' }, { roku:'PowerOn' } ],
-    'Boa noite':   [ { tudo:'off' } ],
-    'Bom dia':     [ { dispositivo:'Luz da sala', acao:'on' } ]
-  },
-  dispositivos: [
-    { nome:'Luz da sala',      local:'Sala',    icone:'💡', cor:'brand', via:'ifttt',   on:'luz_sala_on', off:'luz_sala_off' },
-    { nome:'Ar condicionado',  local:'Quarto',  icone:'❄️', cor:'cyan',  via:'ifttt',   on:'ar_on',       off:'ar_off' },
-    { nome:'Abajur',           local:'Quarto',  icone:'🛏️', cor:'iris',  via:'ewelink', ip:'192.168.0.32', deviceid:'1000a74e04' },
-    { nome:'TV da sala',       local:'Sala',    icone:'📺', cor:'pulse', via:'roku',    on:'PowerOn',     off:'PowerOff' },
-    { nome:'Cafeteira',        local:'Cozinha', icone:'☕', cor:'ok',    via:'tuya',    id:'COLE_O_DEVICE_ID', codigo:'switch_1' }
-  ]
+  // Sem dispositivos de exemplo: a casa começa vazia e honesta.
+  // Cadastre os seus em "dispositivos" (veja docs/GUIA-INSTALACAO.md).
+  cenas: {},
+  dispositivos: [],
+  homeAssistant: { baseUrl: '', token: '' },
+  mqtt: { host: '', porta: 1883, usuario: '', senha: '', usarTls: false },
+  hue: { ip: '', usuario: '' },
+  energia: { tarifaKwh: null },
+  localizacao: { latitude: null, longitude: null },
+  notificacoes: { webhookUrl: '' },
+  presenca: { cenaAoChegar: '', cenaAoSair: '' },
+  acesso: { moradorToken: '', visitanteToken: '' },
+  // Sensores lidos de verdade: HA {nome, entityId, alertaQuando} ou
+  // MQTT/Zigbee2MQTT {nome, topico, campoJson, alertaQuando}
+  sensores: []
 };
+
+function salvarJsonAtomico(arquivo, dados, privado = false){
+  let destino = arquivo;
+  try {
+    if (fs.lstatSync(arquivo).isSymbolicLink()){
+      destino = path.resolve(path.dirname(arquivo), fs.readlinkSync(arquivo));
+    }
+  } catch {}
+  const tmp = destino + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(dados, null, 2));
+  if (privado){ try { fs.chmodSync(tmp, 0o600); } catch {} }
+  fs.renameSync(tmp, destino);
+  if (privado){ try { fs.chmodSync(destino, 0o600); } catch {} }
+}
 
 function carregarConfig(){
   if (!fs.existsSync(ARQ_CONFIG)){
@@ -99,58 +116,82 @@ function carregarConfig(){
     try { fs.chmodSync(ARQ_CONFIG, 0o600); } catch {}
     console.log('\n  Criei ' + ARQ_CONFIG + ' com um token novo.');
   }
-  const cfg = JSON.parse(fs.readFileSync(ARQ_CONFIG, 'utf8'));
+  let cfg;
+  try { cfg = JSON.parse(fs.readFileSync(ARQ_CONFIG, 'utf8')); }
+  catch (e){ throw new Error('ponte.config.json inválido: ' + e.message); }
   let mudou = false;
+  const padrao = (chave, valor) => { if (cfg[chave] === undefined){ cfg[chave] = valor; mudou = true; } };
   if (!cfg.token){ cfg.token = crypto.randomBytes(24).toString('base64url'); mudou = true; }
-  if (!cfg.google) { cfg.google = { clientId:'hub-residencial', clientSecret:'' }; mudou = true; }
+  padrao('gemini', { chave: '' }); padrao('ifttt', { chave: '' });
+  padrao('roku', { ip: '' }); padrao('tuya', { clientId:'', secret:'', regiao:'https://openapi.tuyaus.com' });
+  padrao('google', { clientId:'hub-residencial', clientSecret:'' });
+  padrao('cenas', {}); padrao('dispositivos', []);
+  padrao('homeAssistant', { baseUrl:'', token:'' });
+  padrao('mqtt', { host:'', porta:1883, usuario:'', senha:'', usarTls:false });
+  padrao('hue', { ip:'', usuario:'' });
+  padrao('energia', { tarifaKwh: null });
+  padrao('localizacao', { latitude:null, longitude:null });
+  padrao('notificacoes', { webhookUrl:'' });
+  padrao('presenca', { cenaAoChegar:'', cenaAoSair:'' });
+  padrao('acesso', { moradorToken:'', visitanteToken:'' });
+  padrao('sensores', []);
   if (!cfg.google.clientSecret){ cfg.google.clientSecret = crypto.randomBytes(24).toString('base64url'); mudou = true; }
-  if (!cfg.cenas) { cfg.cenas = {}; mudou = true; }
-  if (!cfg.gemini) { cfg.gemini = { chave: '' }; mudou = true; }
-  if (mudou) fs.writeFileSync(ARQ_CONFIG, JSON.stringify(cfg, null, 2));
+  if (!Array.isArray(cfg.dispositivos)) throw new Error('ponte.config.json: "dispositivos" precisa ser uma lista');
+  if (mudou) salvarJsonAtomico(ARQ_CONFIG, cfg, true);
   return cfg;
 }
 
-let cfg = carregarConfig();
-if (process.env.PONTE_TOKEN) cfg.token = process.env.PONTE_TOKEN;
-if (process.env.IFTTT_KEY) cfg.ifttt = { ...cfg.ifttt, chave: process.env.IFTTT_KEY };
-if (process.env.ROKU_IP) cfg.roku = { ...cfg.roku, ip: process.env.ROKU_IP };
-if (process.env.TUYA_CLIENT_ID) cfg.tuya = { ...cfg.tuya, clientId: process.env.TUYA_CLIENT_ID };
-if (process.env.TUYA_SECRET) cfg.tuya = { ...cfg.tuya, secret: process.env.TUYA_SECRET };
-if (process.env.TUYA_REGION) cfg.tuya = { ...cfg.tuya, regiao: process.env.TUYA_REGION };
-if (process.env.GEMINI_API_KEY) cfg.gemini = { ...cfg.gemini, chave: process.env.GEMINI_API_KEY };
+function aplicarEnv(c){
+  if (process.env.PONTE_TOKEN) c.token = process.env.PONTE_TOKEN;
+  if (process.env.IFTTT_KEY) c.ifttt = { ...c.ifttt, chave: process.env.IFTTT_KEY };
+  if (process.env.ROKU_IP) c.roku = { ...c.roku, ip: process.env.ROKU_IP };
+  if (process.env.TUYA_CLIENT_ID) c.tuya = { ...c.tuya, clientId: process.env.TUYA_CLIENT_ID };
+  if (process.env.TUYA_SECRET) c.tuya = { ...c.tuya, secret: process.env.TUYA_SECRET };
+  if (process.env.TUYA_REGION) c.tuya = { ...c.tuya, regiao: process.env.TUYA_REGION };
+  if (process.env.GEMINI_API_KEY) c.gemini = { ...c.gemini, chave: process.env.GEMINI_API_KEY };
+  if (process.env.HOME_ASSISTANT_URL) c.homeAssistant = { ...c.homeAssistant, baseUrl: process.env.HOME_ASSISTANT_URL };
+  if (process.env.HOME_ASSISTANT_TOKEN) c.homeAssistant = { ...c.homeAssistant, token: process.env.HOME_ASSISTANT_TOKEN };
+  if (process.env.MQTT_HOST) c.mqtt = { ...c.mqtt, host: process.env.MQTT_HOST };
+  return c;
+}
+let cfg = aplicarEnv(carregarConfig());
 
 const PORTA = Number(process.env.PORT) || cfg.porta || 8099;
 const HOST = process.env.HOST || '0.0.0.0';
+const VERSAO = '2.0.0';
+const INICIO = Date.now();
 
 /* ---------------------------------------------------------------------------
    ESTADOS, TIMERS, AUTOMAÇÕES E HISTÓRICO
    -------------------------------------------------------------------------- */
 let estado = {};
 try { estado = JSON.parse(fs.readFileSync(ARQ_ESTADO, 'utf8')); } catch {}
-const salvarEstado = () => fs.writeFile(ARQ_ESTADO, JSON.stringify(estado), () => {});
+const salvarEstado = () => { try { salvarJsonAtomico(ARQ_ESTADO, estado); } catch (e) { console.error('falha ao salvar', ARQ_ESTADO, e.message); } };
 
 let timers = [];
 try { timers = JSON.parse(fs.readFileSync(ARQ_TIMERS, 'utf8')); } catch {}
-const salvarTimers = () => fs.writeFile(ARQ_TIMERS, JSON.stringify(timers), () => {});
+const salvarTimers = () => { try { salvarJsonAtomico(ARQ_TIMERS, timers); } catch (e) { console.error('falha ao salvar', ARQ_TIMERS, e.message); } };
 
-let automacoes = [
-  { id: 'boa-noite-auto', nome: 'Boa noite automático', ativo: false, tipo: 'horario', hora: '23:59', acao: 'cena', alvo: 'Boa noite' }
-];
+let automacoes = [];
 try {
   if (fs.existsSync(ARQ_AUTOMACOES)) automacoes = JSON.parse(fs.readFileSync(ARQ_AUTOMACOES, 'utf8'));
 } catch {}
-const salvarAutomacoes = () => fs.writeFile(ARQ_AUTOMACOES, JSON.stringify(automacoes, null, 2), () => {});
+const salvarAutomacoes = () => { try { salvarJsonAtomico(ARQ_AUTOMACOES, automacoes); } catch (e) { console.error('falha ao salvar', ARQ_AUTOMACOES, e.message); } };
 
 let historico = [];
 try {
   if (fs.existsSync(ARQ_HISTORICO)) historico = JSON.parse(fs.readFileSync(ARQ_HISTORICO, 'utf8'));
 } catch {}
-const salvarHistorico = () => fs.writeFile(ARQ_HISTORICO, JSON.stringify(historico.slice(0, 150)), () => {});
+const salvarHistorico = () => { try { salvarJsonAtomico(ARQ_HISTORICO, historico.slice(0, 500)); } catch (e) { console.error('falha ao salvar', ARQ_HISTORICO, e.message); } };
 
 let modoFerias = false;
+let presencaAtual = {};
+let sensores = {};
+const alertasAtivos = new Set();
+let proximoGatilhoFerias = 0;
 let energia = {
   data: new Date().toLocaleDateString('pt-BR'),
-  tarifaKwh: 0.85,
+  tarifaKwh: null,
   dispositivos: {}
 };
 try {
@@ -159,41 +200,60 @@ try {
     if (salva && salva.data === energia.data) energia = salva;
   }
 } catch {}
-const salvarEnergia = () => fs.writeFile(ARQ_ENERGIA, JSON.stringify(energia), () => {});
+const salvarEnergia = () => { try { salvarJsonAtomico(ARQ_ENERGIA, energia); } catch (e) { console.error('falha ao salvar', ARQ_ENERGIA, e.message); } };
 
-function potenciaEstimada(dev){
-  if (dev.potenciaWatts) return Number(dev.potenciaWatts);
-  const n = (dev.nome || '').toLowerCase();
-  if (/ar|climatizador/.test(n)) return 1200;
-  if (/cafe|cafeteira/.test(n)) return 800;
-  if (/tv|roku|televisao/.test(n)) return 100;
-  if (/abajur|luz|lampada|lustre/.test(n)) return 15;
-  if (/umidificador|ventilador/.test(n)) return 45;
-  return 50;
+/* Energia: só medição real conta como consumo.
+   - "medida": leitura de medidor do aparelho (Shelly/Kasa/Tuya/HA) registrada
+     via registrarLeituraEnergia ou sincronização.
+   - "estimadaDeclarada": apenas quando o USUÁRIO declara potenciaDeclaradaWatts
+     no dispositivo; rotulada como estimativa, nunca somada à medida. */
+function registrarLeituraEnergia(nome, kwhAcumulado, potenciaW){
+  if (!nome || !Number.isFinite(kwhAcumulado)) return;
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  if (energia.data !== hoje){ energia.data = hoje; energia.dispositivos = {}; }
+  const atual = energia.dispositivos[nome] || { medidaKwh: 0, ultimaLeituraKwh: null, potenciaW: null, estimadaDeclaradaKwh: 0, segundosDeclarados: 0 };
+  if (atual.ultimaLeituraKwh !== null && kwhAcumulado >= atual.ultimaLeituraKwh){
+    atual.medidaKwh = Number((atual.medidaKwh + (kwhAcumulado - atual.ultimaLeituraKwh)).toFixed(4));
+  }
+  atual.ultimaLeituraKwh = kwhAcumulado;
+  if (Number.isFinite(potenciaW)) atual.potenciaW = potenciaW;
+  atual.atualizadoEm = new Date().toISOString();
+  energia.dispositivos[nome] = atual;
+  salvarEnergia();
 }
 
-// Monitoramento de energia (a cada 10 segundos)
 setInterval(() => {
   const hoje = new Date().toLocaleDateString('pt-BR');
-  if (energia.data !== hoje){
-    energia.data = hoje;
-    energia.dispositivos = {};
-  }
+  if (energia.data !== hoje){ energia.data = hoje; energia.dispositivos = {}; salvarEnergia(); }
   let mudou = false;
   for (const dev of cfg.dispositivos){
-    if (estado[dev.nome]){
-      if (!energia.dispositivos[dev.nome]){
-        energia.dispositivos[dev.nome] = { segundos: 0, watts: potenciaEstimada(dev), kwh: 0 };
-      }
-      energia.dispositivos[dev.nome].segundos += 10;
-      const seg = energia.dispositivos[dev.nome].segundos;
-      const w = energia.dispositivos[dev.nome].watts;
-      energia.dispositivos[dev.nome].kwh = Number(((seg / 3600) * (w / 1000)).toFixed(3));
-      mudou = true;
-    }
+    const declarada = Number(dev.potenciaDeclaradaWatts);
+    if (!estado[dev.nome] || !Number.isFinite(declarada) || declarada <= 0) continue;
+    const atual = energia.dispositivos[dev.nome] || { medidaKwh: 0, ultimaLeituraKwh: null, potenciaW: null, estimadaDeclaradaKwh: 0, segundosDeclarados: 0 };
+    atual.segundosDeclarados = (atual.segundosDeclarados || 0) + 10;
+    atual.estimadaDeclaradaKwh = Number(((atual.segundosDeclarados / 3600) * (declarada / 1000)).toFixed(4));
+    energia.dispositivos[dev.nome] = atual;
+    mudou = true;
   }
   if (mudou) salvarEnergia();
 }, 10000);
+
+function resumoEnergia(){
+  const tarifa = cfg.energia?.tarifaKwh == null ? null : Number(cfg.energia.tarifaKwh);
+  let medidaKwh = 0, estimadaDeclaradaKwh = 0;
+  const dispositivos = {};
+  for (const [nome, d] of Object.entries(energia.dispositivos || {})){
+    medidaKwh += d.medidaKwh || 0;
+    estimadaDeclaradaKwh += d.estimadaDeclaradaKwh || 0;
+    dispositivos[nome] = { ...d };
+  }
+  return {
+    data: energia.data, tarifaKwh: tarifa, dispositivos,
+    medida: { kwh: Number(medidaKwh.toFixed(3)), custoReais: tarifa == null ? null : Number((medidaKwh * tarifa).toFixed(2)) },
+    estimadaDeclarada: { kwh: Number(estimadaDeclaradaKwh.toFixed(3)), custoReais: tarifa == null ? null : Number((estimadaDeclaradaKwh * tarifa).toFixed(2)) },
+    observacao: 'medida = leitura de medidor real; estimadaDeclarada = potência declarada pelo usuário x tempo ligado'
+  };
+}
 
 // Simulação de presença (Modo Férias)
 let ultimoGatilhoFerias = 0;
@@ -202,8 +262,10 @@ setInterval(async () => {
   const agoraObj = new Date();
   const hora = agoraObj.getHours();
   if (hora >= 18 && hora <= 23){
-    if (Date.now() - ultimoGatilhoFerias > (20 + Math.random() * 20) * 60000){
+    if (!proximoGatilhoFerias) proximoGatilhoFerias = Date.now() + (20 + Math.random() * 20) * 60000;
+    if (Date.now() >= proximoGatilhoFerias){
       ultimoGatilhoFerias = Date.now();
+      proximoGatilhoFerias = Date.now() + (20 + Math.random() * 20) * 60000;
       const luzes = cfg.dispositivos.filter(d => /luz|abajur|lampada/.test((d.nome || '').toLowerCase()));
       if (luzes.length){
         const devAleatorio = luzes[Math.floor(Math.random() * luzes.length)];
@@ -212,7 +274,7 @@ setInterval(async () => {
           await executar(devAleatorio, novoEstado);
           estado[devAleatorio.nome] = novoEstado;
           salvarEstado();
-          transmitir('estado', { estado, dispositivos: cfg.dispositivos });
+          transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
           adicionarHistorico(`[Modo Férias] Simulação: ${devAleatorio.nome} -> ${novoEstado ? 'ligado' : 'desligado'}`, 'Modo Férias');
         } catch {}
       }
@@ -220,9 +282,31 @@ setInterval(async () => {
   }
 }, 30000);
 
+const CAMPOS_PUBLICOS = ['nome','local','icone','cor','via','entityId','topico','nomeZigbee','luzId','entidadeId','tipoEntidade','canal','favorito'];
+function dispositivosPublicos(){
+  return (cfg.dispositivos || []).map(d => {
+    const o = {};
+    for (const c of CAMPOS_PUBLICOS) if (d[c] !== undefined) o[c] = d[c];
+    o.estadoConhecido = Object.prototype.hasOwnProperty.call(estado, d.nome);
+    return o;
+  });
+}
+const logsRecentes = [];
 const agora = () => new Date().toLocaleTimeString('pt-BR');
 function registrar(...a){
+  const linha = a.map(x => String(x)).join(' ');
+  logsRecentes.unshift({ data: new Date().toISOString(), texto: linha });
+  if (logsRecentes.length > 300) logsRecentes.length = 300;
   console.log(agora(), ...a);
+}
+async function notificar(texto){
+  const u = cfg.notificacoes?.webhookUrl;
+  if (!u) return;
+  try {
+    await fetch(u, { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ texto, data: new Date().toISOString(), origem:'hub-casa-inteligente' }),
+      signal: AbortSignal.timeout(8000) });
+  } catch (e){ registrar('notificação falhou:', e.message); }
 }
 
 function adicionarHistorico(texto, autor = 'Sistema'){
@@ -234,7 +318,7 @@ function adicionarHistorico(texto, autor = 'Sistema'){
     autor
   };
   historico.unshift(item);
-  if (historico.length > 150) historico.pop();
+  if (historico.length > 500) historico.length = 500;
   salvarHistorico();
   transmitir('historico', item);
 }
@@ -283,7 +367,8 @@ const Tuya = {
     if (corpo) cabecalhos['Content-Type'] = 'application/json';
 
     const r = await fetch(cfg.tuya.regiao + caminho, {
-      method: metodo, headers: cabecalhos, body: corpo || undefined
+      method: metodo, headers: cabecalhos, body: corpo || undefined,
+      signal: AbortSignal.timeout(10000)
     });
     const d = await r.json();
     if (!d.success) throw new Error('Tuya: ' + (d.msg || 'erro ' + d.code));
@@ -295,21 +380,21 @@ const Tuya = {
     const corpo = '';
     const caminho = '/v1.0/token?grant_type=1';
     const cabecalhos = this.assinar('GET', caminho, corpo, null);
-    const r = await fetch(cfg.tuya.regiao + caminho, { headers: cabecalhos });
+    const r = await fetch(cfg.tuya.regiao + caminho, { headers: cabecalhos, signal: AbortSignal.timeout(10000) });
     const d = await r.json();
     if (!d.success) throw new Error('Tuya: login falhou — ' + (d.msg || d.code));
     this.token  = d.result.access_token;
-    this.expira = Date.now() + (d.result.expire_time - 120) * 1000;
+    this.expira = Date.now() + Math.max(30, (d.result.expire_time || 3600) - 120) * 1000;
     return this.token;
   },
 
   ligar(id, codigo, valor){
-    return this.pedir('POST', '/v1.0/iot-03/devices/' + id + '/commands',
+    return this.pedir('POST', '/v1.0/iot-03/devices/' + encodeURIComponent(id) + '/commands',
       { commands: [{ code: codigo || 'switch_1', value: valor }] });
   },
 
   async status(id){
-    const r = await this.pedir('GET', '/v1.0/iot-03/devices/' + id + '/status');
+    const r = await this.pedir('GET', '/v1.0/iot-03/devices/' + encodeURIComponent(id) + '/status');
     const s = (r || []).find(x => /^switch/.test(x.code));
     return s ? !!s.value : null;
   }
@@ -321,7 +406,7 @@ const Tuya = {
 async function ifttt(evento){
   if (!cfg.ifttt.chave) throw new Error('Chave do IFTTT não configurada');
   if (!evento) throw new Error('Evento do IFTTT não definido');
-  const r = await fetch('https://maker.ifttt.com/trigger/' + evento + '/with/key/' + cfg.ifttt.chave);
+  const r = await fetch('https://maker.ifttt.com/trigger/' + encodeURIComponent(evento) + '/with/key/' + encodeURIComponent(cfg.ifttt.chave), { signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error('IFTTT respondeu ' + r.status);
   return 'IFTTT · ' + evento;
 }
@@ -330,7 +415,7 @@ async function roku(tecla, ip){
   const alvo = ip || cfg.roku.ip;
   if (!alvo) throw new Error('IP da Roku não configurado');
   const rota = /^\d+$/.test(String(tecla)) ? 'launch/' : 'keypress/';
-  const r = await fetch('http://' + alvo + ':8060/' + rota + tecla, {
+  const r = await fetch('http://' + alvo + ':8060/' + rota + encodeURIComponent(tecla), {
     method:'POST', signal: AbortSignal.timeout(4000)
   });
   if (!r.ok) throw new Error('Roku respondeu ' + r.status);
@@ -345,84 +430,276 @@ async function ewelink(ip, deviceid, ligado){
     body: JSON.stringify({ deviceid, data:{ switch: ligado ? 'on' : 'off' } }),
     signal: AbortSignal.timeout(4000)
   });
-  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('eWeLink respondeu HTTP ' + r.status);
+  const d = await r.json().catch(() => null);
+  if (!d || typeof d !== 'object') throw new Error('eWeLink: resposta inválida (o aparelho está em modo DIY?)');
   if (d.error && d.error !== 0) throw new Error('eWeLink erro ' + d.error + ' (o aparelho está em modo DIY?)');
   return 'eWeLink · ' + deviceid;
 }
 
-async function executar(dev, ligar){
-  switch (dev.via){
-    case 'ifttt':   return ifttt(ligar ? dev.on : (dev.off || dev.on));
-    case 'roku':    return roku(ligar ? (dev.on || 'PowerOn') : (dev.off || 'PowerOff'), dev.ip);
-    case 'ewelink': return ewelink(dev.ip, dev.deviceid, ligar);
-    case 'tuya':    await Tuya.ligar(dev.id, dev.codigo, ligar); return 'Tuya · ' + dev.id;
-    case 'url':     { const u = ligar ? dev.on : dev.off;
-                      if (!u) throw new Error('URL não definida');
-                      const r = await fetch(u); if (!r.ok) throw new Error('Webhook ' + r.status);
-                      return 'Webhook'; }
-    default:        return 'Simulado';
+const modulosIntegracao = {};
+function moduloIntegracao(nome){
+  if (!modulosIntegracao[nome]){
+    try { modulosIntegracao[nome] = require('./src/integracoes/' + nome + '.js'); }
+    catch (e){ throw new Error('Integração ' + nome + ' indisponível: ' + e.message); }
+  }
+  return modulosIntegracao[nome];
+}
+
+let clienteMqtt = null;
+async function mqttPublicar(topico, payload){
+  if (!cfg.mqtt?.host) throw new Error('MQTT não configurado (mqtt.host)');
+  const { ClienteMqtt } = moduloIntegracao('mqtt');
+  if (!clienteMqtt){
+    clienteMqtt = new ClienteMqtt({ host: cfg.mqtt.host, porta: cfg.mqtt.porta || 1883,
+      usuario: cfg.mqtt.usuario || undefined, senha: cfg.mqtt.senha || undefined,
+      usarTls: !!cfg.mqtt.usarTls, clientId: 'hub-ponte-' + crypto.randomBytes(4).toString('hex') });
+    await clienteMqtt.conectar();
+  }
+  await clienteMqtt.publicar(topico, payload);
+}
+
+let sensoresMqttIniciados = false;
+async function iniciarSensoresMqtt(){
+  if (sensoresMqttIniciados) return;
+  const lista = (cfg.sensores || []).filter(x => x.topico);
+  if (!lista.length || !cfg.mqtt?.host) return;
+  sensoresMqttIniciados = true;
+  try {
+    await mqttPublicar('hub/ponte/saude', JSON.stringify({ data: new Date().toISOString() }));
+    for (const sensor of lista){
+      await clienteMqtt.assinar(sensor.topico, msg => {
+        let valor = msg.texto;
+        if (sensor.campoJson){
+          try { valor = JSON.parse(msg.texto)[sensor.campoJson]; } catch { return; }
+        }
+        if (valor === undefined) return;
+        sensores[sensor.nome || sensor.topico] = { valor, atualizadoEm: new Date().toISOString() };
+        const alerta = String(sensor.alertaQuando ?? 'on').toLowerCase() === String(valor).toLowerCase()
+          || (sensor.alertaQuando === 'on' && (valor === true || valor === 'ON'));
+        const chave = 'mqtt:' + sensor.topico;
+        if (alerta && !alertasAtivos.has(chave)){
+          alertasAtivos.add(chave);
+          adicionarHistorico('ALERTA sensor ' + (sensor.nome || sensor.topico) + ': ' + valor, 'Sensor');
+          notificar('Alerta: ' + (sensor.nome || sensor.topico) + ' está ' + valor).catch(() => {});
+          transmitir('alerta', { sensor: sensor.nome || sensor.topico, valor });
+        } else if (!alerta) alertasAtivos.delete(chave);
+        transmitir('sensores', { sensores });
+      });
+    }
+    registrar('sensores MQTT assinados:', lista.length);
+  } catch (e){
+    sensoresMqttIniciados = false;
+    registrar('sensores MQTT falharam:', e.message);
   }
 }
 
-/* Cenas */
+async function executar(dev, ligar){
+  switch (dev.via){
+    case 'ifttt': {
+      const evento = ligar ? dev.on : dev.off;
+      if (!evento) throw new Error('IFTTT: evento "' + (ligar ? 'on' : 'off') + '" não definido para ' + dev.nome);
+      return ifttt(evento);
+    }
+    case 'roku':    return roku(ligar ? (dev.on || 'PowerOn') : (dev.off || 'PowerOff'), dev.ip);
+    case 'ewelink': return ewelink(dev.ip, dev.deviceid, ligar);
+    case 'tuya':    await Tuya.ligar(dev.id, dev.codigo, ligar); return 'Tuya · ' + dev.id;
+    case 'url': {   const u = ligar ? dev.on : dev.off;
+                    if (!u) throw new Error('URL não definida para ' + dev.nome);
+                    const r = await fetch(u, { signal: AbortSignal.timeout(8000) });
+                    if (!r.ok) throw new Error('Webhook respondeu ' + r.status);
+                    return 'Webhook'; }
+    case 'home-assistant': {
+      if (!cfg.homeAssistant?.baseUrl || !cfg.homeAssistant?.token)
+        throw new Error('Home Assistant não configurado (homeAssistant.baseUrl/token)');
+      if (!dev.entityId) throw new Error('Dispositivo sem entityId: ' + dev.nome);
+      const { criarCliente } = moduloIntegracao('home-assistant');
+      const ha = criarCliente({ baseUrl: cfg.homeAssistant.baseUrl, token: cfg.homeAssistant.token });
+      const dominio = dev.entityId.split('.')[0];
+      const SERVICOS = {
+        lock:  { on: 'lock', off: 'unlock' },
+        cover: { on: 'open_cover', off: 'close_cover' },
+        alarm_control_panel: { on: 'alarm_arm_home', off: 'alarm_disarm' }
+      };
+      const servico = (SERVICOS[dominio] || { on: 'turn_on', off: 'turn_off' })[ligar ? 'on' : 'off'];
+      await ha.chamarServico(dominio, servico, { entity_id: dev.entityId });
+      const depois = await ha.estado(dev.entityId).catch(() => null);
+      dev._confirmado = !!(depois && (
+        (ligar && ['on','locked','open','armed_home','heat','cool','auto'].includes(depois.state)) ||
+        (!ligar && ['off','unlocked','closed','disarmed'].includes(depois.state))));
+      return 'Home Assistant · ' + dev.entityId + (depois ? ' · estado ' + depois.state : '');
+    }
+    case 'mqtt': {
+      if (!dev.topico) throw new Error('Dispositivo MQTT sem tópico: ' + dev.nome);
+      const payload = ligar ? (dev.payloadOn ?? 'ON') : (dev.payloadOff ?? 'OFF');
+      await mqttPublicar(dev.topico, typeof payload === 'string' ? payload : JSON.stringify(payload));
+      return 'MQTT · ' + dev.topico;
+    }
+    case 'zigbee2mqtt': {
+      if (!dev.nomeZigbee) throw new Error('Dispositivo sem nomeZigbee: ' + dev.nome);
+      await mqttPublicar('zigbee2mqtt/' + dev.nomeZigbee + '/set', JSON.stringify({ state: ligar ? 'ON' : 'OFF' }));
+      return 'Zigbee2MQTT · ' + dev.nomeZigbee;
+    }
+    case 'shelly': {
+      if (!dev.ip) throw new Error('Shelly sem IP: ' + dev.nome);
+      const { Shelly } = moduloIntegracao('shelly');
+      const sh = new Shelly({ host: dev.ip, canal: dev.canal || 0 });
+      const est = await sh.definir(ligar);
+      if (est && Number.isFinite(est.energiaKwh)) registrarLeituraEnergia(dev.nome, est.energiaKwh, est.potenciaW);
+      return 'Shelly · ' + dev.ip;
+    }
+    case 'hue': {
+      if (!cfg.hue?.ip || !cfg.hue?.usuario) throw new Error('Hue não configurado (hue.ip/usuario)');
+      if (!dev.luzId) throw new Error('Dispositivo Hue sem luzId: ' + dev.nome);
+      const { Hue } = moduloIntegracao('hue');
+      const hue = new Hue({ host: cfg.hue.ip, username: cfg.hue.usuario });
+      const depois = await hue.definirLuz(dev.luzId, { on: ligar, ...(ligar && dev.brilho ? { bri: dev.brilho } : {}) });
+      dev._confirmado = !!(depois && depois.ligado === ligar);
+      return 'Hue · luz ' + dev.luzId;
+    }
+    case 'esphome': {
+      if (!dev.ip || !dev.entidadeId) throw new Error('ESPHome sem ip/entidadeId: ' + dev.nome);
+      const { ClienteESPHome } = moduloIntegracao('esphome');
+      const esp = new ClienteESPHome({ host: dev.ip, porta: dev.porta || 80 });
+      await esp.comandar(dev.tipoEntidade || 'switch', dev.entidadeId, ligar ? 'turn_on' : 'turn_off');
+      return 'ESPHome · ' + dev.entidadeId;
+    }
+    case 'kasa': {
+      if (!dev.ip) throw new Error('Kasa sem IP: ' + dev.nome);
+      const { ClienteKasa } = moduloIntegracao('kasa');
+      const kasa = new ClienteKasa({ host: dev.ip });
+      if (ligar) await kasa.ligar(); else await kasa.desligar();
+      const en = await kasa.energia().catch(() => null);
+      if (en && Number.isFinite(en.total_wh)) registrarLeituraEnergia(dev.nome, en.total_wh / 1000, en.power_mw ? en.power_mw / 1000 : null);
+      return 'Kasa · ' + dev.ip;
+    }
+    default:
+      throw new Error('Via de integração desconhecida ou não configurada: ' + (dev.via || '(vazia)') + ' — nenhum comando foi enviado');
+  }
+}
+
+/* Cenas: resultado por passo, sem sucesso fingido */
 async function executarCena(nome, autor = 'Cena'){
   const passos = (cfg.cenas || {})[nome];
   if (!passos) throw new Error('Cena não encontrada: ' + nome);
+  const resultados = [];
+  const tentar = async (descricao, fn) => {
+    try { await fn(); resultados.push({ passo: descricao, ok: true }); }
+    catch (e){ resultados.push({ passo: descricao, ok: false, erro: e.message }); }
+  };
   for (const passo of passos){
     if (passo.tudo){
       const ligar = passo.tudo === 'on';
       for (const dev of cfg.dispositivos){
-        try {
-          await executar(dev, ligar);
-          estado[dev.nome] = ligar;
-        } catch (e){ registrar('cena:', e.message); }
+        await tentar(dev.nome, async () => { await executar(dev, ligar); estado[dev.nome] = ligar; });
       }
     } else if (passo.dispositivo){
       const dev = cfg.dispositivos.find(d => d.nome === passo.dispositivo);
-      if (!dev){ registrar('cena: dispositivo ausente ·', passo.dispositivo); continue; }
+      if (!dev){ resultados.push({ passo: passo.dispositivo, ok: false, erro: 'dispositivo não encontrado' }); continue; }
       const ligar = passo.acao === 'on';
-      try {
-        await executar(dev, ligar);
-        estado[dev.nome] = ligar;
-      } catch (e){ registrar('cena:', e.message); }
+      await tentar(dev.nome, async () => { await executar(dev, ligar); estado[dev.nome] = ligar; });
     } else if (passo.roku){
-      await roku(passo.roku).catch(e => registrar('cena:', e.message));
+      await tentar('Roku ' + passo.roku, () => roku(passo.roku));
     } else if (passo.ifttt){
-      await ifttt(passo.ifttt).catch(e => registrar('cena:', e.message));
+      await tentar('IFTTT ' + passo.ifttt, () => ifttt(passo.ifttt));
+    } else if (passo.esperar){
+      const ms = Math.min(60000, Math.max(0, Number(passo.esperar) || 0));
+      await new Promise(r => setTimeout(r, ms));
+    } else {
+      resultados.push({ passo: JSON.stringify(passo), ok: false, erro: 'passo desconhecido' });
     }
-    if (passo.esperar) await new Promise(r => setTimeout(r, passo.esperar));
   }
   salvarEstado();
-  adicionarHistorico(`Cena "${nome}" ativada`, autor);
-  transmitir('estado', { estado, dispositivos: cfg.dispositivos });
-  registrar('cena executada ·', nome);
-  return nome;
+  const falhas = resultados.filter(r => !r.ok);
+  adicionarHistorico(falhas.length
+    ? `Cena "${nome}" com ${falhas.length} falha(s): ` + falhas.map(f => f.passo).join(', ')
+    : `Cena "${nome}" ativada`, autor);
+  transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
+  registrar('cena executada ·', nome, '· falhas:', falhas.length);
+  return { nome, resultados, falhas: falhas.length };
 }
 
-/* Lê o estado real de quem sabe responder (Tuya) */
+/* Lê o estado real de quem sabe responder */
 async function sincronizar(){
   let mudou = false;
   for (const dev of cfg.dispositivos){
-    if (dev.via !== 'tuya' || !dev.id) continue;
     try {
-      const s = await Tuya.status(dev.id);
-      if (s !== null && estado[dev.nome] !== s){
-        estado[dev.nome] = s;
-        mudou = true;
+      if (dev.via === 'tuya' && dev.id){
+        const st = await Tuya.status(dev.id);
+        if (st !== null && estado[dev.nome] !== st){ estado[dev.nome] = st; mudou = true; }
+      } else if (dev.via === 'home-assistant' && dev.entityId && cfg.homeAssistant?.baseUrl){
+        const { criarCliente } = moduloIntegracao('home-assistant');
+        const ha = criarCliente({ baseUrl: cfg.homeAssistant.baseUrl, token: cfg.homeAssistant.token });
+        const e = await ha.estado(dev.entityId);
+        const MAPA_ESTADO = { on:true, locked:true, open:true, armed_home:true, armed_away:true, heat:true, cool:true, auto:true, fan_only:true, dry:true,
+                              off:false, unlocked:false, closed:false, disarmed:false };
+        if (e && e.state in MAPA_ESTADO){
+          const v = MAPA_ESTADO[e.state];
+          if (estado[dev.nome] !== v){ estado[dev.nome] = v; mudou = true; }
+        }
+      } else if (dev.via === 'shelly' && dev.ip){
+        const { Shelly } = moduloIntegracao('shelly');
+        const est = await new Shelly({ host: dev.ip, canal: dev.canal || 0 }).estado();
+        if (est && typeof est.ligado === 'boolean' && estado[dev.nome] !== est.ligado){ estado[dev.nome] = est.ligado; mudou = true; }
+        if (est && Number.isFinite(est.energiaKwh)) registrarLeituraEnergia(dev.nome, est.energiaKwh, est.potenciaW);
+      } else if (dev.via === 'hue' && dev.luzId && cfg.hue?.ip && cfg.hue?.usuario){
+        const { Hue } = moduloIntegracao('hue');
+        const est = await new Hue({ host: cfg.hue.ip, username: cfg.hue.usuario }).estadoLuz(dev.luzId);
+        if (est && typeof est.ligado === 'boolean' && estado[dev.nome] !== est.ligado){ estado[dev.nome] = est.ligado; mudou = true; }
+      } else if (dev.via === 'esphome' && dev.ip && dev.entidadeId){
+        const { ClienteESPHome } = moduloIntegracao('esphome');
+        const esp = new ClienteESPHome({ host: dev.ip, porta: dev.porta || 80 });
+        const leitura = await esp.lerSensor(dev.tipoEntidade || 'switch', dev.entidadeId);
+        const v = leitura && (leitura.state === 'ON' || leitura.value === true);
+        if (leitura && (leitura.state === 'ON' || leitura.state === 'OFF') && estado[dev.nome] !== v){ estado[dev.nome] = v; mudou = true; }
+        if (leitura && Number.isFinite(Number(leitura.value))) sensores[dev.nome] = { valor: Number(leitura.value), atualizadoEm: new Date().toISOString() };
+      } else if (dev.via === 'kasa' && dev.ip){
+        const { ClienteKasa } = moduloIntegracao('kasa');
+        const kasa = new ClienteKasa({ host: dev.ip });
+        const info = await kasa.info();
+        const v = info && (info.relay_state === 1 || info.relay_state === true);
+        if (info && 'relay_state' in info && estado[dev.nome] !== v){ estado[dev.nome] = v; mudou = true; }
+        const en = await kasa.energia().catch(() => null);
+        if (en && Number.isFinite(en.total_wh)) registrarLeituraEnergia(dev.nome, en.total_wh / 1000, en.power_mw ? en.power_mw / 1000 : null);
+      }
+    } catch { /* aparelho inacessível: estado fica como estava, sem inventar */ }
+  }
+  if (Array.isArray(cfg.sensores) && cfg.homeAssistant?.baseUrl && cfg.homeAssistant?.token){
+    try {
+      const { criarCliente } = moduloIntegracao('home-assistant');
+      const ha = criarCliente({ baseUrl: cfg.homeAssistant.baseUrl, token: cfg.homeAssistant.token });
+      for (const sensor of cfg.sensores){
+        if (!sensor.entityId) continue;
+        try {
+          const e = await ha.estado(sensor.entityId);
+          sensores[sensor.nome || sensor.entityId] = {
+            valor: e.state, unidade: e.attributes?.unit_of_measurement || null,
+            atualizadoEm: new Date().toISOString()
+          };
+          const alerta = (sensor.alertaQuando || 'on') === e.state;
+          const chave = sensor.entityId;
+          if (alerta && !alertasAtivos.has(chave)){
+            alertasAtivos.add(chave);
+            adicionarHistorico('ALERTA sensor ' + (sensor.nome || sensor.entityId) + ': ' + e.state, 'Sensor');
+            notificar('Alerta: ' + (sensor.nome || sensor.entityId) + ' está ' + e.state).catch(() => {});
+            transmitir('alerta', { sensor: sensor.nome || sensor.entityId, valor: e.state });
+          } else if (!alerta) alertasAtivos.delete(chave);
+        } catch {}
       }
     } catch {}
   }
   if (mudou){
     salvarEstado();
-    transmitir('estado', { estado, dispositivos: cfg.dispositivos });
+    transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
   }
+  return estado;
 }
 
 /* ---------------------------------------------------------------------------
    3b. DESCOBERTA AUTOMÁTICA DE DISPOSITIVOS NA REDE LOCAL (SSDP + LAN)
    -------------------------------------------------------------------------- */
 async function descobrirAparelhosLAN(tempoMs = 2500){
-  const resultados = { roku: [], ewelink: [] };
+  const resultados = { roku: [], ssdp: [], observacao: 'eWeLink DIY não anuncia na rede; cadastre IP e device ID manualmente' };
 
   await new Promise(resolve => {
     try {
@@ -435,9 +712,12 @@ async function descobrirAparelhosLAN(tempoMs = 2500){
         'MX: 2\r\n\r\n'
       );
       socket.on('message', (m, r) => {
-        if (/roku/i.test(m.toString()) && !resultados.roku.includes(r.address)){
-          resultados.roku.push(r.address);
-        }
+        const texto = m.toString();
+        if (/roku/i.test(texto) && !resultados.roku.includes(r.address)) resultados.roku.push(r.address);
+        const loc = (texto.match(/^LOCATION:\s*(.+)$/im) || [])[1];
+        const usn = (texto.match(/^USN:\s*(.+)$/im) || [])[1];
+        if ((loc || usn) && !resultados.ssdp.some(x => x.ip === r.address && x.usn === (usn || '')))
+          resultados.ssdp.push({ ip: r.address, location: (loc || '').trim(), usn: (usn || '').trim() });
       });
       socket.on('error', () => { try { socket.close(); } catch {} resolve(); });
       socket.bind(() => {
@@ -467,7 +747,11 @@ async function descobrirAparelhosLAN(tempoMs = 2500){
    4. MOTOR DE SLEEP TIMERS E TEMPORIZADORES INTELIGENTES
    -------------------------------------------------------------------------- */
 function agendarTimer(dispositivo, acao, minutos, autor = 'Timer'){
-  const min = Math.max(1, Number(minutos) || 1);
+  if (!cfg.dispositivos.some(d => d.nome === dispositivo))
+    throw new Error('Timer: dispositivo não encontrado: ' + dispositivo);
+  if (acao !== 'on' && acao !== 'off') throw new Error('Timer: ação precisa ser on ou off');
+  if (timers.length >= 200) throw new Error('Limite de timers ativos atingido');
+  const min = Math.min(10080, Math.max(1, Number(minutos) || 1));
   const alvo = Date.now() + min * 60 * 1000;
   const id = crypto.randomUUID();
   const novoTimer = {
@@ -517,7 +801,7 @@ setInterval(async () => {
         await executar(dev, ligar);
         estado[dev.nome] = ligar;
         salvarEstado();
-        transmitir('estado', { estado, dispositivos: cfg.dispositivos });
+        transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
         adicionarHistorico(`Timer concluído: ${dev.nome} ${ligar ? 'ligado' : 'desligado'}`, 'Timer Automático');
       }
     } catch (e){
@@ -538,7 +822,25 @@ setInterval(async () => {
 
   for (const auto of automacoes){
     if (!auto.ativo) continue;
-    if (auto.tipo === 'horario' && auto.hora === hhmm){
+    if (Array.isArray(auto.dias) && auto.dias.length && !auto.dias.includes(agoraObj.getDay())) continue;
+    let disparar = auto.tipo === 'horario' && auto.hora === hhmm;
+    if (auto.tipo === 'solar' && cfg.localizacao?.latitude != null && cfg.localizacao?.longitude != null){
+      try {
+        const { horariosSolares } = require('./src/solar.js');
+        const sol = horariosSolares(agoraObj, cfg.localizacao.latitude, cfg.localizacao.longitude);
+        const alvo = auto.evento === 'nascer' ? sol.nascer : sol.porDoSol;
+        if (alvo){
+          const desloc = Number(auto.deslocamentoMin) || 0;
+          const alvoMin = alvo.getHours() * 60 + alvo.getMinutes() + desloc;
+          disparar = (agoraObj.getHours() * 60 + agoraObj.getMinutes()) === alvoMin;
+        }
+      } catch (e){ registrar('automação solar falhou:', e.message); }
+    }
+    if (auto.condicao && auto.condicao.dispositivo){
+      const esperado = auto.condicao.estado === 'on';
+      if (!!estado[auto.condicao.dispositivo] !== esperado) disparar = false;
+    }
+    if (disparar){
       try {
         if (auto.acao === 'cena' && auto.alvo){
           await executarCena(auto.alvo, 'Automação (' + auto.nome + ')');
@@ -549,7 +851,7 @@ setInterval(async () => {
             await executar(dev, ligar);
             estado[dev.nome] = ligar;
             salvarEstado();
-            transmitir('estado', { estado, dispositivos: cfg.dispositivos });
+            transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
             adicionarHistorico(`Automação "${auto.nome}" executou ${dev.nome} -> ${ligar ? 'on' : 'off'}`, 'Automação');
           }
         }
@@ -567,6 +869,7 @@ async function processarComandoIA(fala, contexto = {}){
   const chaveGemini = cfg.gemini?.chave || process.env.GEMINI_API_KEY;
 
   if (chaveGemini){
+    const acoesGemini = [];
     try {
       const contextoCasa = {
         dispositivos: cfg.dispositivos.map(d => ({ nome: d.nome, local: d.local, estadoAtual: !!estado[d.nome] })),
@@ -606,10 +909,9 @@ Regras:
         }
       };
 
-      const urlGemini = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${chaveGemini}`;
-      const resp = await fetch(urlGemini, {
+      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chaveGemini },
         body: JSON.stringify(corpoReq),
         signal: AbortSignal.timeout(9000)
       });
@@ -619,7 +921,7 @@ Regras:
         const textoGerado = jsonResp.candidates?.[0]?.content?.parts?.[0]?.text;
         if (textoGerado){
           const parsed = JSON.parse(textoGerado);
-          const acoesExecutadas = [];
+          const acoesExecutadas = acoesGemini;
 
           if (Array.isArray(parsed.acoes)){
             for (const acao of parsed.acoes){
@@ -649,7 +951,7 @@ Regras:
 
           if (acoesExecutadas.length > 0){
             salvarEstado();
-            transmitir('estado', { estado, dispositivos: cfg.dispositivos });
+            transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
             adicionarHistorico(`IA executou: ${acoesExecutadas.join(', ')}`, 'IA Gemini');
           }
 
@@ -661,7 +963,11 @@ Regras:
         }
       }
     } catch (err){
-      registrar('Gemini falhou, usando NLP local:', err.message);
+      registrar('Gemini falhou:', err.message);
+      if (acoesGemini.length){
+        return { motor:'gemini', resposta:'Executei parte do comando e algo falhou no meio: ' + err.message, acoes: acoesGemini };
+      }
+      registrar('usando NLP local como fallback');
     }
   }
 
@@ -725,7 +1031,7 @@ Regras:
   if (!acoesExecutadas.length && /sala|quarto|cozinha|banheiro|varanda|corredor/.test(t)){
     const localAlvo = ['sala', 'quarto', 'cozinha', 'banheiro', 'varanda', 'corredor'].find(l => t.includes(l));
     if (localAlvo && /ligar|acender|desligar|apagar/.test(t)){
-      const ligar = /ligar|acender/.test(t);
+      const ligar = !/deslig|apag/.test(t) && /ligar|acender/.test(t);
       const devsDoLocal = cfg.dispositivos.filter(d => semAcento(d.local).includes(localAlvo));
       for (const d of devsDoLocal){
         await executar(d, ligar);
@@ -738,7 +1044,7 @@ Regras:
 
   // 5. Todos os dispositivos: "desligar tudo", "apagar tudo", "ligar tudo"
   if (!acoesExecutadas.length && /tudo|todas as luzes|todos os aparelhos|casa inteira/.test(t)){
-    const ligar = /ligar|acender/.test(t);
+    const ligar = !/deslig|apag/.test(t) && /ligar|acender/.test(t);
     for (const d of cfg.dispositivos){
       try {
         await executar(d, ligar);
@@ -751,7 +1057,7 @@ Regras:
 
   // 6. Dispositivo específico por correspondência fonética / semântica
   if (!acoesExecutadas.length && /ligar|acender|ativar|desligar|apagar|desativar/.test(t)){
-    const ligar = /ligar|acender|ativar/.test(t);
+    const ligar = !/deslig|apag|desativ/.test(t) && /ligar|acender|ativar/.test(t);
     const dev = cfg.dispositivos.find(d => t.includes(semAcento(d.nome)));
     if (dev){
       await executar(dev, ligar);
@@ -773,13 +1079,13 @@ Regras:
 
   if (acoesExecutadas.length > 0){
     salvarEstado();
-    transmitir('estado', { estado, dispositivos: cfg.dispositivos });
+    transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
     adicionarHistorico(`Comando de voz executou: ${acoesExecutadas.join(', ')}`, 'Voz');
   }
 
   return {
     motor: 'local',
-    resposta: resposta || 'Compreendi seu comando.',
+    resposta: resposta || 'Não entendi o comando. Tente, por exemplo: "ligar a luz da sala" ou "desligar tudo".',
     acoes: acoesExecutadas
   };
 }
@@ -787,42 +1093,88 @@ Regras:
 /* ---------------------------------------------------------------------------
    7. SERVIDOR HTTP E ROTAS DA API
    -------------------------------------------------------------------------- */
-function autorizado(req, url){
-  const cabecalho = req.headers.authorization || '';
-  let enviado = cabecalho.replace(/^Bearer\s+/i, '').trim();
-  if (!enviado && url && url.searchParams.get('token')){
-    enviado = url.searchParams.get('token').trim();
-  }
-  if (!enviado) return false;
-  const a = Buffer.from(enviado), b = Buffer.from(cfg.token);
+function tokenConfere(enviado, esperado){
+  if (!enviado || !esperado) return false;
+  const a = Buffer.from(String(enviado)), b = Buffer.from(String(esperado));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+/* Papéis: admin (token principal) > morador > visitante (só leitura).
+   Token nunca vai na query, exceto ticket SSE de uso único e 60s. */
+function papelDe(req){
+  const enviado = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+  if (tokenConfere(enviado, cfg.token)) return 'admin';
+  if (tokenConfere(enviado, cfg.acesso?.moradorToken)) return 'morador';
+  if (tokenConfere(enviado, cfg.acesso?.visitanteToken)) return 'visitante';
+  return null;
+}
+const NIVEL = { visitante: 1, morador: 2, admin: 3 };
+function autorizado(req, papelMinimo = 'visitante'){
+  const papel = papelDe(req);
+  return !!papel && NIVEL[papel] >= NIVEL[papelMinimo];
+}
+const ticketsSse = new Map();
+function emitirTicketSse(papel){
+  const ticket = crypto.randomBytes(24).toString('base64url');
+  ticketsSse.set(ticket, { papel, expira: Date.now() + 60000 });
+  return ticket;
+}
+function consumirTicketSse(ticket){
+  const t = ticketsSse.get(ticket);
+  ticketsSse.delete(ticket);
+  if (!t || Date.now() > t.expira) return null;
+  return t.papel;
+}
 
+const CABECALHOS_SEGURANCA = {
+  'X-Content-Type-Options':'nosniff',
+  'X-Frame-Options':'SAMEORIGIN',
+  'Referrer-Policy':'no-referrer',
+  'Permissions-Policy':'geolocation=(self), microphone=(self)'
+};
 function responder(res, status, dados){
   res.writeHead(status, {
     'Content-Type':'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin':'*',
-    'Access-Control-Allow-Headers':'Authorization, Content-Type',
-    'Access-Control-Allow-Methods':'GET, POST, DELETE, OPTIONS',
-    'Cache-Control':'no-store'
+    'Cache-Control':'no-store',
+    ...CABECALHOS_SEGURANCA
   });
   res.end(JSON.stringify(dados));
 }
 
 function corpoDe(req){
-  return new Promise(ok => {
-    let d = '';
-    req.on('data', p => { d += p; if (d.length > 1e6) req.destroy(); });
-    req.on('end', () => { try { ok(JSON.parse(d || '{}')); } catch { ok({}); } });
+  return new Promise((ok, falhar) => {
+    let d = '', estourou = false;
+    req.on('data', p => {
+      d += p;
+      if (d.length > 1e6 && !estourou){ estourou = true; const e = new Error('Corpo muito grande'); e.status = 413; falhar(e); req.destroy(); }
+    });
+    req.on('end', () => {
+      if (estourou) return;
+      try { ok(d ? JSON.parse(d) : {}); }
+      catch { const e = new Error('JSON inválido no corpo'); e.status = 400; falhar(e); }
+    });
+    req.on('error', falhar);
   });
 }
 
 const tentativas = new Map();
-function excedeu(ip){
+function excedeu(ip, limite = 300){
   const j = Date.now(), r = tentativas.get(ip) || { n:0, t:j };
   if (j - r.t > 60000){ r.n = 0; r.t = j; }
   r.n++; tentativas.set(ip, r);
-  return r.n > 200;
+  if (tentativas.size > 5000){
+    for (const [k, v] of tentativas) if (j - v.t > 60000) tentativas.delete(k);
+  }
+  return r.n > limite;
+}
+const falhasAuth = new Map();
+function authBloqueado(ip){
+  const r = falhasAuth.get(ip);
+  return !!r && r.n >= 20 && Date.now() - r.t < 300000;
+}
+function registrarFalhaAuth(ip){
+  const r = falhasAuth.get(ip) || { n:0, t:Date.now() };
+  if (Date.now() - r.t > 300000){ r.n = 0; r.t = Date.now(); }
+  r.n++; falhasAuth.set(ip, r);
 }
 
 /* ---------------------------------------------------------------------------
@@ -845,7 +1197,7 @@ const manifesto = () => JSON.stringify({
 });
 
 const SERVICE_WORKER = `
-const CACHE = 'hub-v2';
+const CACHE = 'hub-v3';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/manifest.webmanifest', '/icone.png']))
     .then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
@@ -870,6 +1222,20 @@ self.addEventListener('fetch', e => {
 });
 `;
 
+async function registrarPresenca(pessoa, emCasa){
+  if (!pessoa || typeof emCasa !== 'boolean') throw new Error('Informe pessoa e emCasa (true/false)');
+  const antes = presencaAtual[pessoa];
+  presencaAtual[pessoa] = { emCasa, desde: new Date().toISOString() };
+  adicionarHistorico(`${pessoa} ${emCasa ? 'chegou em casa' : 'saiu de casa'}`, 'Presença');
+  transmitir('presenca', { presenca: presencaAtual });
+  let cena = null;
+  if (antes && antes.emCasa !== emCasa){
+    const nomeCena = emCasa ? cfg.presenca?.cenaAoChegar : cfg.presenca?.cenaAoSair;
+    if (nomeCena && cfg.cenas?.[nomeCena]) cena = await executarCena(nomeCena, 'Presença');
+  }
+  return { ok: true, presenca: presencaAtual, cena };
+}
+
 /* Módulo opcional do Google Home */
 let GoogleHome = null;
 try { GoogleHome = require('./google-home.js'); }
@@ -884,32 +1250,29 @@ const servidor = http.createServer(async (req, res) => {
   const ip = req.socket.remoteAddress;
 
   if (req.method === 'OPTIONS'){
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS'
-    });
+    res.writeHead(204, { ...CABECALHOS_SEGURANCA });
     return res.end();
   }
 
   if (excedeu(ip)) return responder(res, 429, { erro:'Muitas requisições' });
 
-  /* Servir Interface Web do Hub */
+  /* Servir Interface Web do Hub — NENHUM segredo vai para a página */
   if (rota === '/' || rota === '/index.html' || rota === '/hub_inteligente.html'){
     const arquivo = fs.existsSync(ARQ_HUB) ? ARQ_HUB : path.join(PASTA, 'index.html');
     if (!fs.existsSync(arquivo)) return responder(res, 404, { erro:'Arquivo do hub não encontrado na pasta' });
-    res.writeHead(200, { 'Content-Type':'text/html; charset=utf-8' });
     let html = fs.readFileSync(arquivo, 'utf8');
-    const injectConfig = `<script>window.__PONTE_CONFIG__ = {
-      token: ${JSON.stringify(cfg.token)},
-      port: ${PORTA},
-      ifttt: ${JSON.stringify(cfg.ifttt?.chave || '')},
-      roku: ${JSON.stringify(cfg.roku?.ip || '')},
-      hasGemini: ${JSON.stringify(!!(cfg.gemini?.chave || process.env.GEMINI_API_KEY))}
-    };</script>`;
-    if (html.includes('</head>')) {
-      html = html.replace('</head>', injectConfig + '\n</head>');
-    }
+    const injectConfig = '<script>window.__PONTE_CONFIG__ = ' + JSON.stringify({
+      port: PORTA,
+      hasGemini: !!(cfg.gemini?.chave || process.env.GEMINI_API_KEY),
+      versao: VERSAO
+    }) + ';</script>';
+    if (html.includes('</head>')) html = html.replace('</head>', injectConfig + '\n</head>');
+    res.writeHead(200, {
+      'Content-Type':'text/html; charset=utf-8',
+      'Cache-Control':'no-cache',
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://open.spotify.com; connect-src 'self' https: http:; media-src 'self' https:",
+      ...CABECALHOS_SEGURANCA
+    });
     return res.end(html);
   }
 
@@ -926,25 +1289,9 @@ const servidor = http.createServer(async (req, res) => {
     return res.end(ICONE_PNG);
   }
 
-  /* Endpoint de Saúde */
-  if (rota === '/api/saude'){
-    const kwhTotal = Object.values(energia.dispositivos || {}).reduce((acc, d) => acc + (d.kwh || 0), 0);
-    return responder(res, 200, {
-      ok: true,
-      nome: 'ponte-hub-inteligente',
-      autenticacao: true,
-      recursos: {
-        gemini: !!(cfg.gemini?.chave || process.env.GEMINI_API_KEY),
-        ifttt: !!cfg.ifttt?.chave,
-        roku: !!cfg.roku?.ip,
-        tuya: !!cfg.tuya?.clientId,
-        google: !!GoogleHome
-      },
-      timersAtivos: timers.length,
-      automacoesAtivas: automacoes.filter(a => a.ativo).length,
-      modoFerias,
-      kwhHoje: Number(kwhTotal.toFixed(2))
-    });
+  /* Saúde pública mínima (sem vazar estado da casa) */
+  if (rota === '/api/saude' && req.method === 'GET'){
+    return responder(res, 200, { ok: true, nome: 'ponte-hub-inteligente', versao: VERSAO, uptimeSegundos: Math.floor((Date.now() - INICIO) / 1000) });
   }
 
   /* Google Home Cloud-to-cloud */
@@ -955,7 +1302,7 @@ const servidor = http.createServer(async (req, res) => {
       definirEstado: (nome, valor) => {
         estado[nome] = valor;
         salvarEstado();
-        transmitir('estado', { estado, dispositivos: cfg.dispositivos });
+        transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
         adicionarHistorico(`${nome} ${valor ? 'ligado' : 'desligado'} via Google Home`, 'Google Home');
       },
       executar,
@@ -966,18 +1313,18 @@ const servidor = http.createServer(async (req, res) => {
     return responder(res, 404, { erro:'Rota desconhecida' });
   }
 
-  /* Rota SSE em Tempo Real */
+  /* SSE em tempo real — ticket de uso único, token nunca na URL */
   if (rota === '/api/stream' && req.method === 'GET'){
-    if (!autorizado(req, url)){
-      return responder(res, 401, { erro:'Token inválido' });
-    }
+    const papel = consumirTicketSse(url.searchParams.get('ticket') || '');
+    if (!papel) return responder(res, 401, { erro:'Ticket inválido ou expirado' });
+    if (sseClientes.size >= 50) return responder(res, 429, { erro:'Muitos painéis conectados' });
     res.writeHead(200, {
       'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform',
       'Connection': 'keep-alive',
-      'Access-Control-Allow-Origin': '*'
+      ...CABECALHOS_SEGURANCA
     });
-    res.write(`event: conectado\ndata: ${JSON.stringify({ estado, timers, automacoes })}\n\n`);
+    res.write('event: conectado\ndata: ' + JSON.stringify({ estado, timers, automacoes, dispositivos: dispositivosPublicos() }) + '\n\n');
     sseClientes.add(res);
     req.on('close', () => sseClientes.delete(res));
     return;
@@ -985,35 +1332,47 @@ const servidor = http.createServer(async (req, res) => {
 
   if (!rota.startsWith('/api/') && rota !== '/device') return responder(res, 404, { erro:'Rota desconhecida' });
 
-  if (!autorizado(req, url)){
+  if (authBloqueado(ip)) return responder(res, 429, { erro:'Muitas tentativas inválidas; aguarde alguns minutos' });
+  const papel = papelDe(req);
+  if (!papel){
+    registrarFalhaAuth(ip);
     registrar('acesso negado de', ip, rota);
     return responder(res, 401, { erro:'Token inválido' });
   }
+  const papelMinimo = rota === '/api/config/salvar' || rota.startsWith('/api/backup') || rota === '/api/recarregar'
+      || rota === '/api/energia/leitura' || (rota === '/api/historico' && req.method === 'DELETE')
+    ? 'admin'
+    : (rota === '/api/logs' || rota === '/api/metricas' ? 'morador'
+    : (req.method === 'GET' ? 'visitante' : 'morador'));
+  if (NIVEL[papel] < NIVEL[papelMinimo])
+    return responder(res, 403, { erro:'Seu acesso (' + papel + ') não permite esta ação' });
 
   try {
     /* Estado dos Dispositivos */
     if (rota === '/api/estado' && req.method === 'GET'){
       return responder(res, 200, {
         estado,
-        dispositivos: cfg.dispositivos,
+        dispositivos: dispositivosPublicos(),
         timers,
         automacoes,
         cenas: Object.keys(cfg.cenas || {}),
         modoFerias,
-        energia
+        presenca: presencaAtual,
+        sensores,
+        papel
       });
     }
 
-    /* Monitor de Energia e Consumo */
+    /* Energia: medida real separada da estimativa declarada */
     if (rota === '/api/energia' && req.method === 'GET'){
-      const kwhTotal = Object.values(energia.dispositivos || {}).reduce((acc, d) => acc + (d.kwh || 0), 0);
-      const custoEstimado = Number((kwhTotal * (energia.tarifaKwh || 0.85)).toFixed(2));
-      return responder(res, 200, {
-        ok: true,
-        energia,
-        kwhTotal: Number(kwhTotal.toFixed(3)),
-        custoEstimadoReais: custoEstimado
-      });
+      return responder(res, 200, { ok: true, ...resumoEnergia() });
+    }
+    if (rota === '/api/energia/leitura' && req.method === 'POST'){
+      const { dispositivo, kwhAcumulado, potenciaW } = await corpoDe(req);
+      if (!dispositivo || !Number.isFinite(Number(kwhAcumulado)))
+        return responder(res, 400, { erro:'Informe dispositivo e kwhAcumulado (leitura do medidor)' });
+      registrarLeituraEnergia(dispositivo, Number(kwhAcumulado), Number(potenciaW));
+      return responder(res, 200, { ok: true, ...resumoEnergia() });
     }
 
     /* Modo Férias / Presença Simulada */
@@ -1034,75 +1393,93 @@ const servidor = http.createServer(async (req, res) => {
       return responder(res, 200, { ok: true, achados });
     }
 
-    /* Webhooks Universais de Entrada (Siri Shortcuts, Tasker, Home Assistant) */
+    /* Webhooks de entrada (Atalhos/Tasker/HA) — só POST, sem fake */
     if (rota.startsWith('/api/webhook/')){
+      if (req.method !== 'POST') return responder(res, 405, { erro:'Use POST' });
       const acaoWebhook = rota.replace('/api/webhook/', '');
+      const corpo = await corpoDe(req).catch(() => ({}));
       if (acaoWebhook === 'acionar'){
-        const dispositivo = url.searchParams.get('dispositivo') || url.searchParams.get('id');
-        const acao = url.searchParams.get('acao') || 'toggle';
+        const dispositivo = corpo.dispositivo || corpo.id || url.searchParams.get('dispositivo') || url.searchParams.get('id');
+        const acao = corpo.acao || url.searchParams.get('acao') || 'toggle';
         if (!dispositivo) return responder(res, 400, { erro: 'Dispositivo faltando' });
+        if (!['on','off','toggle'].includes(acao)) return responder(res, 400, { erro:'Ação precisa ser on, off ou toggle' });
         const dev = cfg.dispositivos.find(d => d.nome === dispositivo || d.id === dispositivo);
-        const ligar = acao === 'toggle' ? !estado[dispositivo] : (acao === 'on' || acao === 'true');
-        if (dev) {
-          const via = await executar(dev, ligar);
-          estado[dev.nome] = ligar;
-          salvarEstado();
-          transmitir('estado', { estado, dispositivos: cfg.dispositivos });
-          adicionarHistorico(`${dev.nome} ${ligar ? 'ligado' : 'desligado'} via Webhook`, 'Webhook');
-          return responder(res, 200, { ok: true, dispositivo: dev.nome, ligado: ligar, via });
-        }
-        estado[dispositivo] = ligar;
-        salvarEstado();
-        transmitir('estado', { estado, dispositivos: cfg.dispositivos });
-        return responder(res, 200, { ok: true, dispositivo, ligado: ligar, via: 'Simulado' });
-      } else if (acaoWebhook === 'cena'){
-        const nomeCena = url.searchParams.get('nome');
-        if (!nomeCena) return responder(res, 400, { erro: 'Nome da cena faltando' });
-        await executarCena(nomeCena, 'Webhook');
-        return responder(res, 200, { ok: true, cena: nomeCena });
+        if (!dev) return responder(res, 404, { erro:'Dispositivo não encontrado: ' + dispositivo });
+        const ligar = acao === 'toggle' ? !estado[dev.nome] : acao === 'on';
+        const via = await executar(dev, ligar);
+        estado[dev.nome] = ligar; salvarEstado();
+        transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
+        adicionarHistorico(`${dev.nome} ${ligar ? 'ligado' : 'desligado'} via Webhook`, 'Webhook');
+        return responder(res, 200, { ok: true, dispositivo: dev.nome, ligado: ligar, via,
+          confirmado: dev.via === 'shelly' ? true : !!dev._confirmado });
       }
+      if (acaoWebhook === 'cena'){
+        const nomeCena = corpo.nome || url.searchParams.get('nome');
+        if (!nomeCena) return responder(res, 400, { erro: 'Nome da cena faltando' });
+        const r = await executarCena(nomeCena, 'Webhook');
+        return responder(res, r.falhas ? 207 : 200, { ok: !r.falhas, ...r });
+      }
+      if (acaoWebhook === 'presenca'){
+        return responder(res, 200, await registrarPresenca(corpo.pessoa, corpo.emCasa));
+      }
+      return responder(res, 404, { erro:'Webhook desconhecido' });
     }
 
-    /* Salvar Configuração Completa pela Interface */
+    /* Salvar configuração (admin) — valida e nunca devolve segredos */
     if (rota === '/api/config/salvar' && req.method === 'POST'){
       const corpo = await corpoDe(req);
-      if (corpo && typeof corpo === 'object'){
-        if (corpo.rokuIp !== undefined) cfg.roku = { ...cfg.roku, ip: corpo.rokuIp };
-        if (corpo.geminiKey !== undefined) cfg.gemini = { chave: corpo.geminiKey };
-        if (corpo.dispositivos && Array.isArray(corpo.dispositivos)) cfg.dispositivos = corpo.dispositivos;
-        if (corpo.cenas && typeof corpo.cenas === 'object') cfg.cenas = corpo.cenas;
-        fs.writeFileSync(ARQ_CONFIG, JSON.stringify(cfg, null, 2));
-        adicionarHistorico('Configurações da ponte salvas e aplicadas', 'Painel');
-        transmitir('estado', { estado, dispositivos: cfg.dispositivos });
-        return responder(res, 200, { ok: true, cfg });
+      if (!corpo || typeof corpo !== 'object') return responder(res, 400, { erro: 'Dados inválidos' });
+      if (corpo.dispositivos !== undefined){
+        if (!Array.isArray(corpo.dispositivos) || corpo.dispositivos.length > 500)
+          return responder(res, 400, { erro:'dispositivos precisa ser uma lista de até 500 itens' });
+        const nomes = new Set();
+        for (const d of corpo.dispositivos){
+          if (!d || typeof d.nome !== 'string' || !d.nome.trim() || typeof d.via !== 'string' || !d.via)
+            return responder(res, 400, { erro:'Cada dispositivo precisa de nome e via' });
+          if (nomes.has(d.nome)) return responder(res, 400, { erro:'Nome de dispositivo duplicado: ' + d.nome });
+          nomes.add(d.nome);
+        }
+        cfg.dispositivos = corpo.dispositivos;
       }
-      return responder(res, 400, { erro: 'Dados inválidos' });
+      if (corpo.cenas !== undefined){
+        if (!corpo.cenas || typeof corpo.cenas !== 'object' || Array.isArray(corpo.cenas))
+          return responder(res, 400, { erro:'cenas precisa ser um objeto' });
+        cfg.cenas = corpo.cenas;
+      }
+      if (corpo.rokuIp !== undefined) cfg.roku = { ...cfg.roku, ip: String(corpo.rokuIp || '') };
+      if (corpo.tarifaKwh !== undefined){
+        const t = Number(corpo.tarifaKwh);
+        if (!Number.isFinite(t) || t < 0) return responder(res, 400, { erro:'tarifaKwh inválida' });
+        cfg.energia = { ...cfg.energia, tarifaKwh: t };
+      }
+      if (corpo.localizacao !== undefined){
+        const { latitude, longitude } = corpo.localizacao || {};
+        cfg.localizacao = { latitude: latitude ?? null, longitude: longitude ?? null };
+      }
+      salvarJsonAtomico(ARQ_CONFIG, cfg, true);
+      adicionarHistorico('Configurações da ponte salvas e aplicadas', 'Painel');
+      transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
+      return responder(res, 200, { ok: true, dispositivos: dispositivosPublicos(), cenas: Object.keys(cfg.cenas || {}) });
     }
 
-    /* Comandar Dispositivo */
+    /* Comandar dispositivo — desconhecido é 404, nunca sucesso simulado */
     if ((rota === '/api/comando' || rota === '/device' || rota === '/api/device') && req.method === 'POST'){
       const corpo = await corpoDe(req);
       const dispositivo = corpo.dispositivo || corpo.id;
       const acao = corpo.acao || corpo.action;
+      if (!dispositivo) return responder(res, 400, { erro:'Dispositivo obrigatório' });
+      if (!['on','off','toggle',true,false].includes(acao))
+        return responder(res, 400, { erro:'Ação precisa ser on, off ou toggle' });
       const dev = cfg.dispositivos.find(d => d.nome === dispositivo || d.id === dispositivo);
-
-      if (!dev) {
-        const ligar = acao === 'toggle' ? !estado[dispositivo] : (acao === 'on' || acao === true);
-        estado[dispositivo] = ligar;
-        salvarEstado();
-        transmitir('estado', { estado, dispositivos: cfg.dispositivos });
-        adicionarHistorico(`${dispositivo} ${ligar ? 'ligado' : 'desligado'}`, 'Web');
-        return responder(res, 200, { ok:true, via:'Simulado', ligado: ligar });
-      }
-
+      if (!dev) return responder(res, 404, { erro:'Dispositivo não encontrado: ' + dispositivo });
       const ligar = acao === 'toggle' ? !estado[dev.nome] : (acao === 'on' || acao === true);
       const via = await executar(dev, ligar);
-      estado[dev.nome] = ligar;
-      salvarEstado();
-      transmitir('estado', { estado, dispositivos: cfg.dispositivos });
-      adicionarHistorico(`${dev.nome} ${ligar ? 'ligado' : 'desligado'} · ${via}`, 'Web');
+      estado[dev.nome] = ligar; salvarEstado();
+      transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
+      adicionarHistorico(`${dev.nome} ${ligar ? 'ligado' : 'desligado'} · ${via}`, 'Web (' + papel + ')');
       registrar(dev.nome, ligar ? 'ligado' : 'desligado', '·', via);
-      return responder(res, 200, { ok:true, via, ligado: ligar });
+      return responder(res, 200, { ok:true, via, ligado: ligar, dispositivo: dev.nome,
+        confirmado: dev.via === 'shelly' ? true : !!dev._confirmado });
     }
 
     /* Assistente de Inteligência Artificial */
@@ -1136,6 +1513,15 @@ const servidor = http.createServer(async (req, res) => {
     if (rota === '/api/automacoes' && req.method === 'POST'){
       const corpo = await corpoDe(req);
       if (Array.isArray(corpo.automacoes)){
+        if (corpo.automacoes.length > 200) return responder(res, 400, { erro:'Limite de 200 automações' });
+        for (const a of corpo.automacoes){
+          if (!a || typeof a.nome !== 'string' || !['horario','solar'].includes(a.tipo))
+            return responder(res, 400, { erro:'Automação inválida: nome e tipo (horario|solar) são obrigatórios' });
+          if (a.tipo === 'horario' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(a.hora || ''))
+            return responder(res, 400, { erro:'Automação "' + a.nome + '": hora precisa ser HH:MM' });
+          if (a.dias !== undefined && (!Array.isArray(a.dias) || a.dias.some(d => d < 0 || d > 6)))
+            return responder(res, 400, { erro:'Automação "' + a.nome + '": dias precisa ser lista de 0 a 6' });
+        }
         automacoes = corpo.automacoes;
         salvarAutomacoes();
         transmitir('automacoes', automacoes);
@@ -1174,8 +1560,8 @@ const servidor = http.createServer(async (req, res) => {
     /* Executar Cena */
     if (rota === '/api/cena' && req.method === 'POST'){
       const { nome } = await corpoDe(req);
-      await executarCena(nome, 'Painel Web');
-      return responder(res, 200, { ok:true, cena:nome, estado });
+      const r = await executarCena(nome, 'Painel Web');
+      return responder(res, r.falhas ? 207 : 200, { ok: !r.falhas, ...r, estado });
     }
 
     /* Sincronizar */
@@ -1186,28 +1572,176 @@ const servidor = http.createServer(async (req, res) => {
 
     /* Recarregar Config */
     if (rota === '/api/recarregar' && req.method === 'POST'){
-      cfg = carregarConfig();
+      cfg = aplicarEnv(carregarConfig());
       Tuya.token = null;
+      if (clienteMqtt){ try { await clienteMqtt.fechar(); } catch {} clienteMqtt = null; }
+      sensoresMqttIniciados = false;
+      iniciarSensoresMqtt();
       registrar('configuração recarregada');
-      transmitir('estado', { estado, dispositivos: cfg.dispositivos });
-      return responder(res, 200, { ok:true, dispositivos: cfg.dispositivos });
+      transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
+      return responder(res, 200, { ok:true, dispositivos: dispositivosPublicos() });
+    }
+
+    /* Ticket SSE */
+    if (rota === '/api/stream/ticket' && req.method === 'POST'){
+      return responder(res, 200, { ok: true, ticket: emitirTicketSse(papel), expiraEmSegundos: 60 });
+    }
+
+    /* Saúde das integrações configuradas (checagem real, sem inventar) */
+    if (rota === '/api/integracoes' && req.method === 'GET'){
+      const lista = [];
+      const checar = async (nome, configurado, fn) => {
+        if (!configurado){ lista.push({ nome, configurado: false, online: null }); return; }
+        const t0 = Date.now();
+        try { await fn(); lista.push({ nome, configurado: true, online: true, latenciaMs: Date.now() - t0 }); }
+        catch (e){ lista.push({ nome, configurado: true, online: false, erro: e.message, latenciaMs: Date.now() - t0 }); }
+      };
+      await checar('Home Assistant', !!(cfg.homeAssistant?.baseUrl && cfg.homeAssistant?.token), async () => {
+        const { criarCliente } = moduloIntegracao('home-assistant');
+        await criarCliente({ baseUrl: cfg.homeAssistant.baseUrl, token: cfg.homeAssistant.token, timeoutMs: 4000 }).saude();
+      });
+      await checar('MQTT', !!cfg.mqtt?.host, async () => { await mqttPublicar('hub/ponte/saude', JSON.stringify({ data: new Date().toISOString() })); });
+      await checar('Hue', !!(cfg.hue?.ip && cfg.hue?.usuario), async () => {
+        const { Hue } = moduloIntegracao('hue');
+        const r = await new Hue({ host: cfg.hue.ip, username: cfg.hue.usuario, timeoutMs: 4000 }).saude();
+        if (r && r.ok === false) throw new Error(r.erro || 'bridge inacessível');
+      });
+      await checar('Roku', !!cfg.roku?.ip, async () => {
+        const r = await fetch('http://' + cfg.roku.ip + ':8060/query/device-info', { signal: AbortSignal.timeout(3000) });
+        if (!r.ok) throw new Error('Roku respondeu ' + r.status);
+      });
+      await checar('Tuya', !!(cfg.tuya?.clientId && cfg.tuya?.secret), async () => { await Tuya.pegarToken(); });
+      lista.push({ nome:'IFTTT', configurado: !!cfg.ifttt?.chave, online: null, observacao:'sem endpoint de saúde; só confirma no disparo' });
+      lista.push({ nome:'Gemini', configurado: !!(cfg.gemini?.chave || process.env.GEMINI_API_KEY), online: null, observacao:'só confirma no uso' });
+      lista.push({ nome:'Google Home', configurado: !!GoogleHome, online: null, observacao:'cloud-to-cloud via túnel HTTPS' });
+      return responder(res, 200, { ok: true, integracoes: lista });
+    }
+
+    /* Info real do dispositivo (firmware/estado) quando a integração oferece */
+    if (rota === '/api/dispositivo/info' && req.method === 'GET'){
+      const nome = url.searchParams.get('nome') || '';
+      const dev = cfg.dispositivos.find(d => d.nome === nome);
+      if (!dev) return responder(res, 404, { erro:'Dispositivo não encontrado: ' + nome });
+      if (dev.via === 'shelly' && dev.ip){
+        const { Shelly } = moduloIntegracao('shelly');
+        const sh = new Shelly({ host: dev.ip, canal: dev.canal || 0 });
+        return responder(res, 200, { ok:true, info: await sh.infoSistema(), estado: await sh.estado() });
+      }
+      if (dev.via === 'kasa' && dev.ip){
+        const { ClienteKasa } = moduloIntegracao('kasa');
+        const kasa = new ClienteKasa({ host: dev.ip });
+        return responder(res, 200, { ok:true, info: await kasa.info() });
+      }
+      if (dev.via === 'home-assistant' && dev.entityId && cfg.homeAssistant?.baseUrl){
+        const { criarCliente } = moduloIntegracao('home-assistant');
+        const ha = criarCliente({ baseUrl: cfg.homeAssistant.baseUrl, token: cfg.homeAssistant.token });
+        return responder(res, 200, { ok:true, estado: await ha.estado(dev.entityId) });
+      }
+      if (dev.via === 'tuya' && dev.id){
+        return responder(res, 200, { ok:true, ligado: await Tuya.status(dev.id) });
+      }
+      return responder(res, 501, { erro:'A via ' + dev.via + ' não oferece leitura de info/estado' });
+    }
+
+    /* Presença */
+    if (rota === '/api/presenca' && req.method === 'GET')
+      return responder(res, 200, { ok: true, presenca: presencaAtual });
+    if (rota === '/api/presenca' && req.method === 'POST'){
+      const corpo = await corpoDe(req);
+      return responder(res, 200, await registrarPresenca(corpo.pessoa, corpo.emCasa));
+    }
+
+    /* Logs recentes */
+    if (rota === '/api/logs' && req.method === 'GET')
+      return responder(res, 200, { ok: true, logs: logsRecentes.slice(0, 100) });
+
+    /* Métricas Prometheus */
+    if (rota === '/api/metricas' && req.method === 'GET'){
+      const linhas = [
+        '# TYPE hub_uptime_segundos gauge',
+        'hub_uptime_segundos ' + Math.floor((Date.now() - INICIO) / 1000),
+        '# TYPE hub_dispositivos gauge',
+        'hub_dispositivos ' + cfg.dispositivos.length,
+        'hub_dispositivos_ligados ' + cfg.dispositivos.filter(d => estado[d.nome]).length,
+        'hub_timers_ativos ' + timers.length,
+        'hub_automacoes_ativas ' + automacoes.filter(a => a.ativo).length,
+        'hub_paineis_conectados ' + sseClientes.size,
+        'hub_energia_medida_kwh ' + resumoEnergia().medida.kwh
+      ];
+      res.writeHead(200, { 'Content-Type':'text/plain; version=0.0.4; charset=utf-8', 'Cache-Control':'no-store', ...CABECALHOS_SEGURANCA });
+      return res.end(linhas.join('\n') + '\n');
+    }
+
+    /* OpenAPI resumida */
+    if (rota === '/api/openapi.json' && req.method === 'GET'){
+      return responder(res, 200, {
+        openapi: '3.0.3',
+        info: { title: 'Hub de Casa Inteligente — Ponte', version: VERSAO },
+        paths: Object.fromEntries([
+          '/api/saude','/api/estado','/api/comando','/api/cena','/api/assistente','/api/timers','/api/timer',
+          '/api/automacoes','/api/historico','/api/energia','/api/energia/leitura','/api/modo-ferias',
+          '/api/descobrir','/api/roku','/api/ifttt','/api/sincronizar','/api/integracoes','/api/presenca',
+          '/api/logs','/api/metricas','/api/backup','/api/backup/restaurar','/api/config/salvar','/api/stream/ticket'
+        ].map(p => [p, { summary: 'ver docs/GUIA-INSTALACAO.md' }]))
+      });
+    }
+
+    /* Backup (admin): config + estado; contém segredos, trate como senha */
+    if (rota === '/api/backup' && req.method === 'GET'){
+      return responder(res, 200, {
+        ok: true, geradoEm: new Date().toISOString(), versao: VERSAO,
+        aviso: 'Este backup contém segredos (tokens e chaves). Guarde como senha.',
+        config: cfg, estado, timers, automacoes, historico: historico.slice(0, 500),
+        energia, presenca: presencaAtual
+      });
+    }
+    if (rota === '/api/backup/restaurar' && req.method === 'POST'){
+      const corpo = await corpoDe(req);
+      if (!corpo || !corpo.config || !Array.isArray(corpo.config.dispositivos))
+        return responder(res, 400, { erro:'Backup inválido: config.dispositivos ausente' });
+      const nomesBk = new Set();
+      for (const d of corpo.config.dispositivos){
+        if (!d || typeof d.nome !== 'string' || !d.nome.trim() || typeof d.via !== 'string' || !d.via)
+          return responder(res, 400, { erro:'Backup inválido: dispositivo sem nome/via' });
+        if (nomesBk.has(d.nome)) return responder(res, 400, { erro:'Backup inválido: nome duplicado ' + d.nome });
+        nomesBk.add(d.nome);
+      }
+      cfg = aplicarEnv({ ...carregarConfig(), ...corpo.config });
+      salvarJsonAtomico(ARQ_CONFIG, cfg, true);
+      if (corpo.estado && typeof corpo.estado === 'object'){ estado = corpo.estado; salvarEstado(); }
+      if (Array.isArray(corpo.timers)){ timers = corpo.timers; salvarTimers(); }
+      if (Array.isArray(corpo.automacoes)){ automacoes = corpo.automacoes; salvarAutomacoes(); }
+      if (Array.isArray(corpo.historico)){ historico = corpo.historico.slice(0, 500); salvarHistorico(); }
+      if (corpo.energia && typeof corpo.energia === 'object'){ energia = corpo.energia; salvarEnergia(); }
+      if (corpo.presenca && typeof corpo.presenca === 'object') presencaAtual = corpo.presenca;
+      adicionarHistorico('Backup restaurado pelo painel', 'Admin');
+      transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
+      return responder(res, 200, { ok: true, dispositivos: dispositivosPublicos() });
     }
 
     return responder(res, 404, { erro:'Rota desconhecida' });
   } catch (e){
     registrar('falhou:', e.message);
-    return responder(res, 502, { erro: e.message });
+    notificar('Falha no hub: ' + e.message).catch(() => {});
+    return responder(res, e.status || 502, { erro: e.message });
   }
 });
 
+servidor.on('error', e => {
+  if (e.code === 'EADDRINUSE') console.error('\n  ERRO: a porta ' + PORTA + ' já está em uso. Feche o outro programa ou mude PORT.\n');
+  else console.error('\n  ERRO ao subir o servidor:', e.message, '\n');
+  process.exitCode = 1;
+});
 servidor.listen(PORTA, HOST, () => {
   console.log('\n  ================================================');
   console.log('  HUB DE CASA INTELIGENTE — PONTE NO AR');
   console.log('  Porta: ' + PORTA);
-  console.log('  Token: ' + cfg.token);
+  console.log('  Token: (no arquivo ponte.config.json — não é exibido aqui)');
   console.log('  Local: http://localhost:' + PORTA);
   console.log('  Gemini IA: ' + (cfg.gemini?.chave || process.env.GEMINI_API_KEY ? 'Ativo 🧠' : 'Não configurado (usando NLP local)'));
   console.log('  ================================================\n');
   sincronizar();
   setInterval(sincronizar, 60000);
+  iniciarSensoresMqtt();
+  if (HOST === '0.0.0.0') console.log('  AVISO: escutando em todas as interfaces (LAN). Para fora de casa, use Tailscale/Cloudflare Tunnel — nunca abra porta no roteador.');
 });
