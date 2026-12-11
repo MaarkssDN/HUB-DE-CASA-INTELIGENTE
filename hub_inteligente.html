@@ -353,6 +353,26 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
         </div>
         <div id="pod-lista" class="log" style="max-height:220px"></div>
         <audio id="pod-player" controls preload="none" style="width:100%"></audio>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" id="radio-ant">⏮ Rádio anterior</button>
+          <button class="btn" id="radio-prox">⏭ Próxima rádio</button>
+          <button class="btn" id="radio-gravar">⏺ Gravar trecho</button>
+          <button class="btn" id="btn-letra">🎤 Letra da música</button>
+          <button class="btn" id="btn-deezer">Deezer</button>
+          <button class="btn" id="btn-tidal">Tidal</button>
+          <button class="btn" id="btn-tv">📺 TV aberta online</button>
+          <button class="btn" id="btn-onde-assistir">🎬 Onde assistir</button>
+          <button class="btn" id="btn-audiolivro">📚 Audiolivro grátis</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="hint">Sons para dormir:</span>
+          <button class="btn" data-som="chuva">🌧️ Chuva</button>
+          <button class="btn" data-som="mar">🌊 Mar</button>
+          <button class="btn" id="som-parar">Parar som</button>
+          <label class="hint">Graves <input type="range" id="eq-grave" min="-12" max="12" value="0"></label>
+          <label class="hint">Agudos <input type="range" id="eq-agudo" min="-12" max="12" value="0"></label>
+        </div>
+        <div id="letra-box" class="log" style="max-height:180px" hidden></div>
       </div>
 
       <div class="section-title"><span>Voz e rotinas</span></div>
@@ -1816,6 +1836,21 @@ async function interpretarLocal(fala){
     falar(v + ' ' + unidade + ' são ' + resultado.toFixed(2).replace('.', ',') + ' ' + nome + '.');
     return;
   }
+  const playlistVoz = t.match(/tocar playlist (.+)/);
+  if (playlistVoz){
+    if (!Spotify.token){ falar('Conecte o Spotify primeiro.'); return; }
+    try {
+      const r = await fetch('https://api.spotify.com/v1/search?type=playlist&limit=1&q=' +
+        encodeURIComponent(playlistVoz[1]),
+        { headers: { Authorization: 'Bearer ' + Spotify.token } });
+      const d = await r.json();
+      const pl = d.playlists && d.playlists.items[0];
+      if (!pl) throw new Error('playlist não encontrada');
+      await Spotify.api('/me/player/play', 'PUT', { context_uri: pl.uri });
+      falar('Tocando a playlist ' + pl.name + '.');
+    } catch (e){ falar('Playlist: ' + e.message); }
+    return;
+  }
   const compraVoz = t.match(/adicionar (.+?) (?:na|a) lista(?: de compras)?$/);
   if (compraVoz){
     try { await adicionarNota(compraVoz[1], 'compra'); falar(compraVoz[1] + ' adicionado à lista de compras.'); }
@@ -2345,6 +2380,127 @@ async function traduzirFalado(texto, destino){
     falar(traducao);
   } catch { falar('Não consegui traduzir agora.'); }
 }
+
+/* ---------- PR6: mídia (itens 11–20) ---------- */
+let indiceFav = 0;
+async function radioFavorita(delta){
+  const fav = RadioFav.get();
+  if (!fav.length){ falar('Nenhuma rádio favorita ainda. Toque uma rádio primeiro.'); return; }
+  indiceFav = (indiceFav + delta + fav.length) % fav.length;
+  await Radio.tocar(fav[indiceFav]);
+}
+$('#radio-ant').addEventListener('click', () => radioFavorita(-1));
+$('#radio-prox').addEventListener('click', () => radioFavorita(1));
+
+let gravador = null, pedacosGravacao = [];
+$('#radio-gravar').addEventListener('click', async () => {
+  const btn = $('#radio-gravar');
+  if (gravador && gravador.state === 'recording'){ gravador.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    gravador = new MediaRecorder(stream); pedacosGravacao = [];
+    gravador.ondataavailable = e => pedacosGravacao.push(e.data);
+    gravador.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const url = URL.createObjectURL(new Blob(pedacosGravacao, { type: 'audio/webm' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = 'trecho-radio-' + Date.now() + '.webm'; a.click();
+      btn.textContent = '⏺ Gravar trecho';
+      falar('Trecho gravado e baixado. Nota: grava pelo microfone do aparelho.');
+    };
+    gravador.start(); btn.textContent = '⏹ Parar gravação';
+  } catch { toast('Permita o microfone para gravar', 'err'); }
+});
+
+$('#btn-letra').addEventListener('click', async () => {
+  const box = $('#letra-box'); box.hidden = false;
+  box.textContent = 'Buscando a letra…';
+  try {
+    const musica = $('#sp-title').textContent;
+    const artista = ($('#sp-artist').textContent || '').split(',')[0].trim();
+    if (!musica || musica === 'Nada tocando' || !artista)
+      throw new Error('nada tocando no Spotify');
+    const r = await fetch('https://api.lyrics.ovh/v1/' +
+      encodeURIComponent(artista) + '/' + encodeURIComponent(musica));
+    if (!r.ok) throw new Error('letra não encontrada');
+    const d = await r.json();
+    box.textContent = d.lyrics || 'Letra não encontrada.';
+  } catch (e){ box.textContent = 'Sem letra: ' + e.message; }
+});
+$('#btn-deezer').addEventListener('click', () => {
+  window.open('https://www.deezer.com/search/' +
+    encodeURIComponent($('#pod-busca').value || ''), '_blank', 'noopener');
+  falar('Abrindo o Deezer.');
+});
+$('#btn-tidal').addEventListener('click', () => {
+  window.open('https://tidal.com/search?q=' +
+    encodeURIComponent($('#pod-busca').value || ''), '_blank', 'noopener');
+  falar('Abrindo o Tidal.');
+});
+$('#btn-tv').addEventListener('click', () => {
+  window.open('https://www.youtube.com/results?search_query=' +
+    encodeURIComponent('tv aberta ao vivo brasil'), '_blank', 'noopener');
+  falar('Abrindo canais de TV aberta com transmissão pública.');
+});
+$('#btn-onde-assistir').addEventListener('click', () => {
+  const titulo = $('#pod-busca').value.trim();
+  if (!titulo){ toast('Digite o filme/série na busca', 'err'); return; }
+  window.open('https://www.justwatch.com/br/busca?q=' + encodeURIComponent(titulo),
+    '_blank', 'noopener');
+  falar('Mostrando onde assistir ' + titulo + '.');
+});
+$('#btn-audiolivro').addEventListener('click', async () => {
+  const termo = $('#pod-busca').value.trim() || 'machado de assis';
+  await procurarPodcast(termo + ' audiolivro');
+  falar('Busquei audiolivros de ' + termo + '. Também há o acervo gratuito do LibriVox.');
+  window.open('https://librivox.org/search?search_form=advanced&q=' +
+    encodeURIComponent(termo), '_blank', 'noopener');
+});
+
+/* Sons para dormir gerados no aparelho (ruído filtrado, sem stream) */
+let ctxSom = null, fonteSom = null;
+function pararSom(){ if (fonteSom){ try { fonteSom.stop(); } catch {} fonteSom = null; } }
+document.querySelectorAll('[data-som]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    pararSom();
+    ctxSom = ctxSom || new (window.AudioContext || window.webkitAudioContext)();
+    const dur = 4, buffer = ctxSom.createBuffer(1, ctxSom.sampleRate * dur, ctxSom.sampleRate);
+    const dados = buffer.getChannelData(0);
+    let ultimo = 0;
+    for (let i = 0; i < dados.length; i++){
+      const branco = Math.random() * 2 - 1;
+      ultimo = (ultimo + 0.02 * branco) / 1.02;
+      dados[i] = btn.dataset.som === 'mar' ? ultimo * 3.5 : branco * 0.25;
+    }
+    fonteSom = ctxSom.createBufferSource();
+    fonteSom.buffer = buffer; fonteSom.loop = true;
+    const filtro = ctxSom.createBiquadFilter();
+    filtro.type = 'lowpass';
+    filtro.frequency.value = btn.dataset.som === 'mar' ? 500 : 1400;
+    const ganho = ctxSom.createGain(); ganho.gain.value = 0.5;
+    fonteSom.connect(filtro).connect(ganho).connect(ctxSom.destination);
+    fonteSom.start();
+    falar(btn.dataset.som === 'mar' ? 'Som do mar.' : 'Som de chuva.');
+  });
+});
+$('#som-parar').addEventListener('click', pararSom);
+
+/* Equalizador simples via WebAudio nos players locais */
+let eqCtx = null, eqGrave = null, eqAgudo = null;
+function ligarEqualizador(){
+  if (eqCtx) return;
+  eqCtx = new (window.AudioContext || window.webkitAudioContext)();
+  eqGrave = eqCtx.createBiquadFilter(); eqGrave.type = 'lowshelf'; eqGrave.frequency.value = 200;
+  eqAgudo = eqCtx.createBiquadFilter(); eqAgudo.type = 'highshelf'; eqAgudo.frequency.value = 4000;
+  for (const id of ['#radio-player', '#pod-player']){
+    try {
+      const fonte = eqCtx.createMediaElementSource($(id));
+      fonte.connect(eqGrave).connect(eqAgudo).connect(eqCtx.destination);
+    } catch {}
+  }
+}
+$('#eq-grave').addEventListener('input', e => { ligarEqualizador(); eqGrave.gain.value = Number(e.target.value); });
+$('#eq-agudo').addEventListener('input', e => { ligarEqualizador(); eqAgudo.gain.value = Number(e.target.value); });
 
 /* ---------- SSE com ticket de curta duração (token nunca na URL) ---------- */
 let sse = null, sseTentativa = 0, sseTimer = null;
