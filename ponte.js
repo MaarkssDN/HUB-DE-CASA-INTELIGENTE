@@ -31,6 +31,8 @@ const ARQ_ESTADO     = path.join(PASTA, 'ponte.estado.json');
 const ARQ_TIMERS     = path.join(PASTA, 'ponte.timers.json');
 const ARQ_AUTOMACOES = path.join(PASTA, 'ponte.automacoes.json');
 const ARQ_HISTORICO  = path.join(PASTA, 'ponte.historico.json');
+const ARQ_NOTAS      = path.join(PASTA, 'ponte.notas.json');
+const ARQ_ENERGIA_DIAS = path.join(PASTA, 'ponte.energia-dias.json');
 const ARQ_ENERGIA    = path.join(PASTA, 'ponte.energia.json');
 const ARQ_HUB        = path.join(PASTA, 'hub_inteligente.html');
 
@@ -182,6 +184,13 @@ try {
 const salvarAutomacoes = () => { try { salvarJsonAtomico(ARQ_AUTOMACOES, automacoes); } catch (e) { console.error('falha ao salvar', ARQ_AUTOMACOES, e.message); } };
 
 let historico = [];
+let notas = [];
+try { if (fs.existsSync(ARQ_NOTAS)) notas = JSON.parse(fs.readFileSync(ARQ_NOTAS, 'utf8')); } catch {}
+if (!Array.isArray(notas)) notas = [];
+const salvarNotas = () => { try { salvarJsonAtomico(ARQ_NOTAS, notas.slice(0, 200)); } catch {} };
+let energiaDias = {};
+try { if (fs.existsSync(ARQ_ENERGIA_DIAS)) energiaDias = JSON.parse(fs.readFileSync(ARQ_ENERGIA_DIAS, 'utf8')); } catch {}
+const salvarEnergiaDias = () => { try { salvarJsonAtomico(ARQ_ENERGIA_DIAS, energiaDias); } catch {} };
 try {
   if (fs.existsSync(ARQ_HISTORICO)) historico = JSON.parse(fs.readFileSync(ARQ_HISTORICO, 'utf8'));
 } catch {}
@@ -250,8 +259,11 @@ function resumoEnergia(){
     estimadaDeclaradaKwh += d.estimadaDeclaradaKwh || 0;
     dispositivos[nome] = { ...d };
   }
+  energiaDias[energia.data] = Number(medidaKwh.toFixed(3));
+  const dias = Object.keys(energiaDias).sort().slice(-7);
+  const historicoDias = dias.map(dia => ({ dia, medidaKwh: energiaDias[dia] }));
   return {
-    data: energia.data, tarifaKwh: tarifa, dispositivos,
+    data: energia.data, tarifaKwh: tarifa, dispositivos, historicoDias,
     medida: { kwh: Number(medidaKwh.toFixed(3)), custoReais: tarifa == null ? null : Number((medidaKwh * tarifa).toFixed(2)) },
     estimadaDeclarada: { kwh: Number(estimadaDeclaradaKwh.toFixed(3)), custoReais: tarifa == null ? null : Number((estimadaDeclaradaKwh * tarifa).toFixed(2)) },
     observacao: 'medida = leitura de medidor real; estimadaDeclarada = potência declarada pelo usuário x tempo ligado'
@@ -1553,6 +1565,27 @@ const servidor = http.createServer(async (req, res) => {
     }
 
     /* Histórico */
+    if (rota === '/api/notas' && req.method === 'GET'){
+      return responder(res, 200, { notas });
+    }
+    if (rota === '/api/notas' && req.method === 'POST'){
+      const corpo = await corpoDe(req);
+      const texto = String(corpo.texto || '').trim().slice(0, 500);
+      if (!texto) return responder(res, 400, { erro:'texto vazio' });
+      const nota = { id: Date.now().toString(36), texto, tipo: corpo.tipo === 'compra' ? 'compra' : 'nota',
+        feito: false, criadaEm: new Date().toISOString(), autor: papel };
+      notas.unshift(nota); notas = notas.slice(0, 200); salvarNotas();
+      transmitir('notas', { notas });
+      return responder(res, 201, { nota });
+    }
+    if (rota === '/api/notas' && req.method === 'DELETE'){
+      const corpo = await corpoDe(req);
+      const antes = notas.length;
+      notas = corpo.id ? notas.filter(n => n.id !== corpo.id)
+        : notas.map(n => n.id === corpo.alternar ? { ...n, feito: !n.feito } : n);
+      salvarNotas(); transmitir('notas', { notas });
+      return responder(res, 200, { ok:true, removidas: antes - notas.length, notas });
+    }
     if (rota === '/api/historico' && req.method === 'GET'){
       return responder(res, 200, { historico });
     }

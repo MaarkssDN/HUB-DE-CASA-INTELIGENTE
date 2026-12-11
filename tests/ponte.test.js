@@ -174,3 +174,11 @@ test('CORS só para origem declarada (painel no GitHub Pages)', async () => {
   assert.equal(nao.status, 403);
   assert.equal(nao.headers.get('access-control-allow-origin'), null);
 });
+
+test('notas/compras sincronizadas na ponte', async () => {
+  const r = await fetch(base + '/api/notas', { method: 'POST', headers: auth(),
+    body: JSON.stringify({ texto: 'leite', tipo: 'compra' }) });
+  assert.equal(r.status, 201);
+  const lista = await (await fetch(base + '/api/notas', { headers: auth() })).json();
+  assert.ok(lista.notas.some(n => n.texto === 'leite' && n.tipo === 'compra'));
+});
