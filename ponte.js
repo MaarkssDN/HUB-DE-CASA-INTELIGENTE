@@ -1764,6 +1764,24 @@ servidor.listen(PORTA, HOST, () => {
   console.log('  ================================================\n');
   sincronizar();
   setInterval(sincronizar, 60000);
+  /* Backup automático diário (mantém os 7 últimos em backups/) */
+  const fazerBackupAutomatico = () => {
+    try {
+      const pasta = path.join(PASTA, 'backups');
+      fs.mkdirSync(pasta, { recursive: true });
+      const nome = 'backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      salvarJsonAtomico(path.join(pasta, nome), {
+        exportadoEm: new Date().toISOString(), versao: VERSAO,
+        config: cfg, estado, timers, automacoes, historico: historico.slice(0, 500),
+        energia, presenca: presencaAtual
+      });
+      const arquivos = fs.readdirSync(pasta).filter(a => a.startsWith('backup-')).sort();
+      while (arquivos.length > 7) fs.unlinkSync(path.join(pasta, arquivos.shift()));
+      registrar('backup automático · ' + nome);
+    } catch (e){ registrar('backup automático falhou:', e.message); }
+  };
+  fazerBackupAutomatico();
+  setInterval(fazerBackupAutomatico, 24 * 60 * 60 * 1000);
   iniciarSensoresMqtt();
   if (HOST === '0.0.0.0') console.log('  AVISO: escutando em todas as interfaces (LAN). Para fora de casa, use Tailscale/Cloudflare Tunnel — nunca abra porta no roteador.');
 });
