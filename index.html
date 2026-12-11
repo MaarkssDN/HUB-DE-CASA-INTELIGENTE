@@ -376,6 +376,13 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
           <button class="btn" id="btn-sai">🚪 Saí</button>
         </div>
         <canvas id="energia-grafico" width="640" height="160" style="width:100%;max-width:640px" aria-label="Gráfico de energia medida por dispositivo"></canvas>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span aria-hidden="true">🔊</span>
+          <input type="range" id="vol-geral" min="0" max="100" value="80" aria-label="Volume de rádio e podcast">
+          <button class="btn" id="btn-previsao">🌦️ Previsão falada</button>
+          <label class="hint">Briefing automático às
+            <input type="time" id="briefing-hora" style="width:110px" aria-label="Hora do briefing automático"></label>
+        </div>
         <p class="hint" style="margin:0">Gráfico: energia <strong>medida</strong> hoje por dispositivo (sem medidor, fica vazio — nada inventado).</p>
       </div>
     </div>
@@ -504,6 +511,16 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
 
     <div class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes">
       <div class="section-title"><span>Lembretes</span><span class="pill" id="notes-count">0</span></div>
+      <div class="section-title"><span>Lista de compras e notas (sincronizadas na ponte)</span></div>
+      <ul class="list" id="notas-lista"></ul>
+      <div class="add">
+        <input type="text" id="nova-nota" placeholder="Ex.: leite, ovos, café" aria-label="Nova nota ou item de compra">
+        <select id="nova-nota-tipo" aria-label="Tipo" style="width:110px">
+          <option value="compra">compra</option><option value="nota">nota</option>
+        </select>
+        <button class="btn primary" id="add-nota">Adicionar</button>
+      </div>
+      <p class="hint">Por voz: “adicionar leite na lista de compras”. Fica salvo na ponte, igual em todos os aparelhos.</p>
       <ul class="list" id="reminders"></ul>
       <div class="add" style="margin-top:auto">
         <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
@@ -1737,6 +1754,13 @@ async function interpretarLocal(fala){
     catch (e){ falar('Spotify: ' + e.message); }
     return;
   }
+  const compraVoz = t.match(/adicionar (.+?) (?:na|a) lista(?: de compras)?$/);
+  if (compraVoz){
+    try { await adicionarNota(compraVoz[1], 'compra'); falar(compraVoz[1] + ' adicionado à lista de compras.'); }
+    catch (e){ falar('Não consegui adicionar: ' + e.message); }
+    return;
+  }
+  if (/\b(previsao|tempo amanha|vai chover)\b/.test(t)){ await previsaoFalada(); return; }
   if (/\b(briefing|bom dia|resumo do dia)\b/.test(t)){ await briefingFalado(); return; }
   if (/\b(noticias|noticia)\b/.test(t)){ await noticiasFaladas(); return; }
   const podVoz = t.match(/(?:tocar|ouvir) podcast(?: (.+))?/);
@@ -2068,6 +2092,85 @@ $('#btn-escuta').addEventListener('click', () => {
   };
   try { recContinuo.start(); falar('Escuta contínua ligada. Diga Hub e o comando.'); } catch {}
 });
+
+/* ---------- PR4: compras/notas, previsão, briefing automático, volume ---------- */
+async function carregarNotas(){
+  const lista = $('#notas-lista'); if (!lista) return;
+  if (!CFG.bridge){ lista.innerHTML = '<li class="empty">Configure a ponte para sincronizar.</li>'; return; }
+  try {
+    const d = await ponteFetch('/api/notas');
+    lista.innerHTML = '';
+    if (!d.notas.length) lista.innerHTML = '<li class="empty">Nada por aqui.</li>';
+    for (const n of d.notas){
+      const li = document.createElement('li'); li.className = 'item';
+      li.innerHTML = '<input type="checkbox" ' + (n.feito ? 'checked' : '') +
+        ' aria-label="Concluir ' + esc(n.texto) + '"><span class="lb' +
+        (n.feito ? ' done' : '') + '">' + (n.tipo === 'compra' ? '🛒 ' : '📝 ') +
+        esc(n.texto) + '</span><button class="del" aria-label="Remover ' + esc(n.texto) + '">✕</button>';
+      li.querySelector('input').addEventListener('change', async () => {
+        await ponteFetch('/api/notas', { method:'DELETE', body:{ alternar:n.id } }).catch(() => {});
+        carregarNotas();
+      });
+      li.querySelector('.del').addEventListener('click', async () => {
+        await ponteFetch('/api/notas', { method:'DELETE', body:{ id:n.id } }).catch(() => {});
+        carregarNotas();
+      });
+      lista.append(li);
+    }
+  } catch (e){ lista.innerHTML = '<li class="empty">Notas indisponíveis: ' + esc(e.message) + '</li>'; }
+}
+async function adicionarNota(texto, tipo){
+  const d = await ponteFetch('/api/notas', { method:'POST', body:{ texto, tipo } });
+  await carregarNotas();
+  return d.nota;
+}
+$('#add-nota').addEventListener('click', async () => {
+  const texto = $('#nova-nota').value.trim(); if (!texto) return;
+  try { await adicionarNota(texto, $('#nova-nota-tipo').value); $('#nova-nota').value = ''; }
+  catch (e){ toast('Nota: ' + e.message, 'err'); }
+});
+
+async function previsaoFalada(){
+  const ll = latLonValidos();
+  if (!ll){ falar('Configure latitude e longitude em Configurações para a previsão.'); return; }
+  try {
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ll.lat + '&longitude=' + ll.lon +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3';
+    const r = await fetch(u); if (!r.ok) throw new Error('previsão ' + r.status);
+    const d = await r.json();
+    const nomes = ['Hoje', 'Amanhã', 'Depois de amanhã'];
+    const partes = nomes.map((nome, i) =>
+      nome + ': mínima de ' + Math.round(d.daily.temperature_2m_min[i]) +
+      ', máxima de ' + Math.round(d.daily.temperature_2m_max[i]) + ' graus, chance de chuva de ' +
+      (d.daily.precipitation_probability_max[i] ?? 0) + ' por cento.');
+    falar(partes.join(' '));
+  } catch { falar('Não consegui buscar a previsão agora.'); }
+}
+$('#btn-previsao').addEventListener('click', previsaoFalada);
+
+const briefingHoraEl = $('#briefing-hora');
+briefingHoraEl.value = localStorage.getItem('hub_briefing_hora') || '';
+briefingHoraEl.addEventListener('change', () =>
+  localStorage.setItem('hub_briefing_hora', briefingHoraEl.value));
+let ultimoBriefingAuto = '';
+setInterval(() => {
+  const hora = localStorage.getItem('hub_briefing_hora');
+  if (!hora) return;
+  const agora = new Date();
+  const hhmm = String(agora.getHours()).padStart(2, '0') + ':' +
+               String(agora.getMinutes()).padStart(2, '0');
+  if (hhmm === hora && ultimoBriefingAuto !== agora.toDateString()){
+    ultimoBriefingAuto = agora.toDateString();
+    briefingFalado();
+  }
+}, 30000);
+
+$('#vol-geral').addEventListener('input', e => {
+  const v = Number(e.target.value) / 100;
+  $('#radio-player').volume = v;
+  $('#pod-player').volume = v;
+});
+carregarNotas();
 
 /* ---------- SSE com ticket de curta duração (token nunca na URL) ---------- */
 let sse = null, sseTentativa = 0, sseTimer = null;
