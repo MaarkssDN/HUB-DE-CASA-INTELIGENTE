@@ -1,0 +1,150 @@
+# Evidências da reconciliação (gerado em 2026-12-12T19:44:13Z, commit 61e8da6)
+
+$ npm test
+ok 1 - ESPHome: saude, comandar e lerSensor com estado real
+ok 2 - ESPHome: listarEntidades configuradas e via parse da raiz
+ok 3 - ESPHome: erro HTTP, timeout e validação lançam erro
+ok 4 - Kasa: cifra XOR bate com a implementação independente
+ok 5 - Kasa: info, energia, ligar e desligar com comandos reais
+ok 6 - Kasa: err_code, timeout e conexão recusada lançam erro
+ok 7 - saude, listarEstados e estado chamam as rotas certas com o token só no header
+ok 8 - ligar/desligar/alternar usam o domínio da entidade; chamarServico envia os dados
+ok 9 - historico monta o período e o filtro de entidade
+ok 10 - 401 lança ErroHomeAssistant com status, sem vazar o token
+ok 11 - 404 de entidade inexistente lança erro com status (sem sucesso fingido)
+ok 12 - timeout lança erro com codigo TIMEOUT e status 0
+ok 13 - erro de rede (porta fechada) lança erro com codigo REDE e status 0
+ok 14 - validação de entrada rejeita configuração e argumentos inválidos
+ok 15 - fetchImpl injetado é usado (sem rede)
+ok 16 - MQTT: conectar, assinar, publicar QoS 1 e receber (pacote fragmentado)
+ok 17 - MQTT: curinga + entrega e QoS 0 publica sem esperar PUBACK
+ok 18 - MQTT: autenticação recusada rejeita sem vazar a senha
+ok 19 - MQTT: tópico inválido e QoS 2 são recusados antes de enviar
+ok 20 - Zigbee2MQTT: listar dispositivos, comandar e ouvir estados
+ok 21 - Zigbee2MQTT: sem bridge/devices, listar rejeita (nada fingido)
+ok 22 - saúde pública não vaza estado da casa
+ok 23 - página inicial não contém token nem chave IFTTT
+ok 24 - sem token: 401; visitante não comanda: 403
+ok 25 - dispositivo desconhecido: 404, nunca sucesso simulado
+ok 26 - comando real chega no webhook e estado é gravado
+ok 27 - NLP: "desligar a luz da sala" desliga (não liga)
+ok 28 - NLP: comando desconhecido responde honestamente
+ok 29 - energia separa medida de estimativa declarada
+ok 30 - ticket SSE de uso único
+ok 31 - backup exige admin e restaura
+ok 32 - config salvar não devolve segredos
+ok 33 - fechadura via HA usa lock.lock (não turn_on) e confirma por leitura
+ok 34 - CORS só para origem declarada (painel no GitHub Pages)
+ok 35 - notas/compras sincronizadas na ponte
+ok 36 - QR: nenhum serviço externo de QR no painel
+ok 37 - QR: matriz gerada igual à referência conferida
+ok 38 - QR: padrões fixos e bits de formato válidos em várias versões
+ok 39 - QR: texto longo demais gera erro visível, não QR quebrado
+ok 40 - QR: SVG autocontido, sem endereço externo
+ok 41 - Shelly Gen2: detecta, lê estado com energia e comanda com confirmação
+ok 42 - Shelly Gen1: RPC desconhecido cai para /relay e /status
+ok 43 - Shelly sem medição: energia vem null, nunca estimada
+ok 44 - Shelly inacessível: erro lançado e saude() honesta
+ok 45 - Shelly timeout: lança ETIMEDOUT sem fingir estado
+ok 46 - Hue: lista, lê, define com confirmação, grupos e saúde
+ok 47 - Hue: parear sem botão pressionado dá erro claro (101)
+ok 48 - Hue: parear com botão pressionado devolve username real da bridge
+ok 49 - Hue: username errado e validações lançam erro
+ok 50 - Hue timeout: lança ETIMEDOUT
+ok 51 - Ribeirão Preto: nascer antes do meio-dia UTC e pôr depois
+ok 52 - validação de coordenadas
+ok 53 - UI: index.html e hub_inteligente.html estão idênticos
+ok 54 - UI: script inline compila sem erros de sintaxe
+ok 55 - UI Segurança: sem Function(), eval() nem confirm()/prompt()/alert() nativos no script
+ok 56 - UI Segurança: avaliarAritmetica calcula expressões válidas e rejeita entradas perigosas
+ok 57 - UI Arquitetura e Acessibilidade: elementos essenciais e hooks preservados
+ok 58 - UI Design Tokens: src/design/tokens.css contém temas Dark, Light e Alto Contraste
+ok 59 - UI Ponte: rota /design/tokens.css e cache SW v4 configurados em ponte.js
+# tests 59
+# pass 59
+# fail 0
+
+$ npm run lint
+exit 0
+
+$ cmp index.html hub_inteligente.html
+idênticos
+
+$ grep -c qrserver index.html hub_inteligente.html
+hub_inteligente.html:0
+index.html:0
+
+$ smoke jsdom (tema dark)
+OK    tema aplicado: dark
+OK    tokens do main carregados
+OK    sem leitura, os 3 cartões ficam desconhecidos (tracejado)
+OK    com leitura, só o Ventilador segue desconhecido
+OK    ponte cai: leitura marcada como antiga: Ligado · leitura de 19:44, ponte sem resposta
+OK    resumo diz que a ponte não responde: ponte sem resposta desde 19:44
+OK    toque em desconhecido leva o foco ao botão Ligar
+OK    Boa noite armada no 1º toque: ⚠️Toque de novo: desliga 2 aparelhos, menos 1
+OK    contagem respeita Nunca desligar (geladeira)
+OK    perder o foco desarma
+OK    cena não ampla não pede 2º toque
+OK    Nunca desligar vale para desligar em massa: [0]
+OK    Desligar tudo abre o diálogo com as exceções
+OK    QR gerado localmente (data: SVG)
+OK    QR sem serviço externo
+OK    QR é SVG
+OK    legenda mostra o que foi falado
+OK    vias aceitas vêm do código
+OK    restaurar backup é botão e abre o arquivo
+OK    config: nome repetido recusado
+OK    config: via desconhecida recusada
+OK    config: item sem nome apontado
+OK    config: JSON quebrado explicado
+OK    config: campo marcado aria-invalid
+OK    config: objeto em vez de lista recusado
+OK    setas andam entre as abas
+OK    sem diálogos nativos nas ações
+OK    modo visita mantido após recarregar
+OK    casa vazia aparece vazia: ponte sem resposta
+erros de script relevantes: nenhum
+RESULTADO dark tudo ok
+
+$ smoke jsdom (tema light)
+OK    tema aplicado: light
+OK    tokens do main carregados
+OK    sem leitura, os 3 cartões ficam desconhecidos (tracejado)
+OK    com leitura, só o Ventilador segue desconhecido
+OK    ponte cai: leitura marcada como antiga: Ligado · leitura de 19:44, ponte sem resposta
+OK    resumo diz que a ponte não responde: ponte sem resposta desde 19:44
+OK    toque em desconhecido leva o foco ao botão Ligar
+OK    Boa noite armada no 1º toque: ⚠️Toque de novo: desliga 2 aparelhos, menos 1
+OK    contagem respeita Nunca desligar (geladeira)
+OK    perder o foco desarma
+OK    cena não ampla não pede 2º toque
+OK    Nunca desligar vale para desligar em massa: [0]
+OK    Desligar tudo abre o diálogo com as exceções
+OK    QR gerado localmente (data: SVG)
+OK    QR sem serviço externo
+OK    QR é SVG
+OK    legenda mostra o que foi falado
+OK    vias aceitas vêm do código
+OK    restaurar backup é botão e abre o arquivo
+OK    config: nome repetido recusado
+OK    config: via desconhecida recusada
+OK    config: item sem nome apontado
+OK    config: JSON quebrado explicado
+OK    config: campo marcado aria-invalid
+OK    config: objeto em vez de lista recusado
+OK    setas andam entre as abas
+OK    sem diálogos nativos nas ações
+OK    modo visita mantido após recarregar
+OK    casa vazia aparece vazia: ponte sem resposta
+erros de script relevantes: nenhum
+RESULTADO light tudo ok
+
+$ verificação independente do QR (decodificador Python: BCH do formato, padrões fixos, versão, síndromes Reed-Solomon, conteúdo byte)
+casos 99 falhas 0
+
+$ impeccable detect --json index.html
+- broken-image linha 971 | <img> with no src attribute
+- broken-image linha 1179 | <img> with no src attribute
+- overused-font linha 0 | Primary font: plus jakarta sans
+- em-dash-overuse linha 0 | 14 em-dashes in body text

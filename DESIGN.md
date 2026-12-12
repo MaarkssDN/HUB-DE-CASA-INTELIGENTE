@@ -84,3 +84,18 @@ Os tokens reutilizáveis foram extraídos para `src/design/tokens.css` (servido 
   - `marcarPresenca` envia `{ pessoa, emCasa }` conforme esperado por `ponte.js`.
   - `window.__sensores` sincronizado em `carregarEstadoRemoto()` e `#btn-toggle-ferias` para o briefing falado.
 - **Canvas de energia HiDPI**: `desenharGraficoEnergia()` adapta-se ao `devicePixelRatio` e às cores do tema ativo.
+
+---
+
+## 6. Regras de Interação (reconciliação do PR #10)
+
+Trazidas do redesign anterior para dentro desta identidade, sem mudar cores, fontes ou layout:
+
+- **Estados dos aparelhos**: ligado e desligado só aparecem como tal quando a ponte confirmou. Estado desconhecido fica com borda tracejada e ponto vazado (`.device.unk`), e o toque no cartão não chuta: avisa e leva o foco para os botões explícitos Ligar/Desligar. Se a ponte para de responder, a última leitura fica na tela marcada como antiga, com a hora (`.device.stale`, "leitura de 14:32, ponte sem resposta"). Durante um comando o cartão fica `aria-busy` e ignora novos toques.
+- **Cenas amplas em dois toques**: Boa noite, Sair e Tudo ligado ficam armadas no primeiro toque (`.scene.armada`, fundo `--pulse`) e dizem quantos aparelhos vão mudar e quantos ficam de fora; o segundo toque em até 4 s executa. Perder o foco desarma.
+- **Nunca desligar**: a lista de exceções (por exemplo geladeira, roteador) fica salva no aparelho e vale para "Desligar tudo" e para toda cena que desliga em massa. "Desligar tudo" pede confirmação no `#hub-dialog` mostrando as exceções.
+- **Resultado honesto**: cenas e comandos relatam confirmados, enviados sem confirmação e falhas; nenhum "pronto" sem retorno.
+- **Legenda da fala** (`#legenda`): tudo que o hub fala aparece escrito por 20 s, para quem está sem som ou com a voz desligada.
+- **Alvos de toque**: 44 px nos botões de cartão (`.tool-btn`, Ligar/Desligar).
+- **QR do modo visita**: gerado no próprio aparelho (`QRLocal`, SVG em `data:`), com origem e caminho apenas; nada é enviado a serviço externo.
+- **Aba oculta**: relógio, contagem dos timers e consulta ao Spotify pausam com a aba em segundo plano (poupa o celular que também é a ponte).

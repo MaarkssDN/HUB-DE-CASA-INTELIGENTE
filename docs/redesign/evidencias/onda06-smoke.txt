@@ -1,0 +1,110 @@
+### tema dark — smoke geral
+tema: dark
+folha: – | estado ainda desconhecido | ponte sem resposta desde 02:31
+comodos: Sala2 sem leitura / Quarto1 sem leitura
+linhas: 3 estados: state st-unk=Estado desconhecido ; state st-unk=Estado desconhecido ; state st-unk=Estado desconhecido
+cenas: Bom dia, Modo cinema, Boa noite, Sair, Tudo ligado
+abas: Música, Voz, TV, Rotinas, Sistema, Notas
+folha2: 2 | ligados agora | 0 desligados1 sem confirmação do aparelho1 desconhecidoponte sem resposta desde 02:31
+estados2: state st-on ; state st-on st-pend ; state st-unk
+navbar voz -> aba: voz pane ativa: pane-voz atalho: voz
+aba sistema: pane-system atalho marcado: nenhum
+casa -> atalho: casa
+chip favoritos: Todos | Favoritos | Sala | Quarto svg? true
+sp-play svg: true
+cena ampla 1º toque: scene armada | Toque de novo: desliga 3 aparelhos
+visita: body modo-visita | abas visíveis: music,tv | cadeado: true | config visível: false
+legenda: 02:31Modo visita ligado: só música, TV e aparelhos. Para sair, toque no cadeado no topo.
+pin errado -> ainda em visita: true
+pin certo -> saiu: true
+foco após redesenho: off 2
+bom dia -> toast err: Cena Bom dia: Luz da sala (já estava) · Falhou: TV: sem rede no teste | legenda: 02:31Cena Bom dia: 1 falha. Veja o painel.
+nada a comandar -> 02:31Cena Teste: nenhum aparelho para comandar.
+desligar tudo -> toast err: Desligar tudo: nada comandado · Falhou: Ventilador: sem rede no teste
+ferias ligado: true estilo inline: null
+relógio parado com aba escondida: true
+relógio volta ao mostrar: true
+desconhecido -> toast: toast  | Ventilador: estado desconhecido. Escolha Ligar ou Desligar. | foco: on 0
+comando a caminho -> chamadas: 1 | linha ocupada: true true
+json ruim -> JSON dos dispositivos inválido: "}" fora do lugar. Confira vírgulas sobrando, aspas e chaves. | aria-invalid: true
+sem nome -> O item 1 da lista não tem "nome". Todo dispositivo precisa de um.
+timer popover título: Timer de TV | cancelar classe: Cancelar timer
+ERROS: nenhum
+
+### tema dark — smoke Onda 06
+ponte fora (início): estado ainda desconhecido | ponte sem resposta desde 02:31
+antes de cair: state st-on=Ligado · confirmado ; state st-on=Ligado · confirmado ; state st-unk=Estado desconhecido
+depois de cair: state st-on st-pend=Ligado · leitura de 02:31, ponte sem resposta ; state st-on st-pend=Ligado · leitura de 02:31, ponte sem resposta ; state st-unk=Estado desconhecido
+folha depois de cair: 0 desligados2 sem confirmação do aparelho1 desconhecidoponte sem resposta desde 02:31
+aria-pressed fonte grande restaurado: true | contraste: false
+exceções restauradas: geladeira
+Boa noite armada: Toque de novo: desliga 2 aparelhos, menos 1
+Tudo ligado armada: Toque de novo: liga 3 aparelhos
+exceções salvas: geladeira, ventilador | índices p/ desligar: [0]
+badge timer de ligar: liga em 10:00
+vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, home-assistant, mqtt, zigbee2mqtt, hue, kasa, esphome (webhook vale como url)
+restaurar é botão e abre o arquivo: BUTTON true
+roku selo: não verificada
+nome repetido -> O nome "luz" aparece duas vezes. Cada dispositivo precisa de um nome só dele.
+via tapo -> O item 1 ("Luz") usa a via "tapo", que o hub não conhece. Vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, home-assistant, mqtt, zigbee2mqtt, hue, kasa, esphome.
+apelido homeassistant -> Configurações salvas | via gravada: home-assistant
+modelo sem emoji: true
+sem lista + ponte fora: ponte sem resposta | A ponte não respondeuSem a ponte o hub não sabe quais aparel
+lista guardada da ponte: 1 linha(s) | Estado desconhecido
+ERROS: nenhum
+
+### tema light — smoke geral
+tema: light
+folha: – | estado ainda desconhecido | ponte sem resposta desde 02:31
+comodos: Sala2 sem leitura / Quarto1 sem leitura
+linhas: 3 estados: state st-unk=Estado desconhecido ; state st-unk=Estado desconhecido ; state st-unk=Estado desconhecido
+cenas: Bom dia, Modo cinema, Boa noite, Sair, Tudo ligado
+abas: Música, Voz, TV, Rotinas, Sistema, Notas
+folha2: 2 | ligados agora | 0 desligados1 sem confirmação do aparelho1 desconhecidoponte sem resposta desde 02:31
+estados2: state st-on ; state st-on st-pend ; state st-unk
+navbar voz -> aba: voz pane ativa: pane-voz atalho: voz
+aba sistema: pane-system atalho marcado: nenhum
+casa -> atalho: casa
+chip favoritos: Todos | Favoritos | Sala | Quarto svg? true
+sp-play svg: true
+cena ampla 1º toque: scene armada | Toque de novo: desliga 3 aparelhos
+visita: body modo-visita | abas visíveis: music,tv | cadeado: true | config visível: false
+legenda: 02:31Modo visita ligado: só música, TV e aparelhos. Para sair, toque no cadeado no topo.
+pin errado -> ainda em visita: true
+pin certo -> saiu: true
+foco após redesenho: off 2
+bom dia -> toast err: Cena Bom dia: Luz da sala (já estava) · Falhou: TV: sem rede no teste | legenda: 02:31Cena Bom dia: 1 falha. Veja o painel.
+nada a comandar -> 02:31Cena Teste: nenhum aparelho para comandar.
+desligar tudo -> toast err: Desligar tudo: nada comandado · Falhou: Ventilador: sem rede no teste
+ferias ligado: true estilo inline: null
+relógio parado com aba escondida: true
+relógio volta ao mostrar: true
+desconhecido -> toast: toast  | Ventilador: estado desconhecido. Escolha Ligar ou Desligar. | foco: on 0
+comando a caminho -> chamadas: 1 | linha ocupada: true true
+json ruim -> JSON dos dispositivos inválido: "}" fora do lugar. Confira vírgulas sobrando, aspas e chaves. | aria-invalid: true
+sem nome -> O item 1 da lista não tem "nome". Todo dispositivo precisa de um.
+timer popover título: Timer de TV | cancelar classe: Cancelar timer
+ERROS: nenhum
+
+### tema light — smoke Onda 06
+ponte fora (início): estado ainda desconhecido | ponte sem resposta desde 02:31
+antes de cair: state st-on=Ligado · confirmado ; state st-on=Ligado · confirmado ; state st-unk=Estado desconhecido
+depois de cair: state st-on st-pend=Ligado · leitura de 02:31, ponte sem resposta ; state st-on st-pend=Ligado · leitura de 02:31, ponte sem resposta ; state st-unk=Estado desconhecido
+folha depois de cair: 0 desligados2 sem confirmação do aparelho1 desconhecidoponte sem resposta desde 02:31
+aria-pressed fonte grande restaurado: true | contraste: false
+exceções restauradas: geladeira
+Boa noite armada: Toque de novo: desliga 2 aparelhos, menos 1
+Tudo ligado armada: Toque de novo: liga 3 aparelhos
+exceções salvas: geladeira, ventilador | índices p/ desligar: [0]
+badge timer de ligar: liga em 10:00
+vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, home-assistant, mqtt, zigbee2mqtt, hue, kasa, esphome (webhook vale como url)
+restaurar é botão e abre o arquivo: BUTTON true
+roku selo: não verificada
+nome repetido -> O nome "luz" aparece duas vezes. Cada dispositivo precisa de um nome só dele.
+via tapo -> O item 1 ("Luz") usa a via "tapo", que o hub não conhece. Vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, home-assistant, mqtt, zigbee2mqtt, hue, kasa, esphome.
+apelido homeassistant -> Configurações salvas | via gravada: home-assistant
+modelo sem emoji: true
+sem lista + ponte fora: ponte sem resposta | A ponte não respondeuSem a ponte o hub não sabe quais aparel
+lista guardada da ponte: 1 linha(s) | Estado desconhecido
+ERROS: nenhum
+

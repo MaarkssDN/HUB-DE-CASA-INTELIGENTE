@@ -214,6 +214,17 @@ button{cursor:pointer}
 .scene:hover{border-color:var(--brand);color:var(--text);background:var(--surface-2)}
 .scene:active{transform:scale(.97)}
 .scene .emoji{font-size:.95rem;line-height:1}
+/* Cena ampla armada: o segundo toque é que executa. */
+.scene.armada{background:var(--pulse);border-color:var(--pulse);color:var(--pulse-ink)}
+.scene.armada:hover{background:var(--pulse);color:var(--pulse-ink)}
+.scene[aria-busy="true"]{opacity:.7;cursor:progress}
+.legenda{
+  display:flex;align-items:baseline;gap:10px;margin:0;padding:8px 12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);
+  font-size:.86rem;color:var(--text);
+}
+.legenda[hidden]{display:none}
+.legenda .quando{font-family:var(--font-mono);font-size:.74rem;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
 
 /* Honest Real-Time Summary Strip */
 .summary-strip{
@@ -321,7 +332,7 @@ button{cursor:pointer}
 .device-tools-left{display:flex;align-items:center;gap:6px}
 .tool-btn{
   background:var(--surface-2);border:1px solid var(--line);
-  border-radius:var(--radius-xs);width:32px;height:32px;
+  border-radius:var(--radius-xs);width:44px;height:44px;
   display:inline-flex;align-items:center;justify-content:center;
   font-size:.85rem;color:var(--muted);
   transition:border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
@@ -331,7 +342,7 @@ button{cursor:pointer}
 .device-explicit{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .device-explicit button{
   background:var(--surface-2);border:1px solid var(--line);
-  border-radius:var(--radius-sm);padding:7px 8px;
+  border-radius:var(--radius-sm);padding:7px 8px;min-height:44px;
   font-size:.8rem;font-weight:600;color:var(--text-secondary);
   transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
 }
@@ -359,6 +370,12 @@ button{cursor:pointer}
 .device.on.c-ok .ico{background:var(--ok);border-color:var(--ok);color:var(--ok-ink)}
 
 .device.busy{opacity:.58;pointer-events:none}
+/* Estado desconhecido: tracejado, nunca pintado como ligado ou desligado. */
+.device.unk{border-style:dashed}
+.device.unk .dot{background:transparent;border:1px solid var(--muted);opacity:1}
+/* Leitura antiga (ponte sem resposta): a última leitura fica, marcada como antiga. */
+.device.stale{border-style:dashed}
+.device.stale .state{font-style:italic}
 
 /* Dignified Empty State */
 .empty-state{
@@ -475,6 +492,7 @@ details.disclosure[open] summary::after{content:"−";color:var(--cyan)}
   background:var(--cyan);border-color:var(--cyan);color:var(--cyan-ink);
   font-family:var(--font-display);font-weight:700;font-size:.88rem;
 }
+.dpad .ok:hover{background:var(--cyan);color:var(--cyan-ink);filter:brightness(1.08)}
 .rk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .apps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .app{
@@ -656,8 +674,8 @@ body.modo-visita #pane-system{display:none!important}
   .icon-btn{width:44px;height:44px}
   .mic{height:44px}
   .mic-label{display:none}
-  .tool-btn{width:38px;height:38px}
-  .device-explicit button{min-height:40px}
+  .tool-btn{width:44px;height:44px}
+  .device-explicit button{min-height:44px}
   .workspace-toolbar{flex-direction:column;align-items:stretch}
   .search-wrap{flex:1 1 auto;min-width:0}
 }
@@ -732,6 +750,7 @@ body.modo-visita #pane-system{display:none!important}
     </div>
 
     <nav class="scenes" id="scenes" aria-label="Cenas rápidas"></nav>
+    <p class="legenda" id="legenda" role="status" hidden></p>
   </section>
 
   <section class="summary-strip" aria-label="Resumo operacional em tempo real">
@@ -938,7 +957,7 @@ body.modo-visita #pane-system{display:none!important}
               <label class="hint" style="display:inline-flex;align-items:center;gap:6px">Meta R$ <input type="number" id="meta-luz" style="width:86px" min="0"></label>
             </div>
             <div class="row-inline">
-              <input type="text" id="excecoes-desligar" placeholder="Exceções (ex.: geladeira, roteador)" aria-label="Exceções ao desligar tudo" style="flex:1;min-width:160px">
+              <input type="text" id="excecoes-desligar" placeholder="Nunca desligar: geladeira, roteador" aria-label="Aparelhos que nunca desligam em Desligar tudo, Boa noite, Sair, voz e timer de dormir" style="flex:1;min-width:160px">
               <button type="button" class="btn small danger" id="btn-desligar-tudo">Desligar tudo</button>
             </div>
             <div class="row-inline">
@@ -1079,7 +1098,7 @@ body.modo-visita #pane-system{display:none!important}
           <div class="section-title"><span>Backup da configuração</span></div>
           <div class="row-inline">
             <button class="btn small" id="btn-backup" type="button">Baixar backup</button>
-            <label class="btn small" for="backup-file" style="cursor:pointer">Restaurar backup…</label>
+            <button type="button" class="btn small" id="btn-restaurar">Restaurar backup…</button>
             <input type="file" id="backup-file" accept="application/json,.json" hidden>
           </div>
           <p class="hint" id="backup-hint">Backup e restauração exigem token de administrador na ponte, com confirmação antes de sobrescrever.</p>
@@ -1240,7 +1259,7 @@ body.modo-visita #pane-system{display:none!important}
       <fieldset><legend>Dispositivos da Casa</legend>
         <div class="field"><label for="cfg-devices">Configuração em JSON (lista vazia = nenhum dispositivo)</label>
           <textarea id="cfg-devices" spellcheck="false"></textarea></div>
-        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","icone":"💡","cor":"brand","via":"home-assistant","entityId":"light.sala"}</code>. Vias aceitas: home-assistant, mqtt, zigbee2mqtt, shelly, hue, esphome, kasa, tuya, roku, ewelink, ifttt, url.</p>
+        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","icone":"💡","cor":"brand","via":"home-assistant","entityId":"light.sala"}</code>. Vias aceitas: <span id="vias-aceitas">home-assistant, mqtt, zigbee2mqtt, shelly, hue, esphome, kasa, tuya, roku, ewelink, ifttt, url</span>. Via desconhecida gera erro visível, nunca sucesso fingido.</p>
         <button class="btn small" id="btn-modelo-devices" type="button">Inserir modelo de dispositivo</button>
       </fieldset>
       <fieldset><legend>Dados locais</legend>
@@ -1432,6 +1451,10 @@ function hubPrompt(mensagem, opcoes = {}){
 
 const VIAS_CONHECIDAS = ['ifttt','ewelink','roku','tuya','url','shelly',
   'home-assistant','mqtt','zigbee2mqtt','hue','kasa','esphome'];
+/* Nomes que as pessoas escrevem de outro jeito para a mesma via. */
+const APELIDOS_VIA = { 'homeassistant':'home-assistant', 'home assistant':'home-assistant',
+  'webhook':'url', 'zigbee':'zigbee2mqtt' };
+const normalizarVia = v => { const x = String(v || '').trim().toLowerCase(); return APELIDOS_VIA[x] || x; };
 const PADRAO = {
   nome:'Casa', pessoa:'', voz:true, tema:'dark', lat:'', lon:'',
   roku:'', rokuApps:'', bridge:'', bridgeToken:'',
@@ -1443,8 +1466,25 @@ let timersAtivos = [];
 let automacoesAtivas = [];
 let automacoesCarregadas = false;
 let editandoAutomacao = -1;
-/* estados: nome -> { ligado: true|false|null, confirmado: true|false } */
+/* estados: nome -> { ligado: true|false|null, confirmado: true|false, antigo?: true } */
 let estados = {};
+/* Quando a ponte para de responder, o último estado lido vira leitura antiga:
+   continua visível, mas sem selo de confirmado, com a hora em que a ponte sumiu. */
+let ponteForaDesde = null;
+const horaCurta = d => d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+function marcarPonteFora(){
+  if (ponteForaDesde) return;
+  ponteForaDesde = new Date();
+  for (const nome of Object.keys(estados))
+    estados[nome] = Object.assign({}, estados[nome], { confirmado:false, antigo:true });
+  if (typeof desenharDispositivos === 'function' && $('#devices')) desenharDispositivos();
+}
+/* Última lista de aparelhos lida da ponte: aparece enquanto a ponte não responde. */
+const CHAVE_APARELHOS_PONTE = 'hub_aparelhos_ponte';
+if (CFG.bridge && !CFG.devices.length){
+  const cache = parseJSONSeguro(localStorage.getItem(CHAVE_APARELHOS_PONTE), []);
+  if (Array.isArray(cache)) CFG.devices = cache.filter(d => d && typeof d === 'object' && d.nome);
+}
 let favoritos = new Set(parseJSONSeguro(localStorage.getItem('hub_favoritos'), []));
 let ultimoResumoEnergia = '—';
 let ultimoResumoSensores = '—';
@@ -1455,7 +1495,9 @@ function atualizarResumoOperacional(){
   const devEl = $('#summary-devices');
   if (devEl){
     if (!CFG.devices.length){
-      devEl.textContent = '0 configurados';
+      devEl.textContent = CFG.bridge ? (ponteForaDesde ? 'ponte sem resposta' : 'lendo a ponte…') : '0 configurados';
+    } else if (ponteForaDesde && CFG.bridge){
+      devEl.textContent = 'ponte sem resposta desde ' + horaCurta(ponteForaDesde);
     } else {
       const ligados = CFG.devices.filter(d => estadoDe(d.nome).ligado === true).length;
       const conhecidos = CFG.devices.filter(d => estadoDe(d.nome).ligado !== null).length;
@@ -1517,8 +1559,19 @@ function registrar(msg){
   }
 }
 let ultimaFala = '';
+let legendaTimer = null;
+/* Legenda do que o hub falou: quem está sem som, ou com a voz desligada, também vê. */
+function legendar(texto){
+  const el = $('#legenda'); if (!el || !texto) return;
+  const hora = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  el.innerHTML = '<span class="quando">' + esc(hora) + '</span><span>' + esc(texto) + '</span>';
+  el.hidden = false;
+  clearTimeout(legendaTimer);
+  legendaTimer = setTimeout(() => { el.hidden = true; }, 20000);
+}
 function falar(texto){
   ultimaFala = texto;
+  legendar(texto);
   if (!CFG.voz || !window.speechSynthesis) return;
   const f = new SpeechSynthesisUtterance(texto);
   f.lang = 'pt-BR';
@@ -1531,7 +1584,7 @@ function falar(texto){
 /* ---------- PONTE (única via autenticada) ---------- */
 function ponteBase(){ return (CFG.bridge || '').replace(/\/$/, ''); }
 async function ponteFetch(caminho, opcoes = {}){
-  if (!CFG.bridge) throw new Error('Ponte não configurada (⚙️ Configurações)');
+  if (!CFG.bridge) throw new Error('Ponte não configurada (Configurações)');
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), opcoes.timeout || 12000);
   try {
@@ -1557,6 +1610,183 @@ async function ponteFetch(caminho, opcoes = {}){
   } finally { clearTimeout(t); }
 }
 
+/* ---------- QR LOCAL (sem serviço externo) ----------
+   Gerador de QR Code (ISO/IEC 18004): modo byte, correção M, versões 1 a 10.
+   O endereço do hub nunca sai do aparelho: o desenho é feito aqui mesmo. */
+const QRLocal = (() => {
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, x = 1; i < 255; i++){ EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+  const ECC_M = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26];
+  const BLOCOS_M = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const bit = (v, i) => ((v >>> i) & 1) !== 0;
+  function modulosBrutos(v){
+    let r = (16 * v + 128) * v + 64;
+    if (v >= 2){ const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; }
+    return r;
+  }
+  const capacidade = v => Math.floor(modulosBrutos(v) / 8) - ECC_M[v] * BLOCOS_M[v];
+  function restoRS(dados, grau){
+    let g = [1];
+    for (let i = 0; i < grau; i++){
+      const n = new Array(g.length + 1).fill(0);
+      for (let j = 0; j < g.length; j++){ n[j] ^= g[j]; n[j + 1] ^= mul(g[j], EXP[i]); }
+      g = n;
+    }
+    const r = new Array(grau).fill(0);
+    for (const b of dados){
+      const f = b ^ r.shift(); r.push(0);
+      for (let i = 0; i < grau; i++) r[i] ^= mul(g[i + 1], f);
+    }
+    return r;
+  }
+  function posicoesAlinhamento(v, tam){
+    if (v === 1) return [];
+    const n = Math.floor(v / 7) + 2;
+    const passo = Math.ceil((v * 4 + 4) / (n * 2 - 2)) * 2;
+    const r = [6];
+    for (let i = 0, p = tam - 7; i < n - 1; i++, p -= passo) r.splice(1, 0, p);
+    return r;
+  }
+  const MASCARAS = [
+    (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x) => x % 3 === 0,
+    (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+    (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0,
+    (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
+  ];
+  function gerar(texto, mascaraFixa){
+    /* UTF-8 sem depender de TextEncoder (navegadores antigos de Android Go). */
+    const bytes = Array.from(unescape(encodeURIComponent(String(texto))), ch => ch.charCodeAt(0));
+    let v = 1;
+    while (v <= 10 && 4 + (v < 10 ? 8 : 16) + bytes.length * 8 > capacidade(v) * 8) v++;
+    if (v > 10) throw new Error('endereço longo demais para o QR');
+    const cap = capacidade(v);
+    const bits = [];
+    const por = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    por(4, 4); por(bytes.length, v < 10 ? 8 : 16);
+    for (const b of bytes) por(b, 8);
+    por(0, Math.min(4, cap * 8 - bits.length));
+    por(0, (8 - bits.length % 8) % 8);
+    const dados = [];
+    for (let i = 0; i < bits.length; i += 8) dados.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0xEC; dados.length < cap; p ^= 0xEC ^ 0x11) dados.push(p);
+    /* blocos com correção de erro, intercalados */
+    const nb = BLOCOS_M[v], ecc = ECC_M[v], brutos = Math.floor(modulosBrutos(v) / 8);
+    const curtos = nb - brutos % nb, lenCurto = Math.floor(brutos / nb);
+    const blocos = [];
+    for (let i = 0, k = 0; i < nb; i++){
+      const d = dados.slice(k, k + lenCurto - ecc + (i < curtos ? 0 : 1)); k += d.length;
+      const e = restoRS(d, ecc);
+      if (i < curtos) d.push(0);
+      blocos.push(d.concat(e));
+    }
+    const finais = [];
+    for (let i = 0; i < blocos[0].length; i++)
+      for (let j = 0; j < blocos.length; j++)
+        if (i !== lenCurto - ecc || j >= curtos) finais.push(blocos[j][i]);
+    /* matriz com os padrões fixos */
+    const tam = v * 4 + 17;
+    const m = Array.from({ length: tam }, () => new Array(tam).fill(false));
+    const fixo = Array.from({ length: tam }, () => new Array(tam).fill(false));
+    const pf = (x, y, escuro) => { m[y][x] = escuro; fixo[y][x] = true; };
+    for (let i = 0; i < tam; i++){ pf(6, i, i % 2 === 0); pf(i, 6, i % 2 === 0); }
+    for (const [cx, cy] of [[3, 3], [tam - 4, 3], [3, tam - 4]])
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){
+        const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+        if (x >= 0 && x < tam && y >= 0 && y < tam) pf(x, y, d !== 2 && d !== 4);
+      }
+    const al = posicoesAlinhamento(v, tam);
+    for (let i = 0; i < al.length; i++) for (let j = 0; j < al.length; j++){
+      if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+        pf(al[i] + dx, al[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    const formato = mascara => {
+      const d = mascara;                      // correção M = 00 nos dois bits altos
+      let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+      const b = ((d << 10) | r) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) pf(8, i, bit(b, i));
+      pf(8, 7, bit(b, 6)); pf(8, 8, bit(b, 7)); pf(7, 8, bit(b, 8));
+      for (let i = 9; i < 15; i++) pf(14 - i, 8, bit(b, i));
+      for (let i = 0; i < 8; i++) pf(tam - 1 - i, 8, bit(b, i));
+      for (let i = 8; i < 15; i++) pf(8, tam - 15 + i, bit(b, i));
+      pf(8, tam - 8, true);
+    };
+    formato(0);
+    if (v >= 7){
+      let r = v; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+      const b = (v << 12) | r;
+      for (let i = 0; i < 18; i++){
+        const a = tam - 11 + i % 3, c = Math.floor(i / 3);
+        pf(a, c, bit(b, i)); pf(c, a, bit(b, i));
+      }
+    }
+    /* dados em zigue-zague, de baixo para cima, pulando a coluna 6 */
+    let k = 0;
+    for (let dir = tam - 1; dir >= 1; dir -= 2){
+      if (dir === 6) dir = 5;
+      for (let vert = 0; vert < tam; vert++) for (let j = 0; j < 2; j++){
+        const x = dir - j, sobe = ((dir + 1) & 2) === 0, y = sobe ? tam - 1 - vert : vert;
+        if (!fixo[y][x] && k < finais.length * 8){ m[y][x] = bit(finais[k >>> 3], 7 - (k & 7)); k++; }
+      }
+    }
+    const aplicar = q => {
+      for (let y = 0; y < tam; y++) for (let x = 0; x < tam; x++)
+        if (!fixo[y][x] && MASCARAS[q](x, y)) m[y][x] = !m[y][x];
+    };
+    const penalidade = () => {
+      let r = 0;
+      const historico = (len, h) => { if (h[0] === 0) len += tam; h.pop(); h.unshift(len); };
+      const padroes = h => {
+        const n = h[1], nucleo = n > 0 && h[2] === n && h[3] === n * 3 && h[4] === n && h[5] === n;
+        return (nucleo && h[0] >= n * 4 && h[6] >= n ? 1 : 0) + (nucleo && h[6] >= n * 4 && h[0] >= n ? 1 : 0);
+      };
+      for (const coluna of [false, true]) for (let a = 0; a < tam; a++){
+        let cor = false, run = 0; const h = [0, 0, 0, 0, 0, 0, 0];
+        for (let b = 0; b < tam; b++){
+          const c = coluna ? m[b][a] : m[a][b];
+          if (c === cor){ run++; if (run === 5) r += 3; else if (run > 5) r++; }
+          else { historico(run, h); if (!cor) r += padroes(h) * 40; cor = c; run = 1; }
+        }
+        if (cor){ historico(run, h); run = 0; }
+        run += tam; historico(run, h); r += padroes(h) * 40;
+      }
+      let escuros = 0;
+      for (let y = 0; y < tam; y++) for (let x = 0; x < tam; x++){
+        if (m[y][x]) escuros++;
+        if (y < tam - 1 && x < tam - 1){
+          const c = m[y][x];
+          if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) r += 3;
+        }
+      }
+      const total = tam * tam;
+      return r + (Math.ceil(Math.abs(escuros * 20 - total * 10) / total) - 1) * 10;
+    };
+    let melhor = mascaraFixa;
+    if (melhor === undefined){
+      let menor = Infinity;
+      for (let q = 0; q < 8; q++){
+        aplicar(q); formato(q);
+        const p = penalidade();
+        if (p < menor){ menor = p; melhor = q; }
+        aplicar(q);
+      }
+    }
+    aplicar(melhor); formato(melhor);
+    return { versao: v, tamanho: tam, mascara: melhor, modulos: m };
+  }
+  function svg(texto){
+    const q = gerar(texto), borda = 4, lado = q.tamanho + borda * 2;
+    let d = '';
+    for (let y = 0; y < q.tamanho; y++) for (let x = 0; x < q.tamanho; x++)
+      if (q.modulos[y][x]) d += 'M' + (x + borda) + ' ' + (y + borda) + 'h1v1h-1z';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + lado + ' ' + lado +
+      '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  }
+  return { gerar, svg };
+})();
+
 /* ---------- RELÓGIO, BATERIA E CLIMA ---------- */
 function relogio(){
   const agora = new Date();
@@ -1569,7 +1799,7 @@ function relogio(){
   const saudacao = hora >= 5 && hora < 12 ? 'Bom dia' : hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite';
   $('#greeting').textContent = CFG.pessoa ? saudacao + ', ' + CFG.pessoa : saudacao;
 }
-setInterval(relogio, 1000); relogio();
+setInterval(() => { if (!document.hidden) relogio(); }, 1000); relogio();
 
 if (navigator.getBattery){
   navigator.getBattery().then(bat => {
@@ -1624,7 +1854,7 @@ const Adaptadores = {
              ligado: d && typeof d.ligado === 'boolean' ? d.ligado : undefined };
   },
   async rokuDireto(tecla){
-    if (!CFG.roku) throw new Error('Informe o IP da Roku em ⚙️ Configurações');
+    if (!CFG.roku) throw new Error('Informe o IP da Roku em Configurações');
     const rota = /^\d+$/.test(String(tecla)) ? 'launch/' : 'keypress/';
     /* no-cors: o navegador não lê a resposta — enviado, NÃO confirmado */
     await fetch('http://' + CFG.roku + ':8060/' + rota + encodeURIComponent(tecla),
@@ -1646,16 +1876,16 @@ const Adaptadores = {
 };
 
 async function acionar(dev, ligar){
-  const via = String(dev.via || '').toLowerCase();
+  const via = normalizarVia(dev.via);
   if (!VIAS_CONHECIDAS.includes(via))
-    throw new Error('Via desconhecida: “' + (dev.via || '(vazia)') + '”. Corrija em ⚙️ Configurações.');
+    throw new Error('Via desconhecida: “' + (dev.via || '(vazia)') + '”. Corrija em Configurações.');
   if (CFG.bridge)
     return Adaptadores.ponteComando({ dispositivo: dev.nome, acao: ligar ? 'on' : 'off' });
   switch (via){
     case 'roku': return Adaptadores.rokuDireto(ligar ? (dev.on || 'PowerOn') : (dev.off || 'PowerOff'));
     case 'url': case 'webhook': return Adaptadores.urlDireta(ligar ? dev.on : dev.off);
     default:
-      throw new Error('“' + via + '” exige a ponte (a chave fica no servidor). Configure a ponte em ⚙️.');
+      throw new Error('“' + via + '” exige a ponte (a chave fica no servidor). Configure a ponte em Configurações.');
   }
 }
 
@@ -1667,6 +1897,7 @@ function rotuloEstado(dev){
   const e = estadoDe(dev.nome);
   if (e.ligado === null) return 'Estado desconhecido';
   const base = e.ligado ? 'Ligado' : 'Desligado';
+  if (e.antigo && ponteForaDesde) return base + ' · leitura de ' + horaCurta(ponteForaDesde) + ', ponte sem resposta';
   return e.confirmado ? base + ' · confirmado' : base + ' · não confirmado';
 }
 function normalizarEstadoBruto(bruto){
@@ -1696,9 +1927,38 @@ function desenharComodos(){
   }
 }
 
+/* Redesenhar a lista não pode jogar o foco do teclado para o topo da página:
+   guarda qual controle de qual aparelho estava focado e devolve depois. */
 function desenharDispositivos(){
+  const foco = document.activeElement;
+  const linha = foco && foco.closest ? foco.closest('#devices .device') : null;
+  let seletor = null;
+  if (linha){
+    if (foco.classList.contains('device-main')) seletor = '.device-main';
+    else if (foco.classList.contains('fav')) seletor = '.fav';
+    else if (foco.classList.contains('timer')) seletor = '.timer';
+    else if (foco.dataset.explicit) seletor = '[data-explicit="' + foco.dataset.explicit + '"]';
+  }
+  montarDispositivos();
+  if (linha && seletor){
+    const volta = $('.device[data-i="' + linha.dataset.i + '"] ' + seletor);
+    if (volta) volta.focus({ preventScroll: true });
+  }
+}
+function montarDispositivos(){
   const alvo = $('#devices'); alvo.innerHTML = '';
   atualizarResumoOperacional();
+  if (!CFG.devices.length && CFG.bridge){
+    const vazio = document.createElement('div');
+    vazio.className = 'empty-state';
+    vazio.innerHTML = ponteForaDesde
+      ? '<h2>A ponte não respondeu</h2>' +
+        '<p>Sem a ponte o hub não sabe quais aparelhos existem. Confira se o aparelho da ponte ' +
+        'está ligado; a lista volta sozinha quando ela responder.</p>'
+      : '<h2>Lendo aparelhos da ponte…</h2>' +
+        '<p>A lista vem da ponte configurada em Configurações.</p>';
+    alvo.append(vazio); return;
+  }
   if (!CFG.devices.length){
     const vazio = document.createElement('div');
     vazio.className = 'empty-state';
@@ -1721,7 +1981,9 @@ function desenharDispositivos(){
     comodoAtivo === '★ Favoritos' ? favoritos.has(d.nome) :
     (d.local || 'Outros') === comodoAtivo);
   if (!filtrados.length){
-    alvo.innerHTML = '<div class="empty-state"><p>Nenhum dispositivo encontrado neste filtro.</p></div>';
+    alvo.innerHTML = '<div class="empty-state"><p>' + (comodoAtivo === '★ Favoritos'
+      ? 'Nenhum favorito ainda. Toque na estrela de um aparelho para ele aparecer aqui.'
+      : 'Nenhum dispositivo encontrado neste filtro.') + '</p></div>';
     return;
   }
   for (const dev of filtrados){
@@ -1729,8 +1991,11 @@ function desenharDispositivos(){
     const e = estadoDe(dev.nome);
     const card = document.createElement('article');
     const cor = ['brand','cyan','iris','pulse','ok'].includes(dev.cor) ? dev.cor : 'brand';
-    card.className = 'device c-' + cor + (e.ligado === true ? ' on' : '');
+    const ocupado = emAndamento.has(dev.nome);
+    card.className = 'device c-' + cor + (e.ligado === true ? ' on' : '') +
+      (e.ligado === null ? ' unk' : '') + (e.antigo && ponteForaDesde ? ' stale' : '') + (ocupado ? ' busy' : '');
     card.dataset.i = i;
+    if (ocupado) card.setAttribute('aria-busy', 'true');
     const timer = timersAtivos.find(t => t.dispositivo === dev.nome);
     const fav = favoritos.has(dev.nome);
     card.innerHTML =
@@ -1741,7 +2006,7 @@ function desenharDispositivos(){
         '<span class="meta">' + esc(dev.local || '') + '</span></span>' +
         '<span class="body"><span class="name">' + esc(dev.nome) + '</span>' +
         '<span class="state"><span class="dot"></span>' + esc(rotuloEstado(dev)) + '</span>' +
-        (timer ? '<span class="device-timer-badge">⏳ <span data-timer-alvo="' +
+        (timer ? '<span class="device-timer-badge">⏳ ' + (timer.acao === 'on' ? 'liga' : 'desliga') + ' em <span data-timer-alvo="' +
           esc(timer.alvo) + '">' + esc(restante(timer.alvo)) + '</span></span>' : '') +
         '</span></button>' +
       '<div class="device-tools">' +
@@ -1756,11 +2021,15 @@ function desenharDispositivos(){
         '<button type="button" data-explicit="off" aria-label="Desligar ' + esc(dev.nome) + '">Desligar</button>' +
       '</div>';
     card.querySelector('.device-main').addEventListener('click', () => {
+      if (emAndamento.has(dev.nome)) return;
       if (estadoDe(dev.nome).ligado === null){
-        toast(dev.nome + ': estado desconhecido — use Ligar ou Desligar para comandar sem presumir.', 'err');
+        /* Não é erro: o hub só não sabe o estado. Leva o foco ao "Ligar" para a escolha ser explícita. */
+        toast(dev.nome + ': estado desconhecido. Escolha Ligar ou Desligar.');
+        const ligarBtn = card.querySelector('[data-explicit="on"]');
+        if (ligarBtn) ligarBtn.focus();
         return;
       }
-      alternar(i);
+      alternar(i).catch(() => {});
     });
     card.querySelector('.fav').addEventListener('click', () => {
       fav ? favoritos.delete(dev.nome) : favoritos.add(dev.nome);
@@ -1769,7 +2038,10 @@ function desenharDispositivos(){
     });
     card.querySelector('.timer').addEventListener('click', ev => abrirMenuTimer(dev, ev));
     card.querySelectorAll('[data-explicit]').forEach(b =>
-      b.addEventListener('click', () => alternar(i, b.dataset.explicit === 'on')));
+      b.addEventListener('click', () => {
+        if (emAndamento.has(dev.nome)) return;
+        alternar(i, b.dataset.explicit === 'on').catch(() => {});
+      }));
     alvo.append(card);
   }
 }
@@ -1779,13 +2051,20 @@ function restante(alvoMs){
 }
 
 /* Alterna/comanda e devolve o resultado real; lança em falha. */
+/* Aparelhos com comando a caminho: o cartão fica ocupado e novos toques são ignorados até a resposta. */
+const emAndamento = new Set();
 async function alternar(i, forcar){
   const dev = CFG.devices[i];
   if (!dev) throw new Error('Dispositivo inexistente');
+  emAndamento.add(dev.nome);
+  try { return await alternarAgora(i, dev, forcar); }
+  finally { emAndamento.delete(dev.nome); desenharDispositivos(); }
+}
+async function alternarAgora(i, dev, forcar){
   const atual = estadoDe(dev.nome).ligado;
   const ligar = forcar === undefined ? !(atual === true) : !!forcar;
   const card = $('.device[data-i="' + i + '"]');
-  if (card) card.classList.add('busy');
+  if (card){ card.classList.add('busy'); card.setAttribute('aria-busy', 'true'); }
   try {
     const r = await acionar(dev, ligar);
     const ligadoFinal = typeof r.ligado === 'boolean' ? r.ligado : ligar;
@@ -2071,58 +2350,122 @@ async function comandarVarios(indices, ligar){
   }
   return { ok, falhas };
 }
-const tudo = ligar => comandarVarios(CFG.devices.map((_, i) => i), ligar);
+/* Aparelhos que nunca desligam (geladeira, roteador): valem para Desligar tudo,
+   Boa noite, Sair, o comando de voz e o timer de dormir. Ficam guardados no aparelho. */
+const CHAVE_EXCECOES = 'hub_excecoes_desligar';
+function excecoesDesligar(){
+  const campo = $('#excecoes-desligar');
+  const texto = campo ? campo.value : (localStorage.getItem(CHAVE_EXCECOES) || '');
+  return texto.split(',').map(x => semAcento(x).trim()).filter(Boolean);
+}
+function indicesParaDesligar(){
+  const fora = excecoesDesligar();
+  return CFG.devices.map((_, i) => i).filter(i => !fora.some(e => semAcento(CFG.devices[i].nome).includes(e)));
+}
+const tudo = ligar => comandarVarios(ligar ? CFG.devices.map((_, i) => i) : indicesParaDesligar(), ligar);
 const ligarPorLocal = (local, ligar) => comandarVarios(
   CFG.devices.map((d, i) => semAcento(d.local) === semAcento(local) ? i : -1).filter(i => i >= 0), ligar);
-function relatarCena(nome, resultados){
+function relatarCena(nome, resultados, tipo = 'Cena'){
   const ok = resultados.flatMap(r => r.ok || []);
   const falhas = resultados.flatMap(r => r.falhas || []);
+  const rotulo = tipo ? tipo + ' ' + nome : nome;
   if (!CFG.devices.length){
-    toast('Cena ' + nome + ': nenhum dispositivo configurado', 'err');
+    toast(rotulo + ': nenhum dispositivo configurado', 'err');
     return 'Nenhum dispositivo configurado.';
   }
-  let msg = 'Cena ' + nome + ': ' + (ok.length ? ok.join(', ') : 'nada comandado');
+  /* Nada comandado não é sucesso: diz que não havia o que fazer. */
+  if (!ok.length && !falhas.length){
+    const msg = rotulo + ': nenhum aparelho para comandar';
+    toast(msg); registrar(msg); falar(msg + '.');
+    return msg;
+  }
+  const semConfirmacao = ok.filter(x => x.endsWith('(sem confirmação)')).length;
+  let msg = rotulo + ': ' + (ok.length ? ok.join(', ') : 'nada comandado');
   if (falhas.length) msg += ' · Falhou: ' + falhas.join('; ');
   toast(msg, falhas.length ? 'err' : 'ok');
   registrar(msg);
-  falar(falhas.length ? 'Cena ' + nome + ' com falhas. Veja o painel.' : 'Cena ' + nome + ' aplicada.');
+  falar(falhas.length
+    ? rotulo + ': ' + falhas.length + (falhas.length > 1 ? ' falhas' : ' falha') + '. Veja o painel.'
+    : semConfirmacao
+      ? rotulo + ': comando enviado, ' + semConfirmacao + ' sem confirmação do aparelho.'
+      : rotulo + ': pronto.');
   return msg;
+}
+/* Spotify entra no relatório da cena: pausar só se estiver tocando. */
+async function spotifyNaCena(acao){
+  if (!Spotify.token || (acao === 'pausar' && !Spotify.tocando)) return { ok:[], falhas:[] };
+  try {
+    await Spotify[acao]();
+    return { ok:['Spotify ' + (acao === 'tocar' ? 'tocando' : 'pausado')], falhas:[] };
+  } catch (e){ return { ok:[], falhas:['Spotify: ' + e.message] }; }
 }
 const CENAS = [
   { nome:'Bom dia', emoji:'🌅', fazer: async () => {
       const r = [await ligarPorLocal('Sala', true), await ligarPorLocal('Cozinha', true)];
-      if (Spotify.token) await Spotify.tocar().catch(() => {});
+      r.push(await spotifyNaCena('tocar'));
       return relatarCena('Bom dia', r);
   }},
   { nome:'Modo cinema', emoji:'🎬', fazer: async () => {
       const r = [await ligarPorLocal('Sala', false)];
       try { await Adaptadores.roku('PowerOn'); r.push({ ok:['Roku PowerOn'], falhas:[] }); }
       catch (e){ r.push({ ok:[], falhas:['Roku: ' + e.message] }); }
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+      r.push(await spotifyNaCena('pausar'));
       return relatarCena('Modo cinema', r);
   }},
-  { nome:'Boa noite', emoji:'🌙', fazer: async () => {
-      const r = [await tudo(false)];
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+  { nome:'Boa noite', emoji:'🌙', amplo:true, fazer: async () => {
+      const r = [await tudo(false), await spotifyNaCena('pausar')];
       return relatarCena('Boa noite', r);
   }},
-  { nome:'Sair', emoji:'🚪', fazer: async () => {
-      const r = [await tudo(false)];
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+  { nome:'Sair', emoji:'🚪', amplo:true, fazer: async () => {
+      const r = [await tudo(false), await spotifyNaCena('pausar')];
       return relatarCena('Sair', r);
   }},
-  { nome:'Tudo ligado', emoji:'⚡', fazer: async () => relatarCena('Tudo ligado', [await tudo(true)]) }
+  { nome:'Tudo ligado', emoji:'⚡', amplo:true, liga:true, fazer: async () => relatarCena('Tudo ligado', [await tudo(true)]) }
 ];
+/* Cenas que mexem na casa toda pedem um segundo toque em até 4 s:
+   o primeiro só mostra quantos aparelhos vão mudar. Voz e timers não passam
+   por aqui (a fala já é a intenção explícita). */
+function rotuloCena(c){
+  return '<span class="emoji" aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.nome);
+}
+function armarCena(b, c){
+  b.classList.add('armada');
+  /* Conta só o que vai mudar: aparelho já confirmado no estado pedido fica de fora. */
+  const alvos = c.liga ? CFG.devices.map((_, i) => i) : indicesParaDesligar();
+  const n = alvos.filter(i => { const e = estadoDe(CFG.devices[i].nome); return !(e.ligado === !!c.liga && e.confirmado); }).length;
+  const poupados = CFG.devices.length - alvos.length;
+  const texto = 'Toque de novo: ' +
+    (n ? (c.liga ? 'liga ' : 'desliga ') + n + (n === 1 ? ' aparelho' : ' aparelhos')
+       : (c.liga ? 'nada a ligar' : 'nada a desligar')) +
+    (poupados ? ', menos ' + poupados : '');
+  b.innerHTML = '<span class="emoji" aria-hidden="true">⚠️</span>' + esc(texto);
+  anunciarSR(c.nome + '. ' + texto + '.');
+  clearTimeout(b._desarmar);
+  b._desarmar = setTimeout(() => desarmarCena(b, c), 4000);
+}
+function desarmarCena(b, c){
+  clearTimeout(b._desarmar);
+  b.classList.remove('armada');
+  b.innerHTML = rotuloCena(c);
+}
+async function rodarCena(b, c){
+  if (c.amplo && CFG.devices.length && !b.classList.contains('armada')){ armarCena(b, c); return; }
+  desarmarCena(b, c);
+  b.disabled = true; b.classList.add('rodando'); b.setAttribute('aria-busy', 'true');
+  registrar('cena · ' + c.nome);
+  try { await c.fazer(); } catch (e){ toast(e.message, 'err'); }
+  finally { b.disabled = false; b.classList.remove('rodando'); b.removeAttribute('aria-busy'); }
+}
 function desenharCenas(){
   const alvo = $('#scenes'); alvo.innerHTML = '';
   for (const c of CENAS){
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'scene';
-    b.innerHTML = '<span class="emoji" aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.nome);
-    b.addEventListener('click', async () => {
-      registrar('cena · ' + c.nome);
-      try { await c.fazer(); } catch (e){ toast(e.message, 'err'); }
-    });
+    b.dataset.cena = c.nome;
+    b.innerHTML = rotuloCena(c);
+    b.addEventListener('click', () => rodarCena(b, c));
+    b.addEventListener('blur', () => { if (b.classList.contains('armada')) desarmarCena(b, c); });
     alvo.append(b);
   }
 }
@@ -2136,7 +2479,7 @@ function desenharRoku(){
   } else if (rokuVerificada){
     selo.textContent = 'conectada' + (CFG.roku ? ' · ' + CFG.roku : ''); selo.className = 'meta-status live';
   } else {
-    selo.textContent = 'não verificado'; selo.className = 'meta-status';
+    selo.textContent = 'não verificada'; selo.className = 'meta-status';
   }
   $('#roku-hint').textContent = CFG.roku || CFG.bridge
     ? 'Use “Testar conexão” para verificar de verdade. Comandos diretos (sem ponte) são enviados sem confirmação de leitura.'
@@ -2234,7 +2577,7 @@ const Spotify = {
       toast('Abra o hub pelo servidor (http://127.0.0.1:8099) para conectar o Spotify', 'err');
       return;
     }
-    if (!CFG.spotifyId){ toast('Configure o Client ID do Spotify em ⚙️', 'err'); return; }
+    if (!CFG.spotifyId){ toast('Configure o Client ID do Spotify em Configurações', 'err'); return; }
     const verifier = crypto.randomUUID() + crypto.randomUUID();
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
@@ -2293,7 +2636,7 @@ const Spotify = {
     $('#sp-status').textContent = 'conectado';
     $('#sp-status').className = 'meta-status live';
     this.atualizar();
-    if (!this.timer) this.timer = setInterval(() => this.atualizar(), 3000);
+    if (!this.timer) this.timer = setInterval(() => { if (!document.hidden) this.atualizar(); }, 3000);
   },
   desconectado(motivo){
     this.tocando = null; this.volumeAtual = null;
@@ -2957,7 +3300,7 @@ document.querySelectorAll('[data-modo]').forEach(btn => {
       Radio.parar();
       if (Spotify.token) await Spotify.tocar().catch(() => {});
       falar('Modo foco.');
-    } else falar('Modo cinema.');
+    }
   });
 });
 async function marcarPresenca(presente){
@@ -3384,19 +3727,20 @@ $('#btn-conta-luz').addEventListener('click', async () => {
     falar(texto);
   } catch (e){ box.textContent = 'Energia indisponível: ' + e.message; }
 });
+$('#excecoes-desligar').value = localStorage.getItem(CHAVE_EXCECOES) || '';
+$('#excecoes-desligar').addEventListener('change', e => localStorage.setItem(CHAVE_EXCECOES, e.target.value.trim()));
 $('#btn-desligar-tudo').addEventListener('click', async () => {
-  const excecoes = $('#excecoes-desligar').value.toLowerCase()
-    .split(',').map(x => x.trim()).filter(Boolean);
-  const alvos = CFG.devices.filter(d =>
-    !excecoes.some(e => d.nome.toLowerCase().includes(e)));
-  if (!(await hubConfirm('Desligar ' + alvos.length + ' dispositivos? Exceções: ' +
-    (excecoes.join(', ') || 'nenhuma'), { titulo: 'Desligar tudo', okTexto: 'Desligar', perigoso: true }))) return;
-  let ok = 0, falhou = 0;
-  for (const d of alvos){
-    try { await executarComandoIA('desligar ' + d.nome); ok++; }
-    catch { falhou++; }
-  }
-  falar('Desliguei ' + ok + ' dispositivos' + (falhou ? ', ' + falhou + ' falharam' : '') + '.');
+  const excecoes = excecoesDesligar();
+  const indices = indicesParaDesligar();
+  if (!CFG.devices.length){ toast('Nenhum dispositivo configurado', 'err'); return; }
+  if (!indices.length){ toast('Nenhum aparelho para desligar com essas exceções'); return; }
+  if (!(await hubConfirm('Desligar ' + indices.length + (indices.length === 1 ? ' dispositivo' : ' dispositivos') +
+    '? Nunca desligar: ' + (excecoes.join(', ') || 'nenhum'),
+    { titulo: 'Desligar tudo', okTexto: 'Desligar', perigoso: true }))) return;
+  const btn = $('#btn-desligar-tudo'); btn.disabled = true;
+  /* Cada aparelho conta como feito só com a resposta da integração. */
+  try { relatarCena('Desligar tudo', [await comandarVarios(indices, false)], ''); }
+  finally { btn.disabled = false; }
 });
 $('#camera-url').value = localStorage.getItem('hub_camera_url') || '';
 $('#btn-camera').addEventListener('click', () => {
@@ -3428,11 +3772,15 @@ $('#btn-irrigacao').addEventListener('click', async () => {
   await executarComandoIA('ligar irrigação');
 });
 $('#btn-manutencao-ar').addEventListener('click', () => {
-  const horas = Number(localStorage.getItem('hub_ar_horas')) || 0;
+  /* As horas vêm só do que este painel viu ligado enquanto estava aberto: diz isso,
+     em vez de afirmar que o filtro está bom. */
+  const temAr = CFG.devices.some(d => /ar.condicionado|ar split/i.test(d.nome));
+  if (!temAr){ falar('Nenhum ar-condicionado cadastrado, então não há horas de uso para contar.'); return; }
+  const horas = Math.round(Number(localStorage.getItem('hub_ar_horas')) || 0);
   const limite = 500;
   falar(horas >= limite
-    ? 'Hora de limpar o filtro do ar-condicionado: ' + horas + ' horas de uso registradas.'
-    : 'Filtro do ar ok: ' + horas + ' de ' + limite + ' horas até a limpeza.');
+    ? 'Hora de limpar o filtro do ar-condicionado: ' + horas + ' horas de uso contadas por este painel.'
+    : 'Ar-condicionado com ' + horas + ' horas de uso contadas por este painel, só enquanto ele fica aberto. A limpeza é sugerida a cada ' + limite + ' horas.');
 });
 setInterval(() => {
   const ar = CFG.devices.find(d => /ar.condicionado|ar split/i.test(d.nome));
@@ -3563,9 +3911,17 @@ $('#btn-cofre').addEventListener('click', async () => {
 });
 $('#btn-qr-visita').addEventListener('click', () => {
   const img = $('#qr-visita');
+  /* Gerado aqui mesmo: o endereço do hub não vai para nenhum serviço de fora.
+     Só origem + caminho, sem ?query nem #âncora. */
+  if (location.protocol === 'file:' || !location.origin || location.origin === 'null'){
+    toast('Abra o hub pela ponte para gerar o QR da visita.', 'err');
+    return;
+  }
+  try {
+    img.src = 'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(QRLocal.svg(location.origin + location.pathname));
+  } catch (e){ toast('QR: ' + e.message, 'err'); return; }
   img.hidden = false;
-  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' +
-    encodeURIComponent(location.href);
   falar('QR do hub na tela. A visita escaneia e abre o painel.');
 });
 $('#btn-modo-visita').addEventListener('click', async e => {
@@ -3599,6 +3955,13 @@ $('#btn-modo-visita').addEventListener('click', async e => {
   toast('Modo visita ativado', 'ok');
   falar('Modo visita ligado: só música e luzes. Para sair, aperte o botão de novo.');
 });
+/* O PIN fica na sessão desta aba: recarregar a página não tira o modo visita. */
+if (sessionStorage.getItem('hub_visita_pin')){
+  document.body.classList.add('modo-visita');
+  const btnVisita = $('#btn-modo-visita');
+  btnVisita.setAttribute('aria-pressed', 'true');
+  btnVisita.textContent = 'Sair do modo visita';
+}
 
 /* ---------- PR9: plataforma (itens 41–50) ---------- */
 $('#btn-atualizar-hub').addEventListener('click', async () => {
@@ -3679,22 +4042,27 @@ async function iniciarSSE(){
     ticket = d && (d.ticket || d.token);
     if (!ticket) throw new Error('ponte não emitiu ticket');
   } catch (e){
-    seloSSE('desconectado', 'err');
+    seloSSE('desconectada', 'err');
+    marcarPonteFora();
     agendarReconectarSSE();
     return;
   }
   const ev = new EventSource(ponteBase() + '/api/stream?ticket=' + encodeURIComponent(ticket));
   sse = ev;
-  ev.onopen = () => { sseTentativa = 0; seloSSE('conectado', 'live'); };
+  ev.onopen = () => {
+    sseTentativa = 0; seloSSE('conectada', 'live');
+    if (ponteForaDesde) carregarEstadoRemoto();   // relê tudo ao voltar
+  };
   ev.onerror = () => {
-    seloSSE('desconectado', 'err');
+    seloSSE('desconectada', 'err');
+    marcarPonteFora();
     ev.close(); if (sse === ev) sse = null;
     agendarReconectarSSE();
   };
   const aoReceber = fn => e => { try { fn(parseJSONSeguro(e.data, null)); } catch {} };
   ev.addEventListener('conectado', aoReceber(d => {
     if (!d) return;
-    if (d.estado) estados = normalizarEstadoBruto(d.estado);
+    if (d.estado){ estados = normalizarEstadoBruto(d.estado); ponteForaDesde = null; }
     if (Array.isArray(d.timers)) timersAtivos = d.timers;
     if (Array.isArray(d.automacoes)){ automacoesAtivas = d.automacoes; automacoesCarregadas = true; }
     if (typeof d.modoFerias === 'boolean') atualizarModoFeriasUI(d.modoFerias);
@@ -3937,6 +4305,7 @@ $('#btn-backup').addEventListener('click', async () => {
     toast('Backup baixado da ponte', 'ok');
   } catch (e){ toast('Backup indisponível: ' + e.message, 'err'); }
 });
+$('#btn-restaurar').addEventListener('click', () => $('#backup-file').click());
 $('#backup-file').addEventListener('change', async e => {
   const arquivo = e.target.files[0];
   e.target.value = '';
@@ -3998,7 +4367,9 @@ $('#global-search').addEventListener('input', e => {
   });
   for (const c of CENAS)
     if (semAcento(c.nome).includes(q))
-      resultados.push({ rotulo:'🎬 Cena: ' + c.nome, acao: () => c.fazer() });
+      resultados.push({ rotulo:'🎬 Cena: ' + c.nome, acao: () => {
+        const b = $('.scene[data-cena="' + c.nome + '"]');
+        if (b){ b.focus(); rodarCena(b, c); } else c.fazer().catch(e => toast(e.message, 'err')); } });
   automacoesAtivas.forEach(a => {
     if (semAcento(a.nome + ' ' + (a.alvo || '')).includes(q))
       resultados.push({ rotulo:'⚡ Automação: ' + a.nome + (a.hora ? ' às ' + a.hora : ''),
@@ -4112,16 +4483,47 @@ $('#btn-limpar-local').addEventListener('click', async () => {
 });
 $('#cfg-save').addEventListener('click', async () => {
   let devs;
-  try { devs = JSON.parse($('#cfg-devices').value); if (!Array.isArray(devs)) throw 0; }
-  catch { toast('JSON dos dispositivos inválido', 'err'); return; }
+  const campoDevs = $('#cfg-devices');
+  const marcarErro = msg => {
+    campoDevs.setAttribute('aria-invalid', 'true'); campoDevs.focus();
+    toast(msg, 'err');
+  };
+  try { devs = JSON.parse(campoDevs.value); }
+  catch (e){
+    /* Cada navegador descreve o erro de um jeito: usa a posição quando ela vem na mensagem. */
+    const pos = /position (\d+)/.exec(e.message), lc = /line (\d+) column (\d+)/.exec(e.message);
+    const simbolo = /Unexpected token '(.)'/.exec(e.message);
+    if (pos){
+      const n = Number(pos[1]);
+      campoDevs.setSelectionRange(n, n + 1);
+      marcarErro('JSON dos dispositivos inválido na linha ' + campoDevs.value.slice(0, n).split('\n').length + '. O cursor está no ponto do erro.');
+    } else if (lc) marcarErro('JSON dos dispositivos inválido na linha ' + lc[1] + ', coluna ' + lc[2] + '.');
+    else if (simbolo) marcarErro('JSON dos dispositivos inválido: "' + simbolo[1] + '" fora do lugar. Confira vírgulas sobrando, aspas e chaves.');
+    else if (/end of JSON/i.test(e.message)) marcarErro('JSON dos dispositivos inválido: o texto termina antes de fechar a lista.');
+    else marcarErro('JSON dos dispositivos inválido. Confira vírgulas, aspas e chaves.');
+    return;
+  }
+  if (!Array.isArray(devs)){ marcarErro('O JSON dos dispositivos precisa ser uma lista: [ ... ]'); return; }
   const lat = $('#cfg-lat').value.trim(), lon = $('#cfg-lon').value.trim();
   if ((lat && !Number.isFinite(Number(lat))) || (lon && !Number.isFinite(Number(lon))) ||
       (lat && (Number(lat) < -90 || Number(lat) > 90)) ||
       (lon && (Number(lon) < -180 || Number(lon) > 180))){
     toast('Latitude/longitude inválidas', 'err'); return;
   }
-  const invalidos = devs.filter(d => !d || !d.nome);
-  if (invalidos.length){ toast('Todo dispositivo precisa de "nome"', 'err'); return; }
+  const semNome = devs.findIndex(d => !d || !d.nome);
+  if (semNome !== -1){ marcarErro('O item ' + (semNome + 1) + ' da lista não tem "nome". Todo dispositivo precisa de um.'); return; }
+  /* O nome é a chave do estado e dos comandos: dois iguais se confundem. */
+  const vistos = new Set();
+  const repetido = devs.find(d => { const k = semAcento(d.nome).trim(); if (vistos.has(k)) return true; vistos.add(k); return false; });
+  if (repetido){ marcarErro('O nome "' + repetido.nome + '" aparece duas vezes. Cada dispositivo precisa de um nome só dele.'); return; }
+  for (const d of devs) if (d.via) d.via = normalizarVia(d.via);
+  const viaRuim = devs.findIndex(d => !VIAS_CONHECIDAS.includes(normalizarVia(d.via)));
+  if (viaRuim !== -1){
+    marcarErro('O item ' + (viaRuim + 1) + ' ("' + devs[viaRuim].nome + '") usa a via "' + (devs[viaRuim].via || '(vazia)') +
+      '", que o hub não conhece. Vias aceitas: ' + VIAS_CONHECIDAS.join(', ') + '.');
+    return;
+  }
+  campoDevs.removeAttribute('aria-invalid');
   Object.assign(CFG, {
     nome: $('#cfg-nome').value.trim() || 'Casa',
     pessoa: $('#cfg-pessoa').value.trim(),
@@ -4146,6 +4548,8 @@ $('#cfg-save').addEventListener('click', async () => {
   await recarregarTudo();
 });
 
+$('#cfg-devices').addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
+
 /* ---------- ABAS, TEMA E TELA CHEIA ---------- */
 function ativarAba(nome){
   $$('.tab').forEach(t => {
@@ -4156,9 +4560,12 @@ function ativarAba(nome){
   $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + nome));
   if (nome === 'system'){ carregarIntegracoes(); carregarPresenca(); carregarLogs(); atualizarEnergiaUI(); }
 }
-$$('.tab').forEach((tab, idx, todas) => {
+$$('.tab').forEach(tab => {
   tab.addEventListener('click', () => ativarAba(tab.dataset.pane));
   tab.addEventListener('keydown', e => {
+    /* No modo visita algumas abas somem: as setas só andam entre as visíveis. */
+    const todas = $$('.tab').filter(t => getComputedStyle(t).display !== 'none');
+    const idx = Math.max(0, todas.indexOf(tab));
     let alvo = null;
     if (e.key === 'ArrowRight') alvo = todas[(idx + 1) % todas.length];
     else if (e.key === 'ArrowLeft') alvo = todas[(idx - 1 + todas.length) % todas.length];
@@ -4182,7 +4589,10 @@ document.addEventListener('fullscreenchange', () => {
   else if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && document.fullscreenElement) manterAcesa();
+  if (document.hidden) return;
+  if (document.fullscreenElement) manterAcesa();
+  relogio();
+  if (Spotify.timer) Spotify.atualizar().catch(() => {});
 });
 $('#btn-full').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -4198,8 +4608,11 @@ async function carregarEstadoRemoto(){
       /* A ponte é a fonte da verdade dos dispositivos quando configurada */
       const locais = new Map(CFG.devices.map(x => [x.nome, x]));
       CFG.devices = d.dispositivos.map(x => Object.assign({}, locais.get(x.nome) || {}, x));
+      /* Guarda a última lista da ponte: se ela cair, o painel ainda mostra os aparelhos. */
+      try { localStorage.setItem(CHAVE_APARELHOS_PONTE, JSON.stringify(CFG.devices)); } catch {}
       desenharComodos();
     }
+    if (d && (d.estado || Array.isArray(d.dispositivos))) ponteForaDesde = null;
     if (d && d.estado) estados = normalizarEstadoBruto(d.estado);
     else if (d && Array.isArray(d.dispositivos)){
       estados = {};
@@ -4222,7 +4635,10 @@ async function carregarEstadoRemoto(){
     }
     desenharDispositivos(); desenharTimers(); desenharAutomacoes();
     atualizarResumoOperacional();
-  } catch { /* selo SSE e painéis mostram a indisponibilidade */ }
+  } catch {
+    /* selo SSE e painéis mostram a indisponibilidade */
+    marcarPonteFora();
+  }
 }
 async function recarregarTudo(){
   iniciarSSE();
@@ -4230,6 +4646,7 @@ async function recarregarTudo(){
     atualizarEnergiaUI(), carregarIntegracoes(), carregarPresenca(), carregarLogs()]);
 }
 document.title = 'Hub · ' + CFG.nome;
+$('#vias-aceitas').textContent = VIAS_CONHECIDAS.join(', ') + ' (webhook vale como url)';
 if (location.protocol === 'file:') $('#banner-file').style.display = 'flex';
 desenharCenas();
 desenharComodos();
