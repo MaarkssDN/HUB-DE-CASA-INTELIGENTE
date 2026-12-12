@@ -1,52 +1,31 @@
-# Product
+# PRODUCT.md — Hub de Casa Inteligente
 
-<!-- impeccable:product-schema 1 -->
+## Missão do Produto
+Central de gerenciamento residencial inteligente e ponte local zero-dependências para comandar dispositivos reais da casa, sem simulado, sem mock e sem dados inventados. O que não foi lido de um aparelho real permanece explicitamente sinalizado como desconhecido ou sem medição.
 
-## Platform
+## Público-Alvo e Contextos de Uso
+- **Morador / Administrador**: controla iluminação, tomadas, climatização, TV Roku, mídia (Spotify, Rádio FM, Podcasts, Amazon Music), automações por horário, timers, energia medida, presença, sensores, backup e configurações da ponte.
+- **Visitante / Modo Visita**: acesso restrito a controles cotidianos (dispositivos e mídia), ocultando configurações administrativas e diagnóstico do sistema.
+- **Morador principal (Marcelo)**: dono da casa e do hub. Usa o painel no próprio aparelho que roda a ponte, um celular Android de entrada ligado 24/7 na tomada, que ele descreveu como "JA01 Core" (lido como Samsung Galaxy A01 Core: tela de 5,3", cerca de 360 px de largura CSS, 1 GB de RAM). Essa leitura ainda não foi confirmada por ele. Tarefas principais, nas palavras dele: ligar os dispositivos inteligentes, assistente pessoal por voz, automações e música.
+- **Dispositivos-alvo**: desktops e tablets de parede (1440px–1024px) e smartphones em uso diário (360px–430px), em ambientes claros (dia) e escuros (noite), com suporte a alto contraste e fonte ampliada.
 
-web
+## Escopo Real Validado no Código
+- **Backend / Ponte (`ponte.js`, `server.js`, `google-home.js`, `src/integracoes/*`)**:
+  - Integrações reais: Home Assistant, MQTT/Zigbee2MQTT, Shelly (Gen1/Gen2+), Philips Hue, ESPHome, TP-Link Kasa, Tuya Cloud, Roku ECP, eWeLink DIY, IFTTT, Webhook genérico, Spotify PKCE, Google Home Cloud-to-Cloud, Gemini opcional (servidor).
+  - Segurança: token por papel (`admin`, `morador`, `visitante`), comparação em tempo constante, ticket SSE de uso único, rate limit, backup restrito a admin, sem exposição de segredos no HTML.
+- **Painel Web (`index.html` e espelho idêntico `hub_inteligente.html`)**:
+  - Controle de dispositivos por cômodo e favoritos, estados honestos (`confirmado` / `não confirmado` / `desconhecido`), botões explícitos `Ligar`/`Desligar` e sleep timers.
+  - Cenas rápidas (`Bom dia`, `Modo cinema`, `Boa noite`, `Sair`, `Tudo ligado`).
+  - Barra de comando natural (Gemini na ponte ou NLP local honesto) e controle por voz / escuta contínua.
+  - Painéis contextuais: Mídia (Spotify, Amazon Music, Rádio FM, Podcasts, Notícias, Sons para dormir, Equalizador, Voz/Rotinas, Gráfico de energia medida, Câmera), TV (controle Roku + apps), Automações (timers, CRUD de automações, energia medida vs estimativa declarada, Modo Férias, histórico), Sistema (saúde das integrações, presença, sensores, backup/restauração, logs), Notas (lista sincronizada na ponte, lembretes com aviso falado, agenda/remédios/treino/receita/cofre/QR/modo visita/acessibilidade).
 
-## Users
-- Morador principal (Marcelo), dono da casa e do hub. Usa o painel no próprio aparelho que roda a ponte: um celular Android de entrada, ligado 24/7 na tomada, que ele descreveu como "JA01 Core" (interpretado como Samsung Galaxy A01 Core: tela de 5,3" HD+, cerca de 360 px de largura CSS, 1 GB de RAM, Android Go). Essa interpretação ainda não foi confirmada por ele.
-- Também abre o painel pelo navegador de outros aparelhos (PC, outro celular) e de fora de casa pelo Tailscale.
-- Papéis previstos pela ponte: admin, morador e visitante (modo visita com PIN).
+## Princípios Inegociáveis
+1. **Honestidade operacional**: nunca fabricar métricas, temperaturas, consumo ou estados de dispositivos.
+2. **Zero dependências externas no runtime Node.js**: manter `node server.js` executável sem `npm install`.
+3. **Paridade entre `index.html` e `hub_inteligente.html`**: ambos permanecem idênticos para uso via ponte local ou hospedagem estática.
+4. **Acessibilidade WCAG 2.2 AA e privacidade**: sem vazamento de credenciais no cliente, navegação integral por teclado e suporte real a `prefers-reduced-motion`, alto contraste e fonte grande.
+5. **Nada destrutivo a um toque acidental**: cenas que mexem na casa inteira (Boa noite, Sair, Tudo ligado) pedem um segundo toque, "Desligar tudo" pede confirmação, e a lista "Nunca desligar" (geladeira, roteador…) é respeitada por toda ação de desligar em massa.
+6. **Privacidade do endereço do hub**: o QR do modo visita é gerado no próprio aparelho; o endereço da casa não vai para serviço de terceiros.
 
-## Product Purpose
-Comandar a casa de verdade num lugar só. As tarefas principais, nas palavras dele:
-1. ligar e desligar os dispositivos inteligentes;
-2. usar o hub como assistente pessoal por comando de voz;
-3. automações;
-4. ouvir música.
-Sucesso: o morador sabe na hora o que está ligado, comanda por toque ou voz, e nunca é enganado sobre o resultado.
-
-## Positioning
-"Sem simulado, sem mock, sem dado inventado." O hub distingue confirmado, enviado sem confirmação e desconhecido, e nunca finge sucesso. Ponte local em Node puro, zero dependências, que roda no próprio celular.
-
-## Operating Context
-- O painel é uma página única (`index.html`, cópia idêntica em `hub_inteligente.html`) servida pela ponte (`ponte.js`) em `http://127.0.0.1:8099`, instalável como PWA, com tempo real por SSE.
-- Integrações reais: Home Assistant, MQTT/Zigbee2MQTT, Shelly, Hue, ESPHome, Kasa, Tuya Cloud, Roku, eWeLink DIY, IFTTT, webhook, Spotify, Google Home e Gemini opcional com fallback local.
-- O aparelho principal é fraco: GPU e memória limitadas, e ele também roda a ponte. Desempenho é requisito de primeira classe.
-
-## Capabilities and Constraints
-- Capacidades existentes a preservar: grade de dispositivos com ligar/desligar, favoritos e timers; cenas; filtro por cômodo; busca global; barra de assistente (texto e voz, Ctrl+K); música (Spotify), TV (Roku); automações; energia; rotinas, alarmes, modos e presença; notas, compras e lembretes; modo visita; acessibilidade (fonte grande, alto contraste); configurações e backup.
-- Sem dependências novas no front: HTML, CSS e JS inline, sem build.
-- Os testes existentes (`npm test`, `npm run lint`) cobrem a ponte; o painel não tem testes de UI.
-- Nenhum dado fictício na interface: estado desconhecido aparece como desconhecido, casa vazia aparece vazia com o passo de configuração.
-
-## Brand Commitments
-- Nome: Hub de Casa Inteligente.
-- O Marcelo liberou mudar a identidade visual inteira ("pode mudar tudo, me surpreenda"). Não há cores, fonte ou logo obrigatórios.
-
-## Evidence on Hand
-- Nenhum dado de exemplo para a interface: tudo vem da ponte. Não inventar dispositivos, consumo ou leituras.
-- Estado inicial registrado em `docs/redesign/ONDA-01-ESTADO-INICIAL.md`.
-
-## Product Principles
-1. Verdade antes de aparência: o visual mostra confirmado, não confirmado e desconhecido de forma distinta.
-2. O que está ligado agora vem antes de tudo; relógio e enfeites ficam em segundo plano.
-3. Toque e voz são caminhos iguais; toda resposta falada tem um equivalente visual.
-4. Leve o bastante para rodar bem num celular de entrada que também é o servidor.
-5. Ações que afetam a casa inteira pedem cuidado: nada destrutivo a um toque acidental.
-
-## Accessibility & Inclusion
-WCAG 2.2 AA, navegação por teclado, alvos de toque de 44 px, `prefers-reduced-motion`, temas claro e escuro, fonte grande e alto contraste funcionando de verdade.
+## Identidade Visual
+Architectural Precision (latão e ciano sobre grafite, tema claro Daylight Atelier e alto contraste), decidida pelo Marcelo em 12/12/2026. Tokens em `src/design/tokens.css`; regras em `DESIGN.md`.

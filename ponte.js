@@ -1142,7 +1142,6 @@ function consumirTicketSse(ticket){
 
 const CABECALHOS_SEGURANCA = {
   'X-Content-Type-Options':'nosniff',
-  'X-Frame-Options':'SAMEORIGIN',
   'Referrer-Policy':'no-referrer',
   'Permissions-Policy':'geolocation=(self), microphone=(self)'
 };
@@ -1203,7 +1202,7 @@ const manifesto = () => JSON.stringify({
   description: 'Controle inteligente da casa: luzes, TV, música, automações e IA.',
   start_url: '/', scope: '/',
   display: 'standalone', orientation: 'any',
-  background_color: '#121419', theme_color: '#1d3fbf',
+  background_color: '#0b0d10', theme_color: '#0b0d10',
   lang: 'pt-BR',
   icons: [
     { src:'/icone.png', sizes:'512x512', type:'image/png', purpose:'any' },
@@ -1211,14 +1210,10 @@ const manifesto = () => JSON.stringify({
   ]
 });
 
-const FONTES_UI = new Set([
-  'sofia-sans-latin.woff2', 'sofia-sans-latin-ext.woff2',
-  'sofia-sans-extra-condensed-latin.woff2', 'sofia-sans-extra-condensed-latin-ext.woff2'
-]);
 const SERVICE_WORKER = `
 const CACHE = 'hub-v4';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/manifest.webmanifest', '/icone.png', '/assets/fonts/sofia-sans-latin.woff2', '/assets/fonts/sofia-sans-extra-condensed-latin.woff2']))
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/design/tokens.css', '/manifest.webmanifest', '/icone.png']))
     .then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
@@ -1308,7 +1303,7 @@ const servidor = http.createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type':'text/html; charset=utf-8',
       'Cache-Control':'no-cache',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; frame-src https://open.spotify.com; connect-src 'self' https: http:; media-src 'self' https:",
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://open.spotify.com; frame-ancestors 'self' https://aistudio.google.com https://*.googleusercontent.com https://*.google.com; connect-src 'self' https: http:; media-src 'self' https:",
       ...CABECALHOS_SEGURANCA
     });
     return res.end(html);
@@ -1322,18 +1317,15 @@ const servidor = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type':'text/javascript; charset=utf-8', 'Cache-Control':'no-cache' });
     return res.end(SERVICE_WORKER);
   }
-  /* Fontes self-hosted da interface (Sofia Sans, OFL). Lista fechada: nada de
-     caminho livre vindo da URL, então não há como sair da pasta assets/fonts. */
-  const fonte = /^\/assets\/fonts\/([a-z0-9-]+\.woff2)$/.exec(rota);
-  if (fonte && FONTES_UI.has(fonte[1])){
-    const arquivo = path.join(PASTA, 'assets', 'fonts', fonte[1]);
-    if (!fs.existsSync(arquivo)) return responder(res, 404, { erro:'Fonte não encontrada' });
-    res.writeHead(200, { 'Content-Type':'font/woff2', 'Cache-Control':'public, max-age=31536000, immutable', 'X-Content-Type-Options':'nosniff' });
-    return res.end(fs.readFileSync(arquivo));
-  }
   if (rota === '/icone.png'){
     res.writeHead(200, { 'Content-Type':'image/png', 'Cache-Control':'public, max-age=86400' });
     return res.end(ICONE_PNG);
+  }
+  if (rota === '/design/tokens.css'){
+    const arqTokens = path.join(PASTA, 'src', 'design', 'tokens.css');
+    if (!fs.existsSync(arqTokens)) return responder(res, 404, { erro:'Tokens CSS não encontrado' });
+    res.writeHead(200, { 'Content-Type':'text/css; charset=utf-8', 'Cache-Control':'public, max-age=3600', ...CABECALHOS_SEGURANCA });
+    return res.end(fs.readFileSync(arqTokens, 'utf8'));
   }
 
   /* Saúde pública mínima (sem vazar estado da casa) */

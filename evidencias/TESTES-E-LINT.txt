@@ -1,0 +1,356 @@
+=== AMBIENTE ===
+v22.23.5
+10.9.9
+
+=== NPM TEST ===
+
+> hub-de-casa-inteligente@2.0.0 test
+> node --test tests/*.test.js
+
+TAP version 13
+# Subtest: ESPHome: saude, comandar e lerSensor com estado real
+ok 1 - ESPHome: saude, comandar e lerSensor com estado real
+  ---
+  duration_ms: 111.222641
+  type: 'test'
+  ...
+# Subtest: ESPHome: listarEntidades configuradas e via parse da raiz
+ok 2 - ESPHome: listarEntidades configuradas e via parse da raiz
+  ---
+  duration_ms: 22.738651
+  type: 'test'
+  ...
+# Subtest: ESPHome: erro HTTP, timeout e validação lançam erro
+ok 3 - ESPHome: erro HTTP, timeout e validação lançam erro
+  ---
+  duration_ms: 60.534943
+  type: 'test'
+  ...
+# Subtest: Kasa: cifra XOR bate com a implementação independente
+ok 4 - Kasa: cifra XOR bate com a implementação independente
+  ---
+  duration_ms: 0.629828
+  type: 'test'
+  ...
+# Subtest: Kasa: info, energia, ligar e desligar com comandos reais
+ok 5 - Kasa: info, energia, ligar e desligar com comandos reais
+  ---
+  duration_ms: 10.741921
+  type: 'test'
+  ...
+# Subtest: Kasa: err_code, timeout e conexão recusada lançam erro
+ok 6 - Kasa: err_code, timeout e conexão recusada lançam erro
+  ---
+  duration_ms: 108.575166
+  type: 'test'
+  ...
+# Subtest: saude, listarEstados e estado chamam as rotas certas com o token só no header
+ok 7 - saude, listarEstados e estado chamam as rotas certas com o token só no header
+  ---
+  duration_ms: 110.302927
+  type: 'test'
+  ...
+# Subtest: ligar/desligar/alternar usam o domínio da entidade; chamarServico envia os dados
+ok 8 - ligar/desligar/alternar usam o domínio da entidade; chamarServico envia os dados
+  ---
+  duration_ms: 27.352066
+  type: 'test'
+  ...
+# Subtest: historico monta o período e o filtro de entidade
+ok 9 - historico monta o período e o filtro de entidade
+  ---
+  duration_ms: 4.48303
+  type: 'test'
+  ...
+# Subtest: 401 lança ErroHomeAssistant com status, sem vazar o token
+ok 10 - 401 lança ErroHomeAssistant com status, sem vazar o token
+  ---
+  duration_ms: 10.667841
+  type: 'test'
+  ...
+# Subtest: 404 de entidade inexistente lança erro com status (sem sucesso fingido)
+ok 11 - 404 de entidade inexistente lança erro com status (sem sucesso fingido)
+  ---
+  duration_ms: 5.920748
+  type: 'test'
+  ...
+# Subtest: timeout lança erro com codigo TIMEOUT e status 0
+ok 12 - timeout lança erro com codigo TIMEOUT e status 0
+  ---
+  duration_ms: 53.177148
+  type: 'test'
+  ...
+# Subtest: erro de rede (porta fechada) lança erro com codigo REDE e status 0
+ok 13 - erro de rede (porta fechada) lança erro com codigo REDE e status 0
+  ---
+  duration_ms: 0.758291
+  type: 'test'
+  ...
+# Subtest: validação de entrada rejeita configuração e argumentos inválidos
+ok 14 - validação de entrada rejeita configuração e argumentos inválidos
+  ---
+  duration_ms: 1.850324
+  type: 'test'
+  ...
+# Subtest: fetchImpl injetado é usado (sem rede)
+ok 15 - fetchImpl injetado é usado (sem rede)
+  ---
+  duration_ms: 0.356631
+  type: 'test'
+  ...
+# Subtest: MQTT: conectar, assinar, publicar QoS 1 e receber (pacote fragmentado)
+ok 16 - MQTT: conectar, assinar, publicar QoS 1 e receber (pacote fragmentado)
+  ---
+  duration_ms: 173.556775
+  type: 'test'
+  ...
+# Subtest: MQTT: curinga + entrega e QoS 0 publica sem esperar PUBACK
+ok 17 - MQTT: curinga + entrega e QoS 0 publica sem esperar PUBACK
+  ---
+  duration_ms: 57.473067
+  type: 'test'
+  ...
+# Subtest: MQTT: autenticação recusada rejeita sem vazar a senha
+ok 18 - MQTT: autenticação recusada rejeita sem vazar a senha
+  ---
+  duration_ms: 2.984979
+  type: 'test'
+  ...
+# Subtest: MQTT: tópico inválido e QoS 2 são recusados antes de enviar
+ok 19 - MQTT: tópico inválido e QoS 2 são recusados antes de enviar
+  ---
+  duration_ms: 2.557263
+  type: 'test'
+  ...
+# Subtest: Zigbee2MQTT: listar dispositivos, comandar e ouvir estados
+ok 20 - Zigbee2MQTT: listar dispositivos, comandar e ouvir estados
+  ---
+  duration_ms: 182.692178
+  type: 'test'
+  ...
+# Subtest: Zigbee2MQTT: sem bridge/devices, listar rejeita (nada fingido)
+ok 21 - Zigbee2MQTT: sem bridge/devices, listar rejeita (nada fingido)
+  ---
+  duration_ms: 406.119512
+  type: 'test'
+  ...
+# Subtest: saúde pública não vaza estado da casa
+ok 22 - saúde pública não vaza estado da casa
+  ---
+  duration_ms: 307.006335
+  type: 'test'
+  ...
+# Subtest: página inicial não contém token nem chave IFTTT
+ok 23 - página inicial não contém token nem chave IFTTT
+  ---
+  duration_ms: 12.055866
+  type: 'test'
+  ...
+# Subtest: sem token: 401; visitante não comanda: 403
+ok 24 - sem token: 401; visitante não comanda: 403
+  ---
+  duration_ms: 13.683013
+  type: 'test'
+  ...
+# Subtest: dispositivo desconhecido: 404, nunca sucesso simulado
+ok 25 - dispositivo desconhecido: 404, nunca sucesso simulado
+  ---
+  duration_ms: 6.846808
+  type: 'test'
+  ...
+# Subtest: comando real chega no webhook e estado é gravado
+ok 26 - comando real chega no webhook e estado é gravado
+  ---
+  duration_ms: 12.395639
+  type: 'test'
+  ...
+# Subtest: NLP: "desligar a luz da sala" desliga (não liga)
+ok 27 - NLP: "desligar a luz da sala" desliga (não liga)
+  ---
+  duration_ms: 7.452511
+  type: 'test'
+  ...
+# Subtest: NLP: comando desconhecido responde honestamente
+ok 28 - NLP: comando desconhecido responde honestamente
+  ---
+  duration_ms: 5.237158
+  type: 'test'
+  ...
+# Subtest: energia separa medida de estimativa declarada
+ok 29 - energia separa medida de estimativa declarada
+  ---
+  duration_ms: 6.971088
+  type: 'test'
+  ...
+# Subtest: ticket SSE de uso único
+ok 30 - ticket SSE de uso único
+  ---
+  duration_ms: 12.715699
+  type: 'test'
+  ...
+# Subtest: backup exige admin e restaura
+ok 31 - backup exige admin e restaura
+  ---
+  duration_ms: 6.847785
+  type: 'test'
+  ...
+# Subtest: config salvar não devolve segredos
+ok 32 - config salvar não devolve segredos
+  ---
+  duration_ms: 3.284366
+  type: 'test'
+  ...
+# Subtest: fechadura via HA usa lock.lock (não turn_on) e confirma por leitura
+ok 33 - fechadura via HA usa lock.lock (não turn_on) e confirma por leitura
+  ---
+  duration_ms: 15.105613
+  type: 'test'
+  ...
+# Subtest: CORS só para origem declarada (painel no GitHub Pages)
+ok 34 - CORS só para origem declarada (painel no GitHub Pages)
+  ---
+  duration_ms: 3.903814
+  type: 'test'
+  ...
+# Subtest: notas/compras sincronizadas na ponte
+ok 35 - notas/compras sincronizadas na ponte
+  ---
+  duration_ms: 4.692544
+  type: 'test'
+  ...
+# Subtest: Shelly Gen2: detecta, lê estado com energia e comanda com confirmação
+ok 36 - Shelly Gen2: detecta, lê estado com energia e comanda com confirmação
+  ---
+  duration_ms: 126.017269
+  type: 'test'
+  ...
+# Subtest: Shelly Gen1: RPC desconhecido cai para /relay e /status
+ok 37 - Shelly Gen1: RPC desconhecido cai para /relay e /status
+  ---
+  duration_ms: 22.504317
+  type: 'test'
+  ...
+# Subtest: Shelly sem medição: energia vem null, nunca estimada
+ok 38 - Shelly sem medição: energia vem null, nunca estimada
+  ---
+  duration_ms: 8.729095
+  type: 'test'
+  ...
+# Subtest: Shelly inacessível: erro lançado e saude() honesta
+ok 39 - Shelly inacessível: erro lançado e saude() honesta
+  ---
+  duration_ms: 12.138578
+  type: 'test'
+  ...
+# Subtest: Shelly timeout: lança ETIMEDOUT sem fingir estado
+ok 40 - Shelly timeout: lança ETIMEDOUT sem fingir estado
+  ---
+  duration_ms: 155.347162
+  type: 'test'
+  ...
+# Subtest: Hue: lista, lê, define com confirmação, grupos e saúde
+ok 41 - Hue: lista, lê, define com confirmação, grupos e saúde
+  ---
+  duration_ms: 12.693205
+  type: 'test'
+  ...
+# Subtest: Hue: parear sem botão pressionado dá erro claro (101)
+ok 42 - Hue: parear sem botão pressionado dá erro claro (101)
+  ---
+  duration_ms: 9.717609
+  type: 'test'
+  ...
+# Subtest: Hue: parear com botão pressionado devolve username real da bridge
+ok 43 - Hue: parear com botão pressionado devolve username real da bridge
+  ---
+  duration_ms: 4.264579
+  type: 'test'
+  ...
+# Subtest: Hue: username errado e validações lançam erro
+ok 44 - Hue: username errado e validações lançam erro
+  ---
+  duration_ms: 6.708096
+  type: 'test'
+  ...
+# Subtest: Hue timeout: lança ETIMEDOUT
+ok 45 - Hue timeout: lança ETIMEDOUT
+  ---
+  duration_ms: 153.01507
+  type: 'test'
+  ...
+# Subtest: Ribeirão Preto: nascer antes do meio-dia UTC e pôr depois
+ok 46 - Ribeirão Preto: nascer antes do meio-dia UTC e pôr depois
+  ---
+  duration_ms: 1.486224
+  type: 'test'
+  ...
+# Subtest: validação de coordenadas
+ok 47 - validação de coordenadas
+  ---
+  duration_ms: 0.299958
+  type: 'test'
+  ...
+# Subtest: UI: index.html e hub_inteligente.html estão idênticos
+ok 48 - UI: index.html e hub_inteligente.html estão idênticos
+  ---
+  duration_ms: 1.418205
+  type: 'test'
+  ...
+# Subtest: UI: script inline compila sem erros de sintaxe
+ok 49 - UI: script inline compila sem erros de sintaxe
+  ---
+  duration_ms: 4.590713
+  type: 'test'
+  ...
+# Subtest: UI Segurança: sem Function(), eval() nem confirm()/prompt()/alert() nativos no script
+ok 50 - UI Segurança: sem Function(), eval() nem confirm()/prompt()/alert() nativos no script
+  ---
+  duration_ms: 1.053598
+  type: 'test'
+  ...
+# Subtest: UI Segurança: avaliarAritmetica calcula expressões válidas e rejeita entradas perigosas
+ok 51 - UI Segurança: avaliarAritmetica calcula expressões válidas e rejeita entradas perigosas
+  ---
+  duration_ms: 2.21444
+  type: 'test'
+  ...
+# Subtest: UI Arquitetura e Acessibilidade: elementos essenciais e hooks preservados
+ok 52 - UI Arquitetura e Acessibilidade: elementos essenciais e hooks preservados
+  ---
+  duration_ms: 1.893388
+  type: 'test'
+  ...
+# Subtest: UI Design Tokens: src/design/tokens.css contém temas Dark, Light e Alto Contraste
+ok 53 - UI Design Tokens: src/design/tokens.css contém temas Dark, Light e Alto Contraste
+  ---
+  duration_ms: 2.272968
+  type: 'test'
+  ...
+# Subtest: UI Ponte: rota /design/tokens.css e cache SW v4 configurados em ponte.js
+ok 54 - UI Ponte: rota /design/tokens.css e cache SW v4 configurados em ponte.js
+  ---
+  duration_ms: 1.715057
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3533.50044
+
+=== NPM RUN LINT ===
+
+> hub-de-casa-inteligente@2.0.0 lint
+> node --check server.js && node --check ponte.js && node --check google-home.js && for f in src/*.js src/integracoes/*.js tests/*.js; do node --check "$f" || exit 1; done
+
+
+=== VERIFICACAO HTTP REAL (PORTA 3000) ===
+GET / -> 200 209436B
+GET /design/tokens.css -> 200 3595B
+GET /api/saude -> 200 79B
+GET /manifest.webmanifest -> 200 440B
+GET /sw.js -> 200 967B

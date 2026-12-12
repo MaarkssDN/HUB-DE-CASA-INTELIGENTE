@@ -1,281 +1,101 @@
----
-name: Hub de Casa Inteligente
-description: Painel da casa que diz com honestidade o que está ligado, ouve comandos de voz e toca música.
-colors:
-  papel: "#f3f4f2"
-  papel-folha: "#ffffff"
-  papel-sombra: "#e8eae6"
-  tinta: "#16181d"
-  tinta-suave: "#4f5560"
-  fio: "#d3d6d1"
-  fio-forte: "#7d828b"
-  chao-noite: "#121419"
-  folha-noite: "#1b1e25"
-  folha-noite-2: "#242832"
-  fio-noite: "#2f343e"
-  fio-noite-forte: "#5b616d"
-  letra-noite: "#eef0f3"
-  letra-noite-suave: "#a6acb7"
-  faixa-cobalto: "#1d3fbf"
-  cobalto-claro: "#9fb2ff"
-  lampada: "#f5c518"
-  lampada-lavada: "#fdf3c8"
-  vermelho-domingo: "#c8242f"
-  vermelho-texto-dia: "#b21f2a"
-  vermelho-texto-noite: "#ff6b73"
-  verde-ok-dia: "#0f7a4f"
-  verde-ok-noite: "#5ad39a"
-  veu: "rgba(10,11,14,.72)"
-typography:
-  numeral:
-    fontFamily: "Sofia Sans Extra Condensed, Sofia Sans, system-ui, sans-serif"
-    fontSize: "6rem"
-    fontWeight: 800
-    lineHeight: 0.85
-    letterSpacing: "-0.01em"
-  numeral-largo:
-    fontFamily: "Sofia Sans Extra Condensed, Sofia Sans, system-ui, sans-serif"
-    fontSize: "7.5rem"
-    fontWeight: 800
-    lineHeight: 0.85
-    letterSpacing: "-0.01em"
-  comodo:
-    fontFamily: "Sofia Sans Extra Condensed, Sofia Sans, system-ui, sans-serif"
-    fontSize: "1.75rem"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "0.01em"
-  nome:
-    fontFamily: "Sofia Sans, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 700
-    lineHeight: 1.2
-  icone:
-    fontFamily: "Sofia Sans, system-ui, sans-serif"
-    fontSize: "1.125rem"
-    fontWeight: 400
-  icone-grande:
-    fontFamily: "Sofia Sans, system-ui, sans-serif"
-    fontSize: "1.375rem"
-    fontWeight: 400
-  corpo:
-    fontFamily: "Sofia Sans, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.45
-  rotulo-secao:
-    fontFamily: "Sofia Sans, system-ui, sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 700
-    letterSpacing: "0.04em"
-  miudo:
-    fontFamily: "Sofia Sans, system-ui, sans-serif"
-    fontSize: "0.8125rem"
-    fontWeight: 600
-    lineHeight: 1.5
-  codigo:
-    fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace"
-    fontSize: "0.8125rem"
-    fontWeight: 400
-    lineHeight: 1.5
-rounded:
-  sm: "4px"
-  md: "6px"
-  full: "999px"
-spacing:
-  s1: "4px"
-  s2: "8px"
-  s3: "12px"
-  s4: "16px"
-  s5: "24px"
-  s6: "32px"
-  alvo: "44px"
-components:
-  botao:
-    textColor: "{colors.tinta}"
-    rounded: "{rounded.sm}"
-    padding: "0 16px"
-    height: "44px"
-  botao-primario:
-    backgroundColor: "{colors.faixa-cobalto}"
-    textColor: "{colors.papel-folha}"
-    rounded: "{rounded.sm}"
-    padding: "0 16px"
-    height: "44px"
-  botao-perigo:
-    backgroundColor: "{colors.vermelho-domingo}"
-    textColor: "{colors.papel-folha}"
-    rounded: "{rounded.sm}"
-    padding: "0 16px"
-    height: "44px"
-  selo-ligado:
-    backgroundColor: "{colors.lampada}"
-    textColor: "{colors.tinta}"
-    rounded: "{rounded.sm}"
-    padding: "2px 6px"
-  cena:
-    backgroundColor: "{colors.papel-folha}"
-    textColor: "{colors.tinta}"
-    rounded: "{rounded.md}"
-    padding: "0 12px"
-    height: "44px"
-  cena-armada:
-    backgroundColor: "{colors.vermelho-domingo}"
-    textColor: "{colors.papel-folha}"
-    rounded: "{rounded.md}"
-    padding: "0 12px"
-    height: "44px"
-  faixa:
-    backgroundColor: "{colors.faixa-cobalto}"
-    textColor: "{colors.papel-folha}"
-    padding: "8px 16px"
+# DESIGN.md — Sistema de Design do Hub de Casa Inteligente
+
+Documento oficial da arquitetura visual, tokens, acessibilidade e padrões de interface aplicados ao **Hub de Casa Inteligente** seguindo o protocolo de 6 ondas do Impeccable (`init` → `audit` → `critique` → `shape` → `layout` → `typeset` → `colorize` → `bolder` → `distill` → `clarify` → `adapt` → `animate` → `delight` → `harden` → `optimize` → `extract` → `polish` → `document`).
+
 ---
 
-# Design System: Hub de Casa Inteligente
+## 1. Direção Estética e Princípio de Honestidade
 
-<!-- Gerado na Onda 05 pelo modo scan de `impeccable document`, a partir dos tokens reais de index.html.
-     A direção foi escolhida na Onda 02 com a liberdade dada por Marcelo ("pode mudar tudo, me surpreenda")
-     e está no contrato de .impeccable/surfaces/index-html.md. Os nomes das cores são deste projeto. -->
+- **Conceito**: *Architectural Precision Control Center* — um painel residencial inspirado em controladores físicos de iluminação e áudio (superfícies foscas de alta leitura, bordas hairline de `1px`, acentos funcionais calibrados).
+- **Regra inegociável de honestidade**: nenhum dado, estado de dispositivo, leitura de energia ou sensor é inventado ou simulado. Estados sem confirmação real exibem explicitamente `Estado desconhecido`, `sem leitura`, `sem ponte` ou `não confirmado`.
+- **Zero-dependency runtime**: todo o frontend permanece em HTML/CSS/JS puro servido diretamente pela ponte Node.js (`ponte.js`), sem bundler externo e compatível com acesso local (`http://127.0.0.1:8099`), acesso remoto e abertura direta (`file://`).
 
-## Overview
-**Creative North Star: "A folhinha de padaria"**
+---
 
-O painel é a folhinha de parede da padaria: a folha de cima responde a uma pergunta só, "o que está
-ligado na casa agora", com um numeral enorme e condensado, do jeito que a folhinha responde "que dia é
-hoje". Em cima dela vai a faixa do patrocinador, em cobalto. Embaixo, a casa em linhas impressas, por
-cômodo, como os dias do mês.
+## 2. Arquitetura de Tokens (`src/design/tokens.css`)
 
-Recusa o padrão da categoria: painel escuro de vidro, relógio gigante, ladrilhos com brilho neon.
-Aqui não há blur, glow nem gradiente decorativo. A tinta sobre papel faz o trabalho, e cada cor tem
-um significado que não muda de tela para tela.
+Os tokens reutilizáveis foram extraídos para `src/design/tokens.css` (servido pela ponte em `GET /design/tokens.css` e incluído no cache do Service Worker `hub-v4`), com fallback inline em `index.html` / `hub_inteligente.html` para funcionamento garantido mesmo offline ou via `file://`.
 
-O produto não inventa estado. O desenho existe para mostrar a diferença entre o que o aparelho
-confirmou, o que foi só enviado e o que o hub não sabe.
+### 2.1 Paletas de Cor (Dark, Light e Alto Contraste)
 
-**Key Characteristics:**
-- Um numeral dominante por tela (quantos aparelhos estão ligados).
-- Fios finos de impressão no lugar de cartões e sombras.
-- Três estados de aparelho com três formas: sólido, tracejado e hachurado.
-- Cor com significado fixo: cobalto é a casa, amarelo é ligado, vermelho é alerta.
-- Ícones SVG de traço, nunca emoji nem glifo.
+| Papel Semântico | Dark (`Architectural Obsidian`) | Light (`Daylight Atelier`) | Alto Contraste (`body.alto-contraste`) |
+| --- | --- | --- | --- |
+| Canvas (`--bg`) | `#0b0d10` | `#f3f4f6` | `#000000` |
+| Superfície (`--surface`) | `#12151b` | `#ffffff` | `#0a0a0a` |
+| Elevada (`--surface-2`) | `#181c24` | `#f7f8fa` | `#141414` |
+| Texto primário (`--text`) | `#f3f5f8` (contraste > 15:1) | `#101520` (contraste > 16:1) | `#ffffff` (21:1) |
+| Texto secundário (`--text-secondary`) | `#c2cad8` (contraste > 10:1) | `#344054` (contraste > 9:1) | `#ffffff` (21:1) |
+| Texto auxiliar (`--muted`) | `#8a95a8` (contraste > 6:1) | `#526075` (contraste > 5.8:1) | `#e2e8f0` (contraste > 16:1) |
+| Acento primário (`--brand`) | `#e5a93b` (Tungsten Brass) | `#9c6a09` | `#ffd147` |
+| Acento técnico (`--cyan`) | `#18c0ce` (Precision Teal) | `#0b7485` | `#4ef2ff` |
+| Sucesso (`--ok`) | `#26cc90` | `#0e7a54` | `#5effc2` |
+| Alerta/Perigo (`--pulse`) | `#f2546a` | `#c41e3a` | `#ff7b8d` |
 
-## Colors
-Papel e tinta, com três cores impressas que significam sempre a mesma coisa.
+### 2.2 Tipografia
 
-### Primary
-- **Faixa cobalto** (#1d3fbf): faixa do topo, botão primário e cor da marca no `theme-color`. Texto em cima dela é sempre branco (#ffffff).
-- **Cobalto claro** (#9fb2ff): a mesma família como tinta no tema escuro: foco, aba ativa, barra de atalho ativa, controles de faixa (`range`, `checkbox`).
+- **Display / Títulos / Relógio**: `Plus Jakarta Sans` (pesos `500`, `600`, `700`) com `letter-spacing: -0.03em` e `font-variant-numeric: tabular-nums`.
+- **Interface / Corpo**: `DM Sans` (pesos `400`, `500`, `600`, `700`), leitura confortável em telas de parede, desktop e mobile.
+- **Dados Técnicos / Timers / Logs / JSON**: `JetBrains Mono` (`400`, `500`, `600`), sempre com dígitos tabulares para evitar salto de layout em contadores e leituras de kWh.
 
-### Secondary
-- **Lâmpada** (#f5c518): só quer dizer "ligado". Preenche o selo de estado confirmado e a estrela de favorito. Texto em cima é tinta (#16181d), nunca branco.
-- **Lâmpada lavada** (#fdf3c8 no dia, `rgba(245,197,24,.12)` à noite): fundo da linha de um aparelho ligado e do selo ligado sem confirmação.
+### 2.3 Disciplina Visual (Anti-Poluição)
 
-### Tertiary
-- **Vermelho de domingo** (#c8242f): preenchimento de alerta, toast de erro, botão perigoso e cena armada esperando o segundo toque. Como texto, usa #b21f2a no dia e #ff6b73 à noite.
-- **Verde de conferido** (#0f7a4f no dia, #5ad39a à noite): só o selo "conectado".
+1. **Zero-pill status (`.meta-status`)**: selos de status da ponte, Roku, Spotify, Rádio, IA, Energia e Presença usam indicador de ponto `6px` + texto tipográfico limpo (sem cápsulas redundantes empilhadas).
+2. **Elevação única**: cartões de dispositivo e painéis evitam sombras pesadas ou `backdrop-filter` excessivo, confiando em contraste de superfície e bordas de `1px`.
+3. **Cartão de dispositivo acionável**:
+   - Estado inativo: superfície neutra `#12151b` (`#ffffff` no modo claro) com botão explícito `Ligar` e `Desligar` (indispensável quando o estado real é desconhecido).
+   - Estado ligado (`device.on`): superfície preenchida com cor semântica (`c-brand`, `c-cyan`, `c-iris`, `c-pulse`, `c-ok`) e texto de contraste garantido (`#11120c`, `#03171a`, `#ffffff`).
+4. **Disclosure progressivo**: controles secundários de voz, manutenção, vida diária e diagnóstico ficam organizados em `<details class="disclosure">` com bordas limpas, mantendo o foco imediato no relógio, barra de comando, cenas, faixa de resumo operacional e grade de dispositivos.
 
-### Neutral
-- **Papel** (#f3f4f2) e **folha** (#ffffff): chão e superfícies do dia. **Papel sombra** (#e8eae6) para a segunda camada.
-- **Tinta** (#16181d) e **tinta suave** (#4f5560): texto principal e secundário do dia.
-- **Fio** (#d3d6d1) e **fio forte** (#7d828b): linhas divisórias e bordas de controle.
-- **Chão da noite** (#121419), **folha da noite** (#1b1e25, #242832), **fios da noite** (#2f343e, #5b616d), **letra da noite** (#eef0f3, #a6acb7): o mesmo papel em negativo.
-- **Véu** (`rgba(10,11,14,.72)`): só atrás do diálogo de configurações.
-- **Alto contraste**: preto e branco puros, foco amarelo (#ffd400) à noite e preto no dia.
+---
 
-### Named Rules
-**The Lamp Rule.** Amarelo só aparece onde algo está ligado ou marcado como favorito. Nada decorativo é amarelo.
+## 3. Layout, Responsividade e Hierarquia
 
-**The Sunday Rule.** Vermelho só aparece para erro, ação destrutiva ou cena armada. Se não precisa de atenção agora, não é vermelho.
+- **Masthead**: saudação personalizada + relógio principal (`clamp(2.5rem, 6.5vw, 4.25rem)`) + data à esquerda; widget de clima (quando lat/lon válidos), bateria (quando suportado), status da ponte SSE e ações rápidas (microfone, tema, tela cheia, configurações) à direita.
+- **Command Ribbon**: barra de comando natural (`Ctrl+K`) + faixa rolável de cenas rápidas.
+- **Faixa de Resumo Operacional (`.summary-strip`)**: 4 células objetivas (`Dispositivos`, `Energia hoje`, `Sensores`, `Presença`) que exibem exclusivamente dados reais da ponte ou indicadores honestos (`0 configurados`, `sem leitura`, `sem ponte`).
+- **Workspace 2 Colunas (`.grid`)**:
+  - Coluna esquerda (`minmax(0, 1.55fr)`): busca rápida (`/`), filtro por cômodo e favoritos, e grade responsiva de dispositivos (`repeat(auto-fill, minmax(210px, 1fr))`).
+  - Coluna direita (`minmax(340px, 1fr)`): painel consolidado com 5 abas (`Mídia`, `TV`, `Automações`, `Sistema`, `Notas`) com navegação completa por teclado (`ArrowLeft`, `ArrowRight`, `Home`, `End`).
+- **Breakpoints**:
+  - `<= 1040px`: empilhamento vertical limpo das duas colunas.
+  - `<= 640px`: faixa de resumo em 2x2, espaçamento reduzido e alvos táteis `>= 40px`.
+  - `<= 400px`: botões de barra superior e grade de 1 coluna sem overflow horizontal.
 
-**The Ink-on-Lamp Rule.** Sobre amarelo e lâmpada lavada o texto é sempre tinta escura, em qualquer tema.
+---
 
-## Typography
-**Display Font:** Sofia Sans Extra Condensed (com Sofia Sans e system-ui de reserva). Numerais e nomes de cômodo, como a tipografia de folhinha.
-**Body Font:** Sofia Sans (com system-ui, -apple-system, Segoe UI, Roboto). Tudo o mais.
+## 4. Acessibilidade (WCAG 2.2 AA) e Interação
 
-As duas são servidas pelo próprio hub (`assets/fonts/*.woff2`, ~40 KB no total, com preload e `font-display:swap`). Nenhuma requisição a CDN.
+- **Skip link** (`Pular para o conteúdo principal`) e região `aria-live="polite"` dedicada (`#sr-announcer`) para leitores de tela.
+- **Diálogo acessível (`#hub-dialog`)**: substitui 100% das chamadas nativas `confirm()` e `prompt()` por um modal com `role="dialog"`, `aria-modal="true"`, trap de foco (`Tab`/`Shift+Tab`), fechamento por `Escape` e restauração automática do foco anterior.
+- **Foco visível**: `:focus-visible` com contorno nítido de `2px solid var(--cyan)` e `outline-offset: 2px`.
+- **Acessibilidade em tempo real**:
+  - Botão **Letra maior** (`#btn-fonte-grande`) com `aria-pressed` sincronizado.
+  - Botão **Alto contraste** (`#btn-contraste`) sobrescrevendo todos os tokens da nova arquitetura (`body.alto-contraste`) e redesenhando o canvas de energia.
+  - **Modo visita** (`#btn-modo-visita`) corrigido para ocultar `.tab[data-pane="system"]` e `#pane-system` de forma consistente, sem sobrescrever `onclick`.
+- **Movimento reduzido**: `@media (prefers-reduced-motion: reduce)` desativa animações e transições de entrada/pulso.
 
-### Hierarchy
-- **Numeral** (800, 6rem; `numeral-largo` 7.5rem a partir de 1000px; linha .85; tabular): o número de aparelhos ligados, um por tela.
-- **Cômodo** (800, 1.75rem condensada, maiúsculas): título de cada grupo de aparelhos.
-- **Nome** (700, 1rem, linha 1.2): nome do aparelho na linha.
-- **Corpo** (400, 1rem, linha 1.45): texto corrido, campos.
-- **Rótulo de seção** (700, .875rem, maiúsculas, espaçamento .04em): títulos dos blocos do painel lateral. É um rótulo, não manchete.
-- **Miúdo** (600, .8125rem): selos de estado, dicas, metadados, legenda da fala.
-- **Ícone** (1.125rem) e **ícone grande** (1.375rem): o tamanho do SVG segue o `font-size` do botão (ícones em `em`). Ícone grande só no quadrado de 40px da linha de aparelho.
-- **Código** (monoespaçada do sistema, .8125rem): o JSON de dispositivos nas configurações e trechos de `code`.
+---
 
-### Named Rules
-**The One Numeral Rule.** Só um número grande por tela. Relógio, temperatura e contagens ficam no corpo ou no miúdo.
+## 5. Segurança e Robustez no Frontend
 
-**The Label Rule.** O detector aponta "hierarquia plana" porque o rótulo de seção (.875rem) fica perto do corpo. Isso é intencional: no painel lateral a hierarquia vem do peso, das maiúsculas e do fio acima de cada bloco. A escala grande está na folha (numeral) e nos cômodos.
+- **Sem `Function(...)` nem `eval(...)`**: a calculadora por voz usa o parser aritmético recursivo `avaliarAritmetica(expr)`, totalmente compatível com CSP estrita (sem `unsafe-eval`).
+- **Validação de URLs dinâmicas**: snapshots de câmera (`#camera-url`) e URLs iCal (`#agenda-ics`) passam por `urlHttpSegura()` aceitando exclusivamente `http:` e `https:`.
+- **Alinhamento de contrato com a ponte**:
+  - `marcarPresenca` envia `{ pessoa, emCasa }` conforme esperado por `ponte.js`.
+  - `window.__sensores` sincronizado em `carregarEstadoRemoto()` e `#btn-toggle-ferias` para o briefing falado.
+- **Canvas de energia HiDPI**: `desenharGraficoEnergia()` adapta-se ao `devicePixelRatio` e às cores do tema ativo.
 
-## Layout
-- **Celular primeiro (~360px):** faixa, folha, barra de comando e cenas no topo; aparelhos por cômodo; painel lateral abaixo; barra de atalhos fixa embaixo (Casa, Música, Voz, Rotinas, TV) com 60px de altura.
-- **600px:** a folha vira três colunas (numeral, notas, rodapé à direita); configurações abrem como diálogo central.
-- **1000px:** duas colunas (`1.5fr` aparelhos e `minmax(340px,1fr)` painel lateral fixo), largura máxima 1400px; a barra de atalhos some e o numeral cresce.
-- **Ritmo de espaço:** 4, 8, 12, 16, 24, 32px (`--s1` a `--s6`). Blocos do painel separados por um fio e 12px.
-- **Alvo de toque:** 44px (`--alvo`) para todo controle, inclusive botões pequenos.
+---
 
-## Elevation & Depth
-Sem sombras. A profundidade vem de camadas tonais (papel, folha, papel sombra) e de fios de 1px. O único véu é o fundo do diálogo de configurações (`rgba(10,11,14,.72)`), que existe para tirar o foco do painel.
+## 6. Regras de Interação (reconciliação do PR #10)
 
-### Named Rules
-**The Printed Rule.** Separação é fio, nunca sombra, blur ou brilho.
+Trazidas do redesign anterior para dentro desta identidade, sem mudar cores, fontes ou layout:
 
-## Shapes
-Cantos quase retos: 4px (`--radius-sm`) em botões, selos e campos; 6px (`--radius`) em cenas, ícones de aparelho e toasts. Círculo só no botão de microfone (48px), nos controles do player de música, no interruptor e na barra fina de progresso (`full`, 999px). A hachura diagonal (2px de traço a cada 6px) é forma, não enfeite: quer dizer "estado desconhecido".
-
-## Components
-
-### Faixa (`.band`)
-O anúncio do patrocinador no topo da folhinha. Cobalto, texto branco, saudação e selo de conexão à esquerda; tema, configurações, tela cheia, cadeado do modo visita e microfone à direita. O microfone é o único botão branco cheio (48px). Foco em branco sobre a faixa.
-
-### Folha (`.folha`)
-O numeral de aparelhos ligados, o rótulo "ligados agora", as notas (desligados, sem confirmação, desconhecidos, alertas) e o rodapé com hora, data, tempo e próximo lembrete. Uma virada curta (260ms) quando o número muda; nada com `prefers-reduced-motion`.
-
-### Linha de aparelho (`.device`)
-Uma linha impressa por aparelho, não um cartão. Ícone 40px, nome, cômodo e o selo de estado; a linha inteira (56px) liga e desliga. Ferramentas de 44px (favorito, timer) e botões explícitos Ligar/Desligar. Ligado pinta a linha de lâmpada lavada. Com um comando a caminho a linha fica `.busy` com `aria-busy` e ignora novos toques. Estado desconhecido não aciona nada no toque: avisa e leva o foco ao "Ligar".
-
-### Selo de estado (`.state`)
-- **Confirmado:** borda sólida; ligado é amarelo cheio com tinta.
-- **Enviado, sem confirmação:** borda tracejada (`.st-pend`).
-- **Desconhecido:** hachura (`.st-unk`) e texto suave.
-
-### Cena (`.scene`)
-Botão de 44px na faixa de cenas, borda fio forte. As cenas que mexem na casa toda (Boa noite, Sair, Tudo ligado) ficam **armadas** no primeiro toque: vermelho cheio com "Toque de novo: desliga N aparelhos" por 4s. Rodando, ficam desabilitadas com `aria-busy`. O resultado é sempre relatado: falhas, sem confirmação ou "nenhum aparelho para comandar".
-
-### Botões (`.btn`)
-Borda fio forte, 44px, peso 600. Variantes: **primário** (cobalto), **perigo** (vermelho de domingo), **fantasma** (sem borda até o hover), **pequeno** (texto menor, mesmo alvo de 44px). `aria-pressed="true"` inverte para tinta sobre papel. Desabilitado com 50% de opacidade.
-
-### Abas e barra de atalhos (`.tab`, `.navbar`)
-Abas de 48px com sublinhado cobalto na ativa; setas do teclado percorrem só as visíveis. No celular a barra de atalhos marca a aba visível com um fio cobalto em cima (`aria-current`).
-
-### Bloco do painel (`.bloco`)
-Uma seção com `h2.section-title` (rótulo de seção) e conteúdo em pilha com 8px de espaço; um fio em cima separa um bloco do outro. Dicas (`.hint`) dentro do bloco não têm margem própria. Auxiliares: `.linha` (fileira que quebra), `.pilha`, `.cresce`, `.rotulo`, `.tag`, `.ponto`, `.empty` e `.empty.curta`.
-
-### Legenda da fala (`.legenda`)
-Tudo o que o hub fala aparece escrito por 20s abaixo da barra de comando, com o horário, em `role="status"`.
-
-### Toast (`.toast`)
-Tinta sobre papel invertido; erro em vermelho de domingo. Sobe acima da barra de atalhos no celular.
-
-## Do's and Don'ts
-
-### Do:
-- **Do** mostrar o estado com forma e não só com cor: sólido, tracejado (`.st-pend`) e hachurado (`.st-unk`).
-- **Do** usar lâmpada (#f5c518) com texto tinta (#16181d) para "ligado".
-- **Do** manter todo controle com 44px de alvo (`--alvo`), inclusive `.btn.small`.
-- **Do** relatar o resultado real de cada comando: confirmado, enviado sem confirmação ou falhou.
-- **Do** pedir dois toques antes de uma ação que mexe na casa toda.
-- **Do** usar fios de 1px (`--line`, `--line-strong`) para separar, e os tokens de `:root` para toda cor.
-- **Do** usar ícones SVG de traço do `<symbol>` da página (`icone('i-...')`).
-
-### Don't:
-- **Don't** usar emoji ou glifo como ícone na interface.
-- **Don't** usar blur, glow, sombra decorativa, vidro ou gradiente em texto.
-- **Don't** usar amarelo ou vermelho como enfeite.
-- **Don't** pôr texto branco sobre amarelo ou sobre cobalto claro.
-- **Don't** escrever cor crua em estilo inline no JS; use classe ou token.
-- **Don't** mostrar um dado que a ponte não deu, nem dizer "pronto" sem retorno.
-- **Don't** criar mais de um número grande por tela.
+- **Estados dos aparelhos**: ligado e desligado só aparecem como tal quando a ponte confirmou. Estado desconhecido fica com borda tracejada e ponto vazado (`.device.unk`), e o toque no cartão não chuta: avisa e leva o foco para os botões explícitos Ligar/Desligar. Se a ponte para de responder, a última leitura fica na tela marcada como antiga, com a hora (`.device.stale`, "leitura de 14:32, ponte sem resposta"). Durante um comando o cartão fica `aria-busy` e ignora novos toques.
+- **Cenas amplas em dois toques**: Boa noite, Sair e Tudo ligado ficam armadas no primeiro toque (`.scene.armada`, fundo `--pulse`) e dizem quantos aparelhos vão mudar e quantos ficam de fora; o segundo toque em até 4 s executa. Perder o foco desarma.
+- **Nunca desligar**: a lista de exceções (por exemplo geladeira, roteador) fica salva no aparelho e vale para "Desligar tudo" e para toda cena que desliga em massa. "Desligar tudo" pede confirmação no `#hub-dialog` mostrando as exceções.
+- **Resultado honesto**: cenas e comandos relatam confirmados, enviados sem confirmação e falhas; nenhum "pronto" sem retorno.
+- **Legenda da fala** (`#legenda`): tudo que o hub fala aparece escrito por 20 s, para quem está sem som ou com a voz desligada.
+- **Alvos de toque**: 44 px nos botões de cartão (`.tool-btn`, Ligar/Desligar).
+- **QR do modo visita**: gerado no próprio aparelho (`QRLocal`, SVG em `data:`), com origem e caminho apenas; nada é enviado a serviço externo.
+- **Aba oculta**: relógio, contagem dos timers e consulta ao Spotify pausam com a aba em segundo plano (poupa o celular que também é a ponte).
