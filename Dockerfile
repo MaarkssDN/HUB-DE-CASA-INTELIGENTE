@@ -15,6 +15,7 @@ WORKDIR /app
 COPY package.json server.js ponte.js google-home.js ./
 COPY src ./src
 COPY index.html hub_inteligente.html icone.png ./
+COPY assets ./assets
 
 # A ponte grava configuração e estado em arquivos JSON ao lado do código.
 # Para persistir sem congelar o código dentro do volume, cada arquivo de
