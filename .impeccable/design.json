@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T02:17:25Z",
+  "title": "Design System: Hub de Casa Inteligente",
+  "extensions": {
+    "colorMeta": {
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#f3f4f2",
+        "tonalRamp": [
+          "#262824",
+          "#40453a",
+          "#5c6354",
+          "#78826e",
+          "#949d8b",
+          "#b2b9ac",
+          "#d1d5cd",
+          "#f2f3f2"
+        ]
+      },
+      "papel-folha": {
+        "role": "neutral",
+        "displayName": "Papel folha",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#5c5c5c",
+          "#787878",
+          "#949494",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      },
+      "papel-sombra": {
+        "role": "neutral",
+        "displayName": "Papel sombra",
+        "canonical": "#e8eae6",
+        "tonalRamp": [
+          "#262824",
+          "#40453a",
+          "#5c6454",
+          "#78826d",
+          "#949d8b",
+          "#b2b9ac",
+          "#d1d5cd",
+          "#f2f3f2"
+        ]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#16181d",
+        "tonalRamp": [
+          "#232529",
+          "#373c48",
+          "#4f5668",
+          "#677188",
+          "#858ea3",
+          "#a8aebd",
+          "#cbced7",
+          "#f1f2f3"
+        ]
+      },
+      "tinta-suave": {
+        "role": "neutral",
+        "displayName": "Tinta suave",
+        "canonical": "#4f5560",
+        "tonalRamp": [
+          "#242628",
+          "#3a3e46",
+          "#535965",
+          "#6c7483",
+          "#89919e",
+          "#abb0ba",
+          "#cdd0d6",
+          "#f2f2f3"
+        ]
+      },
+      "fio": {
+        "role": "neutral",
+        "displayName": "Fio",
+        "canonical": "#d3d6d1",
+        "tonalRamp": [
+          "#262725",
+          "#3f433c",
+          "#5b6157",
+          "#767f71",
+          "#939a8e",
+          "#b2b7ae",
+          "#d1d4ce",
+          "#f2f3f2"
+        ]
+      },
+      "fio-forte": {
+        "role": "neutral",
+        "displayName": "Fio forte",
+        "canonical": "#7d828b",
+        "tonalRamp": [
+          "#252627",
+          "#3c3f43",
+          "#575a61",
+          "#71767f",
+          "#8e929a",
+          "#aeb1b7",
+          "#ced0d4",
+          "#f2f2f3"
+        ]
+      },
+      "chao-noite": {
+        "role": "neutral",
+        "displayName": "Chao noite",
+        "canonical": "#121419",
+        "tonalRamp": [
+          "#23252a",
+          "#353b4a",
+          "#4d556b",
+          "#646f8b",
+          "#828ca5",
+          "#a6adbf",
+          "#caced9",
+          "#f1f2f3"
+        ]
+      },
+      "folha-noite": {
+        "role": "neutral",
+        "displayName": "Folha noite",
+        "canonical": "#1b1e25",
+        "tonalRamp": [
+          "#23252a",
+          "#363c4a",
+          "#4d566a",
+          "#65708b",
+          "#838da5",
+          "#a7aebe",
+          "#caced8",
+          "#f1f2f3"
+        ]
+      },
+      "folha-noite-2": {
+        "role": "neutral",
+        "displayName": "Folha noite 2",
+        "canonical": "#242832",
+        "tonalRamp": [
+          "#23252a",
+          "#353b4a",
+          "#4d556b",
+          "#646f8b",
+          "#828ca5",
+          "#a6adbf",
+          "#caced9",
+          "#f1f2f3"
+        ]
+      },
+      "fio-noite": {
+        "role": "neutral",
+        "displayName": "Fio noite",
+        "canonical": "#2f343e",
+        "tonalRamp": [
+          "#232529",
+          "#373d49",
+          "#4f5868",
+          "#677288",
+          "#858fa3",
+          "#a8afbd",
+          "#cbcfd7",
+          "#f1f2f3"
+        ]
+      },
+      "fio-noite-forte": {
+        "role": "neutral",
+        "displayName": "Fio noite forte",
+        "canonical": "#5b616d",
+        "tonalRamp": [
+          "#242628",
+          "#3a3e45",
+          "#545964",
+          "#6d7483",
+          "#8a919e",
+          "#acb0b9",
+          "#cdd0d5",
+          "#f2f2f3"
+        ]
+      },
+      "letra-noite": {
+        "role": "neutral",
+        "displayName": "Letra noite",
+        "canonical": "#eef0f3",
+        "tonalRamp": [
+          "#23262a",
+          "#353e4b",
+          "#4c596c",
+          "#63748d",
+          "#8190a6",
+          "#a5b0c0",
+          "#c9d0d9",
+          "#f1f2f3"
+        ]
+      },
+      "letra-noite-suave": {
+        "role": "neutral",
+        "displayName": "Letra noite suave",
+        "canonical": "#a6acb7",
+        "tonalRamp": [
+          "#242628",
+          "#393e46",
+          "#525965",
+          "#6b7485",
+          "#89919f",
+          "#aab0bb",
+          "#ccd0d6",
+          "#f2f2f3"
+        ]
+      },
+      "faixa-cobalto": {
+        "role": "primary",
+        "displayName": "Faixa cobalto",
+        "canonical": "#1d3fbf",
+        "tonalRamp": [
+          "#171d36",
+          "#11256f",
+          "#18359f",
+          "#2045d0",
+          "#4566e3",
+          "#7a92eb",
+          "#afbdf3",
+          "#edeff7"
+        ]
+      },
+      "cobalto-claro": {
+        "role": "primary",
+        "displayName": "Cobalto claro",
+        "canonical": "#9fb2ff",
+        "tonalRamp": [
+          "#111a3b",
+          "#001980",
+          "#0024b8",
+          "#002ff0",
+          "#2953ff",
+          "#6684ff",
+          "#a3b5ff",
+          "#ebeef9"
+        ]
+      },
+      "lampada": {
+        "role": "secondary",
+        "displayName": "Lâmpada",
+        "canonical": "#f5c518",
+        "tonalRamp": [
+          "#3a3113",
+          "#7a6105",
+          "#b08b08",
+          "#e6b60a",
+          "#f6cb32",
+          "#f9da6c",
+          "#fbe9a7",
+          "#f9f6ec"
+        ]
+      },
+      "lampada-lavada": {
+        "role": "secondary",
+        "displayName": "Lâmpada lavada",
+        "canonical": "#fdf3c8",
+        "tonalRamp": [
+          "#3a3213",
+          "#7b6504",
+          "#b19106",
+          "#e7bd08",
+          "#f7d230",
+          "#fadf6b",
+          "#fceca6",
+          "#f9f6ec"
+        ]
+      },
+      "vermelho-domingo": {
+        "role": "tertiary",
+        "displayName": "Vermelho de domingo",
+        "canonical": "#c8242f",
+        "tonalRamp": [
+          "#35181a",
+          "#6c1319",
+          "#9c1c25",
+          "#cb2530",
+          "#de4953",
+          "#e87d84",
+          "#f1b1b5",
+          "#f7edee"
+        ]
+      },
+      "vermelho-texto-dia": {
+        "role": "tertiary",
+        "displayName": "Vermelho texto dia",
+        "canonical": "#b21f2a",
+        "tonalRamp": [
+          "#35171a",
+          "#6d131a",
+          "#9c1b25",
+          "#cc2430",
+          "#df4954",
+          "#e87d85",
+          "#f1b1b6",
+          "#f7edee"
+        ]
+      },
+      "vermelho-texto-noite": {
+        "role": "tertiary",
+        "displayName": "Vermelho texto noite",
+        "canonical": "#ff6b73",
+        "tonalRamp": [
+          "#3b1113",
+          "#800007",
+          "#b8000a",
+          "#f0000d",
+          "#ff2934",
+          "#ff666e",
+          "#ffa3a8",
+          "#f9ebec"
+        ]
+      },
+      "verde-ok-dia": {
+        "role": "tertiary",
+        "displayName": "Verde ok dia",
+        "canonical": "#0f7a4f",
+        "tonalRamp": [
+          "#163729",
+          "#0e724a",
+          "#14a36a",
+          "#1ad58a",
+          "#40e8a4",
+          "#77eebe",
+          "#adf5d8",
+          "#edf8f3"
+        ]
+      },
+      "verde-ok-noite": {
+        "role": "tertiary",
+        "displayName": "Verde ok noite",
+        "canonical": "#5ad39a",
+        "tonalRamp": [
+          "#1a3227",
+          "#1b6542",
+          "#27915f",
+          "#32bd7c",
+          "#56d297",
+          "#86dfb5",
+          "#b7ecd3",
+          "#eef6f2"
+        ]
+      },
+      "veu": {
+        "role": "neutral",
+        "displayName": "Véu",
+        "canonical": "rgba(10,11,14,.72)",
+        "tonalRamp": []
+      }
+    },
+    "typographyMeta": {
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Número de aparelhos ligados, um por tela."
+      },
+      "comodo": {
+        "displayName": "Comodo",
+        "purpose": "Título de cada cômodo."
+      },
+      "nome": {
+        "displayName": "Nome",
+        "purpose": "Nome do aparelho na linha."
+      },
+      "corpo": {
+        "displayName": "Corpo",
+        "purpose": "Texto corrido e campos."
+      },
+      "rotulo-secao": {
+        "displayName": "Rotulo secao",
+        "purpose": "Títulos dos blocos do painel lateral."
+      },
+      "miudo": {
+        "displayName": "Miudo",
+        "purpose": "Selos, dicas, metadados e legenda."
+      },
+      "numeral-largo": {
+        "displayName": "Numeral largo",
+        "purpose": "O numeral a partir de 1000px."
+      },
+      "icone": {
+        "displayName": "Ícone",
+        "purpose": "Tamanho do SVG nos botões de ícone (em)."
+      },
+      "icone-grande": {
+        "displayName": "Ícone grande",
+        "purpose": "SVG no quadrado de 40px da linha de aparelho."
+      },
+      "codigo": {
+        "displayName": "Código",
+        "purpose": "JSON de dispositivos e trechos de code."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2,.7,.2,1)",
+        "purpose": "Curva única de transições."
+      },
+      {
+        "name": "rapido",
+        "value": "160ms",
+        "purpose": "Hover, borda e fundo."
+      },
+      {
+        "name": "virar",
+        "value": "260ms",
+        "purpose": "A folha vira quando o número de ligados muda."
+      },
+      {
+        "name": "entrar",
+        "value": "180ms",
+        "purpose": "Troca de aba do painel lateral."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation:none; transition:none",
+        "purpose": "Respeita prefers-reduced-motion em tudo."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "600px"
+      },
+      {
+        "name": "desktop",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão",
+      "kind": "button",
+      "refersTo": "botao",
+      "description": "Ação comum, 44px, borda fio forte.",
+      "html": "<button class=\"ds-btn\">Procurar</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;background:transparent;border:1px solid var(--line-strong,#7d828b);border-radius:4px;font:600 1rem 'Sofia Sans',system-ui,sans-serif;color:var(--text,#16181d);cursor:pointer;transition:border-color 160ms cubic-bezier(.2,.7,.2,1)}.ds-btn:hover{border-color:var(--text,#16181d)}.ds-btn:focus-visible{outline:2px solid var(--focus,#1d3fbf);outline-offset:2px}.ds-btn:active{background:var(--surface-2,#e8eae6)}"
+    },
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "botao-primario",
+      "description": "A ação principal do bloco, em cobalto.",
+      "html": "<button class=\"ds-btn-primario\">Salvar</button>",
+      "css": ".ds-btn-primario{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#1d3fbf;border:1px solid #1d3fbf;border-radius:4px;font:600 1rem 'Sofia Sans',system-ui,sans-serif;color:#fff;cursor:pointer}.ds-btn-primario:hover{border-color:#16181d}.ds-btn-primario:focus-visible{outline:2px solid #1d3fbf;outline-offset:2px}.ds-btn-primario:active{background:#16318f}"
+    },
+    {
+      "name": "Botão perigo",
+      "kind": "button",
+      "refersTo": "botao-perigo",
+      "description": "Ação destrutiva, vermelho de domingo.",
+      "html": "<button class=\"ds-btn-perigo\">Desligar tudo</button>",
+      "css": ".ds-btn-perigo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;background:#c8242f;border:1px solid #c8242f;border-radius:4px;font:600 1rem 'Sofia Sans',system-ui,sans-serif;color:#fff;cursor:pointer}.ds-btn-perigo:hover{border-color:#16181d}.ds-btn-perigo:focus-visible{outline:2px solid #1d3fbf;outline-offset:2px}.ds-btn-perigo:active{background:#a51d27}"
+    },
+    {
+      "name": "Selo de estado",
+      "kind": "chip",
+      "refersTo": "selo-ligado",
+      "description": "Confirmado (sólido), enviado sem confirmação (tracejado) e desconhecido (hachurado).",
+      "html": "<span class=\"ds-state ds-on\">ligado</span> <span class=\"ds-state ds-pend\">enviado</span> <span class=\"ds-state ds-unk\">desconhecido</span>",
+      "css": ".ds-state{display:inline-flex;align-items:center;font:700 .8125rem 'Sofia Sans',system-ui,sans-serif;border:1px solid #7d828b;border-radius:4px;padding:2px 6px;color:#16181d}.ds-on{background:#f5c518;border-color:#f5c518}.ds-pend{border-style:dashed;border-color:#16181d}.ds-unk{color:#4f5560;background:repeating-linear-gradient(135deg,rgba(79,85,96,.22) 0 2px,transparent 2px 6px)}"
+    },
+    {
+      "name": "Cena",
+      "kind": "button",
+      "refersTo": "cena",
+      "description": "Botão de cena; as amplas ficam armadas no primeiro toque.",
+      "html": "<button class=\"ds-cena\">Bom dia</button> <button class=\"ds-cena ds-armada\">Toque de novo: desliga 3 aparelhos</button>",
+      "css": ".ds-cena{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;background:#fff;border:1px solid #7d828b;border-radius:6px;font:600 1rem 'Sofia Sans',system-ui,sans-serif;color:#16181d;cursor:pointer;white-space:nowrap}.ds-cena:hover{border-color:#16181d}.ds-cena:focus-visible{outline:2px solid #1d3fbf;outline-offset:2px}.ds-cena:active{background:#e8eae6}.ds-armada{background:#c8242f;border-color:#c8242f;color:#fff}"
+    },
+    {
+      "name": "Linha de aparelho",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Uma linha impressa por aparelho, ligada pintada de lâmpada lavada.",
+      "html": "<button class=\"ds-device\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z\"/></svg><span class=\"ds-nome\">Luz da sala<small>Sala</small></span><span class=\"ds-on-tag\">ligado</span></button>",
+      "css": ".ds-device{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 4px;background:#fdf3c8;border:0;border-bottom:1px solid #d3d6d1;text-align:left;font-family:'Sofia Sans',system-ui,sans-serif;color:#16181d;cursor:pointer}.ds-device:hover{background:#fbe9a6}.ds-device:focus-visible{outline:2px solid #1d3fbf;outline-offset:-2px}.ds-device:active{background:#f8de85}.ds-nome{display:flex;flex-direction:column;font-weight:700}.ds-nome small{font-weight:400;font-size:.8125rem;color:#4f5560}.ds-on-tag{font:700 .8125rem 'Sofia Sans',system-ui,sans-serif;background:#f5c518;border-radius:4px;padding:2px 6px}"
+    },
+    {
+      "name": "Faixa",
+      "kind": "nav",
+      "refersTo": "faixa",
+      "description": "Faixa cobalto do topo com saudação, selo e microfone.",
+      "html": "<header class=\"ds-faixa\"><strong>Boa tarde</strong><button class=\"ds-mic\" aria-label=\"Falar\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg></button></header>",
+      "css": ".ds-faixa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:#1d3fbf;color:#fff;font:400 1rem 'Sofia Sans',system-ui,sans-serif}.ds-mic{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#1d3fbf;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.ds-mic:hover{background:#eef0f3}.ds-mic:focus-visible{outline:2px solid #fff;outline-offset:2px}.ds-mic:active{background:#d3d6d1}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A folhinha de padaria",
+    "overview": "O painel é a folhinha de parede da padaria: a folha de cima responde a uma pergunta só, \"o que está\nligado na casa agora\", com um numeral enorme e condensado, do jeito que a folhinha responde \"que dia é\nhoje\". Em cima dela vai a faixa do patrocinador, em cobalto. Embaixo, a casa em linhas impressas, por\ncômodo, como os dias do mês.\n\nRecusa o padrão da categoria: painel escuro de vidro, relógio gigante, ladrilhos com brilho neon.\nAqui não há blur, glow nem gradiente decorativo. A tinta sobre papel faz o trabalho, e cada cor tem\num significado que não muda de tela para tela.\n\nO produto não inventa estado. O desenho existe para mostrar a diferença entre o que o aparelho\nconfirmou, o que foi só enviado e o que o hub não sabe.",
+    "keyCharacteristics": [
+      "Um numeral dominante por tela (quantos aparelhos estão ligados).",
+      "Fios finos de impressão no lugar de cartões e sombras.",
+      "Três estados de aparelho com três formas: sólido, tracejado e hachurado.",
+      "Cor com significado fixo: cobalto é a casa, amarelo é ligado, vermelho é alerta.",
+      "Ícones SVG de traço, nunca emoji nem glifo."
+    ],
+    "rules": [
+      {
+        "name": "The Lamp Rule",
+        "body": "Amarelo só aparece onde algo está ligado ou marcado como favorito. Nada decorativo é amarelo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sunday Rule",
+        "body": "Vermelho só aparece para erro, ação destrutiva ou cena armada. Se não precisa de atenção agora, não é vermelho.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-on-Lamp Rule",
+        "body": "Sobre amarelo e lâmpada lavada o texto é sempre tinta escura, em qualquer tema.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Numeral Rule",
+        "body": "Só um número grande por tela. Relógio, temperatura e contagens ficam no corpo ou no miúdo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Label Rule",
+        "body": "O detector aponta \"hierarquia plana\" porque o rótulo de seção (.875rem) fica perto do corpo. Isso é intencional: no painel lateral a hierarquia vem do peso, das maiúsculas e do fio acima de cada bloco. A escala grande está na folha (numeral) e nos cômodos.",
+        "section": "typography"
+      },
+      {
+        "name": "The Printed Rule",
+        "body": "Separação é fio, nunca sombra, blur ou brilho.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** mostrar o estado com forma e não só com cor: sólido, tracejado (`.st-pend`) e hachurado (`.st-unk`).",
+      "**Do** usar lâmpada (#f5c518) com texto tinta (#16181d) para \"ligado\".",
+      "**Do** manter todo controle com 44px de alvo (`--alvo`), inclusive `.btn.small`.",
+      "**Do** relatar o resultado real de cada comando: confirmado, enviado sem confirmação ou falhou.",
+      "**Do** pedir dois toques antes de uma ação que mexe na casa toda.",
+      "**Do** usar fios de 1px (`--line`, `--line-strong`) para separar, e os tokens de `:root` para toda cor.",
+      "**Do** usar ícones SVG de traço do `<symbol>` da página (`icone('i-...')`)."
+    ],
+    "donts": [
+      "**Don't** usar emoji ou glifo como ícone na interface.",
+      "**Don't** usar blur, glow, sombra decorativa, vidro ou gradiente em texto.",
+      "**Don't** usar amarelo ou vermelho como enfeite.",
+      "**Don't** pôr texto branco sobre amarelo ou sobre cobalto claro.",
+      "**Don't** escrever cor crua em estilo inline no JS; use classe ou token.",
+      "**Don't** mostrar um dado que a ponte não deu, nem dizer \"pronto\" sem retorno.",
+      "**Don't** criar mais de um número grande por tela."
+    ]
+  }
+}

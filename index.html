@@ -82,7 +82,7 @@ button{cursor:pointer}
 .band .pill.err{background:var(--alert-fill);border-color:var(--alert-fill);color:var(--on-alert)}
 .band-acts{display:flex;align-items:center;gap:var(--s1);flex:none}
 .icon-btn{background:transparent;border:1px solid transparent;color:inherit;width:var(--alvo);height:var(--alvo);
-  border-radius:var(--radius);display:inline-flex;align-items:center;justify-content:center;font-size:1.125rem;
+  border-radius:var(--radius);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-md);
   transition:background var(--rapido) var(--ease)}
 .icon-btn:hover{background:rgba(255,255,255,.14)}
 .band .icon-btn:focus-visible{outline-color:var(--on-band)}
@@ -165,7 +165,7 @@ button{cursor:pointer}
 .device-main{grid-column:1/-1;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:var(--s3);
   background:transparent;border:0;padding:var(--s2) var(--s1);text-align:left;color:inherit;min-height:56px;width:100%}
 .device .ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);
-  border:1px solid var(--line-strong);font-size:1.25rem;color:var(--text)}
+  border:1px solid var(--line-strong);font-size:var(--t-lg);color:var(--text)}
 .device.on .ico{background:var(--lamp);border-color:var(--lamp);color:var(--on-lamp)}
 .device .txt{display:flex;flex-direction:column;min-width:0;gap:2px}
 .device .name{font-weight:700;font-size:var(--t-base);line-height:1.2;overflow-wrap:anywhere}
@@ -189,13 +189,13 @@ html:not([data-theme="light"]) .device.on .switch{border-color:var(--lamp)}
 .device.unk .switch::after{left:11px;opacity:.5}
 .device-tools{grid-column:1/-1;display:flex;align-items:center;gap:var(--s1);padding:0 var(--s1) var(--s1) 56px}
 .tool-btn{background:transparent;border:1px solid transparent;border-radius:var(--radius-sm);width:var(--alvo);height:var(--alvo);
-  display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.0625rem}
+  display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:var(--t-md)}
 .tool-btn:hover{color:var(--text);border-color:var(--line-strong)}
 .tool-btn[aria-pressed="true"]{color:var(--text)}
 .tool-btn[aria-pressed="true"] .ic{fill:var(--lamp);stroke:var(--text)}
 .device-explicit{display:flex;gap:var(--s1);margin-left:auto}
 .device-explicit button{background:transparent;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
-  min-height:36px;min-width:var(--alvo);padding:0 var(--s3);font-size:var(--t-sm);font-weight:600;color:inherit}
+  min-height:var(--alvo);min-width:var(--alvo);padding:0 var(--s3);font-size:var(--t-sm);font-weight:600;color:inherit}
 .device-explicit button:hover{border-color:var(--text)}
 .device-tools .via{font-size:var(--t-xs);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .device-timer-badge{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-xs);font-weight:700;
@@ -223,17 +223,17 @@ html:not([data-theme="light"]) .device.on .switch{border-color:var(--lamp)}
 .np .txt{min-width:0}
 .np .title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .np .artist{color:var(--muted);font-size:var(--t-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.bar{height:4px;background:var(--surface-2);border-radius:999px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--text);width:0;transition:width .9s linear}
 .player{display:flex;align-items:center;justify-content:center;gap:var(--s3)}
 .player button{background:transparent;border:1px solid var(--line-strong);border-radius:50%;width:var(--alvo);height:var(--alvo);
   display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--text)}
-.player button.main{width:56px;height:56px;background:var(--band);border-color:var(--band);color:var(--on-band);font-size:1.25rem}
+.player button.main{width:56px;height:56px;background:var(--band);border-color:var(--band);color:var(--on-band);font-size:var(--t-lg)}
 .vol{display:flex;align-items:center;gap:var(--s2)}
 .vol input{flex:1;accent-color:var(--band-ink)}
 .dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);max-width:240px;margin:0 auto}
 .dpad button,.rk{background:transparent;border:1px solid var(--line-strong);border-radius:var(--radius-sm);min-height:52px;
-  padding:var(--s2) 6px;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:1.0625rem}
+  padding:var(--s2) 6px;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:var(--t-md)}
 .dpad button:hover,.rk:hover{border-color:var(--text)}
 .dpad .ok{background:var(--band);border-color:var(--band);color:var(--on-band);font-weight:800}
 .rk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
@@ -243,7 +243,7 @@ html:not([data-theme="light"]) .device.on .switch{border-color:var(--lamp)}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .item{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line);min-height:var(--alvo)}
 .item:last-child{border-bottom:0}
-.item input[type=checkbox]{width:22px;height:22px;accent-color:var(--band-ink);flex:none}
+.item input[type=checkbox]{width:24px;height:24px;accent-color:var(--band-ink);flex:none}
 .item .lb{flex:1;min-width:0}
 .item .lb.done{text-decoration:line-through;color:var(--muted)}
 .item .when{font-size:var(--t-xs);font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
@@ -256,6 +256,7 @@ input[type=text],input[type=time],input[type=number],input[type=password],input[
   background:var(--input);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:10px 12px;min-height:var(--alvo);
   width:100%;color:var(--text)}
 input:focus-visible,textarea:focus-visible,select:focus-visible{border-color:var(--focus);outline:2px solid var(--focus);outline-offset:0}
+[aria-invalid="true"]{border-color:var(--alert);border-width:2px}
 input[type=range]{accent-color:var(--band-ink);min-height:var(--alvo)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1px solid var(--line-strong);
   border-radius:var(--radius-sm);min-height:var(--alvo);padding:0 var(--s4);font-weight:600;color:var(--text);
@@ -267,27 +268,28 @@ input[type=range]{accent-color:var(--band-ink);min-height:var(--alvo)}
 .btn.ghost{border-color:transparent}
 .btn.ghost:hover{border-color:var(--line-strong)}
 .btn.danger{background:var(--alert-fill);border-color:var(--alert-fill);color:var(--on-alert)}
-.btn.small{min-height:36px;padding:0 var(--s3);font-size:var(--t-sm)}
+.btn.small{min-height:var(--alvo);padding:0 var(--s3);font-size:var(--t-sm)}
 .btn[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
 .ai-card{border-top:1px solid var(--line);padding:var(--s3) 0 0;display:flex;flex-direction:column;gap:var(--s3)}
 .timer-item{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
   border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s2) var(--s3)}
-.timer-item .t-info{display:flex;flex-direction:column}
-.timer-item .t-name{font-weight:700;font-size:var(--t-sm)}
-.timer-item .t-time{font-size:var(--t-xs);color:var(--muted);font-variant-numeric:tabular-nums}
+/* nome + detalhe em duas linhas: timers e automações */
+.t-info{display:flex;flex-direction:column;min-width:0}
+.t-name{font-weight:700;font-size:var(--t-sm)}
+.t-time{font-size:var(--t-xs);color:var(--muted);font-variant-numeric:tabular-nums}
 .log{font-size:var(--t-xs);color:var(--muted);display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
 .log b{color:var(--text);font-weight:600}
 .kv{display:flex;justify-content:space-between;gap:var(--s3);font-size:var(--t-sm)}
 .kv span:first-child{color:var(--muted)}
 .dias{display:flex;gap:var(--s1);flex-wrap:wrap}
-.dias label{display:flex;align-items:center;gap:4px;font-size:var(--t-xs);font-weight:600;color:var(--text);min-height:36px;
+.dias label{display:flex;align-items:center;gap:4px;font-size:var(--t-xs);font-weight:600;color:var(--text);min-height:var(--alvo);
   border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:0 var(--s2);cursor:pointer}
 .dias input{accent-color:var(--band-ink)}
 .section-title{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);font-size:var(--t-sm);
   font-weight:700;color:var(--text);flex:none;text-transform:uppercase;letter-spacing:.04em}
 .hint{font-size:var(--t-xs);color:var(--muted);line-height:1.5}
 .bloco > .hint{margin:0}
-.hint code{background:var(--surface-2);padding:1px 5px;border-radius:3px;font-size:.92em;word-break:break-all}
+.hint code{background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm);font-size:.92em;word-break:break-all}
 .pill{display:inline-flex;align-items:center;font-size:var(--t-xs);font-weight:600;padding:1px 8px;border-radius:var(--radius-sm);
   border:1px solid var(--line-strong);color:var(--muted);white-space:nowrap}
 .pill.live{border-color:var(--ok);color:var(--ok)}
@@ -296,7 +298,7 @@ input[type=range]{accent-color:var(--band-ink);min-height:var(--alvo)}
 /* ---------- blocos do painel (Onda 03) ---------- */
 .bloco{display:flex;flex-direction:column;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--line)}
 .bloco:first-child{border-top:0;padding-top:0}
-h2.section-title{margin:0;min-height:36px}
+h2.section-title{margin:0;min-height:var(--alvo)}
 .linha{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
 .linha>.cresce,.add>.cresce{flex:1 1 160px;min-width:0;width:auto}
 .rotulo{display:inline-flex;align-items:center;gap:var(--s2)}
@@ -312,7 +314,7 @@ textarea.curto{min-height:72px;font-family:var(--font);font-size:var(--t-sm)}
 .player button .ic{width:1.1em;height:1.1em}
 .player button.main .ic{width:1.35em;height:1.35em}
 .room-chip{display:inline-flex;align-items:center;gap:4px}
-.tag{display:inline-block;font-size:var(--t-xs);font-weight:700;border:1px solid var(--line-strong);border-radius:3px;
+.tag{display:inline-block;font-size:var(--t-xs);font-weight:700;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
   padding:0 5px;margin-right:6px;color:var(--muted);vertical-align:1px}
 .item .lb .when{margin-right:6px}
 .ponto{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted);margin-right:8px;vertical-align:1px}
@@ -358,6 +360,8 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
 .timer-popover button{background:transparent;border:0;text-align:left;min-height:var(--alvo);padding:0 var(--s3);
   border-radius:var(--radius-sm);color:var(--text);font-size:var(--t-sm)}
 .timer-popover button:hover{background:var(--surface-2)}
+.timer-popover .titulo{font-size:var(--t-xs);font-weight:700;color:var(--muted);padding:var(--s1) var(--s2)}
+.timer-popover button.perigo{color:var(--alert)}
 #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;
   gap:var(--s2);z-index:80;align-items:center;pointer-events:none;width:min(520px,92vw)}
 .toast{background:var(--text);color:var(--bg);border-radius:var(--radius);padding:var(--s3) var(--s4);
@@ -367,7 +371,7 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
 .toast.ok{background:var(--text);color:var(--bg)}
 .banner{display:none;background:var(--alert-fill);color:var(--on-alert);padding:var(--s3) var(--s4);
   align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;font-size:var(--t-sm)}
-.banner code{background:rgba(0,0,0,.2);padding:1px 4px;border-radius:3px}
+.banner code{border:1px solid var(--on-alert);padding:0 4px;border-radius:var(--radius-sm)}
 .banner a{background:var(--on-alert);color:var(--alert-fill);padding:var(--s2) var(--s4);border-radius:var(--radius-sm);
   font-weight:700;text-decoration:none;min-height:var(--alvo);display:inline-flex;align-items:center}
 
@@ -1316,8 +1320,10 @@ function linhaDispositivo(dev){
   const e = estadoDe(dev.nome);
   const card = document.createElement('article');
   const cor = ['brand','cyan','iris','pulse','ok'].includes(dev.cor) ? dev.cor : 'brand';
-  card.className = 'device c-' + cor + (e.ligado === true ? ' on' : '') + (e.ligado === null ? ' unk' : '');
+  card.className = 'device c-' + cor + (e.ligado === true ? ' on' : '') + (e.ligado === null ? ' unk' : '') +
+    (emAndamento.has(dev.nome) ? ' busy' : '');
   card.dataset.i = i;
+  if (emAndamento.has(dev.nome)) card.setAttribute('aria-busy', 'true');
   const timer = timersAtivos.find(t => t.dispositivo === dev.nome);
   const fav = favoritos.has(dev.nome);
   card.innerHTML =
@@ -1342,8 +1348,12 @@ function linhaDispositivo(dev){
       '</div>' +
     '</div>';
   card.querySelector('.device-main').addEventListener('click', () => {
+    if (emAndamento.has(dev.nome)) return;
     if (estadoDe(dev.nome).ligado === null){
-      toast(dev.nome + ': estado desconhecido. Use Ligar ou Desligar para não presumir.', 'err');
+      /* Não é erro: o hub só não sabe o estado. Leva o foco ao "Ligar" para a escolha ser explícita. */
+      toast(dev.nome + ': estado desconhecido. Escolha Ligar ou Desligar.');
+      const ligarBtn = card.querySelector('[data-explicit="on"]');
+      if (ligarBtn) ligarBtn.focus();
       return;
     }
     alternar(i).catch(() => {});
@@ -1355,7 +1365,10 @@ function linhaDispositivo(dev){
   });
   card.querySelector('.timer').addEventListener('click', ev => abrirMenuTimer(dev, ev));
   card.querySelectorAll('[data-explicit]').forEach(b =>
-    b.addEventListener('click', () => alternar(i, b.dataset.explicit === 'on').catch(() => {})));
+    b.addEventListener('click', () => {
+      if (emAndamento.has(dev.nome)) return;
+      alternar(i, b.dataset.explicit === 'on').catch(() => {});
+    }));
   return card;
 }
 
@@ -1427,13 +1440,20 @@ function restante(alvoMs){
 }
 
 /* Alterna/comanda e devolve o resultado real; lança em falha. */
+/* Aparelhos com comando a caminho: a linha fica ocupada e novos toques são ignorados até a resposta. */
+const emAndamento = new Set();
 async function alternar(i, forcar){
   const dev = CFG.devices[i];
   if (!dev) throw new Error('Dispositivo inexistente');
+  emAndamento.add(dev.nome);
+  try { return await alternarAgora(i, dev, forcar); }
+  finally { emAndamento.delete(dev.nome); desenharDispositivos(); }
+}
+async function alternarAgora(i, dev, forcar){
   const atual = estadoDe(dev.nome).ligado;
   const ligar = forcar === undefined ? !(atual === true) : !!forcar;
   const card = $('.device[data-i="' + i + '"]');
-  if (card) card.classList.add('busy');
+  if (card){ card.classList.add('busy'); card.setAttribute('aria-busy', 'true'); }
   try {
     const r = await acionar(dev, ligar);
     const ligadoFinal = typeof r.ligado === 'boolean' ? r.ligado : ligar;
@@ -1461,15 +1481,15 @@ function abrirMenuTimer(dev, event){
   pop.className = 'timer-popover';
   pop.setAttribute('role', 'menu');
   const titulo = document.createElement('div');
-  titulo.style.cssText = 'font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 8px';
-  titulo.textContent = 'TIMER: ' + dev.nome;
+  titulo.className = 'titulo';
+  titulo.textContent = 'Timer de ' + dev.nome;
   pop.append(titulo);
   const opcoes = [[15, 'Desligar em 15 min'], [30, 'Desligar em 30 min'],
                   [60, 'Desligar em 1 hora'], ['cancel', 'Cancelar timer']];
   for (const [min, rotulo] of opcoes){
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = rotulo;
-    if (min === 'cancel') b.style.color = 'var(--pulse)';
+    if (min === 'cancel') b.className = 'perigo';
     b.addEventListener('click', async () => {
       fecharPopover();
       if (min === 'cancel'){
@@ -1607,9 +1627,9 @@ function desenharAutomacoes(){
     el.className = 'item';
     el.innerHTML =
       '<input type="checkbox" ' + (a.ativo ? 'checked' : '') + ' aria-label="Ativar automação ' + esc(a.nome) + '">' +
-      '<div class="lb" style="display:flex;flex-direction:column">' +
-        '<span style="font-weight:600;font-size:.9rem">' + esc(a.nome) + '</span>' +
-        '<span style="font-size:.78rem;color:var(--muted)">' +
+      '<div class="lb t-info">' +
+        '<span class="t-name">' + esc(a.nome) + '</span>' +
+        '<span class="t-time">' +
           esc(rotuloDias(a.dias)) + (a.hora ? ' às ' + esc(a.hora) : '') + ' → ' +
           esc(a.acao === 'on' ? 'ligar' : 'desligar') + ' ' + esc(a.alvo || '') + '</span></div>' +
       '<button class="tool-btn editar" aria-label="Editar ' + esc(a.nome) + '">' + icone('i-lapis') + '</button>' +
@@ -3716,18 +3736,39 @@ $('#btn-limpar-local').addEventListener('click', () => {
   fecharConfig();
   toast('Dados locais apagados. O hub voltou ao estado inicial, sem dispositivos.', 'ok');
 });
+$('#cfg-devices').addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 $('#cfg-save').addEventListener('click', async () => {
   let devs;
-  try { devs = JSON.parse($('#cfg-devices').value); if (!Array.isArray(devs)) throw 0; }
-  catch { toast('JSON dos dispositivos inválido', 'err'); return; }
+  const campoDevs = $('#cfg-devices');
+  const marcarErro = msg => {
+    campoDevs.setAttribute('aria-invalid', 'true'); campoDevs.focus();
+    toast(msg, 'err');
+  };
+  try { devs = JSON.parse(campoDevs.value); }
+  catch (e){
+    /* Cada navegador descreve o erro de um jeito: usa a posição quando ela vem na mensagem. */
+    const pos = /position (\d+)/.exec(e.message), lc = /line (\d+) column (\d+)/.exec(e.message);
+    const simbolo = /Unexpected token '(.)'/.exec(e.message);
+    if (pos){
+      const n = Number(pos[1]);
+      campoDevs.setSelectionRange(n, n + 1);
+      marcarErro('JSON dos dispositivos inválido na linha ' + campoDevs.value.slice(0, n).split('\n').length + '. O cursor está no ponto do erro.');
+    } else if (lc) marcarErro('JSON dos dispositivos inválido na linha ' + lc[1] + ', coluna ' + lc[2] + '.');
+    else if (simbolo) marcarErro('JSON dos dispositivos inválido: "' + simbolo[1] + '" fora do lugar. Confira vírgulas sobrando, aspas e chaves.');
+    else if (/end of JSON/i.test(e.message)) marcarErro('JSON dos dispositivos inválido: o texto termina antes de fechar a lista.');
+    else marcarErro('JSON dos dispositivos inválido. Confira vírgulas, aspas e chaves.');
+    return;
+  }
+  if (!Array.isArray(devs)){ marcarErro('O JSON dos dispositivos precisa ser uma lista: [ ... ]'); return; }
   const lat = $('#cfg-lat').value.trim(), lon = $('#cfg-lon').value.trim();
   if ((lat && !Number.isFinite(Number(lat))) || (lon && !Number.isFinite(Number(lon))) ||
       (lat && (Number(lat) < -90 || Number(lat) > 90)) ||
       (lon && (Number(lon) < -180 || Number(lon) > 180))){
     toast('Latitude/longitude inválidas', 'err'); return;
   }
-  const invalidos = devs.filter(d => !d || !d.nome);
-  if (invalidos.length){ toast('Todo dispositivo precisa de "nome"', 'err'); return; }
+  const semNome = devs.findIndex(d => !d || !d.nome);
+  if (semNome !== -1){ marcarErro('O item ' + (semNome + 1) + ' da lista não tem "nome". Todo dispositivo precisa de um.'); return; }
+  campoDevs.removeAttribute('aria-invalid');
   Object.assign(CFG, {
     nome: $('#cfg-nome').value.trim() || 'Casa',
     pessoa: $('#cfg-pessoa').value.trim(),
