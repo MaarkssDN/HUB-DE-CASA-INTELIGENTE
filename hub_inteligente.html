@@ -286,6 +286,48 @@ input[type=range]{accent-color:var(--band-ink);min-height:var(--alvo)}
 .pill.live{border-color:var(--ok);color:var(--ok)}
 .pill.err{border-color:var(--alert);color:var(--alert)}
 
+/* ---------- blocos do painel (Onda 03) ---------- */
+.bloco{display:flex;flex-direction:column;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--line)}
+.bloco:first-child{border-top:0;padding-top:0}
+h2.section-title{margin:0;min-height:36px}
+.linha{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.linha>.cresce,.add>.cresce{flex:1 1 160px;min-width:0;width:auto}
+.rotulo{display:inline-flex;align-items:center;gap:var(--s2)}
+.rotulo input[type=range]{width:120px}
+.rotulo-col{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.pilha{display:flex;flex-direction:column;gap:var(--s2)}
+.pilha.fina{gap:4px;font-size:var(--t-xs);color:var(--muted)}
+.form-auto{display:flex;flex-direction:column;gap:var(--s2);border-top:1px dashed var(--line-strong);padding-top:var(--s3)}
+.form-auto strong{font-size:var(--t-sm)}
+textarea.curto{min-height:72px;font-family:var(--font);font-size:var(--t-sm)}
+.np .small-meta{font-size:var(--t-xs)}
+#pane-music .bar{margin:var(--s2) 0}
+.player button .ic{width:1.1em;height:1.1em}
+.player button.main .ic{width:1.35em;height:1.35em}
+.room-chip{display:inline-flex;align-items:center;gap:4px}
+.tag{display:inline-block;font-size:var(--t-xs);font-weight:700;border:1px solid var(--line-strong);border-radius:3px;
+  padding:0 5px;margin-right:6px;color:var(--muted);vertical-align:1px}
+.item .lb .when{margin-right:6px}
+.ponto{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted);margin-right:8px;vertical-align:1px}
+.ponto.ok{background:var(--ok);border-color:var(--ok)}
+.item .del .ic,.timer-item .del .ic{width:1.1em;height:1.1em}
+@keyframes entrar{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pane.active{animation:entrar 180ms var(--ease)}
+
+/* ---------- atalhos fixos no celular ---------- */
+.navbar{display:none}
+@media (max-width:999px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .navbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--line-strong);padding-bottom:env(safe-area-inset-bottom)}
+  .navbar button{background:transparent;border:0;border-top:3px solid transparent;min-height:60px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:var(--t-xs);font-weight:600;
+    transition:color var(--rapido) var(--ease),border-color var(--rapido) var(--ease)}
+  .navbar button .ic{width:1.4em;height:1.4em}
+  .navbar button[aria-current="true"]{color:var(--text);border-top-color:var(--band-ink)}
+  #toasts{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+
 /* ---------- configurações ---------- */
 .modal{position:fixed;inset:0;background:rgba(10,11,14,.72);display:none;
   align-items:flex-end;justify-content:center;z-index:50}
@@ -382,6 +424,26 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
   <symbol id="i-notas" viewBox="0 0 24 24"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 14.5h6M9 18h4"/></symbol>
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-desligar" viewBox="0 0 24 24"><path d="M12 3v8M7.1 6.3a7.5 7.5 0 1 0 9.8 0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+  <symbol id="i-anterior" viewBox="0 0 24 24"><path d="M6.5 5.5v13M18 5.5v13l-9-6.5z"/></symbol>
+  <symbol id="i-proxima" viewBox="0 0 24 24"><path d="M17.5 5.5v13M6 5.5v13l9-6.5z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-volmenos" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 12h5"/></symbol>
+  <symbol id="i-volmais" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 12h5M18 9.5v5"/></symbol>
+  <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-gravar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></symbol>
+  <symbol id="i-parar" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4L15.5 5.5l3 3-10 10z"/><path d="M13.5 7.5l3 3"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16"/><path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/></symbol>
+  <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4.5v4h4"/></symbol>
+  <symbol id="i-retroceder" viewBox="0 0 24 24"><path d="M11.5 6.5v11L4.5 12zM19.5 6.5v11l-7-5.5z"/></symbol>
+  <symbol id="i-avancar" viewBox="0 0 24 24"><path d="M12.5 6.5v11l7-5.5zM4.5 6.5v11l7-5.5z"/></symbol>
+  <symbol id="i-opcoes" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></symbol>
+  <symbol id="i-cima" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
 </svg>
 <div id="banner-file" class="banner">
   <span><strong>Servidor local necessário:</strong> você abriu o arquivo direto (<code>file://</code>). Spotify e ponte exigem o servidor ativo. Inicie com <strong>iniciar.bat</strong> ou acesse:</span>
@@ -389,6 +451,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
 </div>
 
 <header class="top">
+  <h1 class="sr">Hub de casa inteligente</h1>
   <div class="band">
     <div class="band-id">
       <span class="greeting" id="greeting">Olá</span>
@@ -432,355 +495,416 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
     <section class="devices" id="devices" aria-label="Dispositivos"></section>
   </div>
 
-  <aside class="side">
+  <aside class="side" id="painel" aria-label="Painel de música, voz, TV, rotinas, sistema e notas">
     <div class="tabs" role="tablist" aria-label="Painéis">
       <button class="tab" role="tab" id="tab-music" aria-controls="pane-music" aria-selected="true" data-pane="music"><svg class="ic" aria-hidden="true"><use href="#i-musica"/></svg>Música</button>
+      <button class="tab" role="tab" id="tab-voz" aria-controls="pane-voz" aria-selected="false" tabindex="-1" data-pane="voz"><svg class="ic" aria-hidden="true"><use href="#i-voz"/></svg>Voz</button>
       <button class="tab" role="tab" id="tab-tv" aria-controls="pane-tv" aria-selected="false" tabindex="-1" data-pane="tv"><svg class="ic" aria-hidden="true"><use href="#i-tv"/></svg>TV</button>
       <button class="tab" role="tab" id="tab-ai" aria-controls="pane-ai" aria-selected="false" tabindex="-1" data-pane="ai"><svg class="ic" aria-hidden="true"><use href="#i-rotina"/></svg>Rotinas</button>
       <button class="tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-pane="system"><svg class="ic" aria-hidden="true"><use href="#i-sistema"/></svg>Sistema</button>
       <button class="tab" role="tab" id="tab-notes" aria-controls="pane-notes" aria-selected="false" tabindex="-1" data-pane="notes"><svg class="ic" aria-hidden="true"><use href="#i-notas"/></svg>Notas</button>
     </div>
 
+    <!-- ===== MÚSICA ===== -->
     <div class="pane active" id="pane-music" role="tabpanel" aria-labelledby="tab-music">
-      <div class="section-title"><span>Spotify</span><span class="pill" id="sp-status">desconectado</span></div>
-      <div id="sp-connected" hidden>
-        <div class="np">
-          <img id="sp-art" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
-          <div class="txt">
-            <div class="title" id="sp-title">—</div>
-            <div class="artist" id="sp-artist">—</div>
-            <div class="artist" id="sp-device" style="font-size:.78rem"></div>
+      <section class="bloco" aria-labelledby="h-spotify">
+        <h2 class="section-title" id="h-spotify"><span>Spotify</span><span class="pill" id="sp-status">desconectado</span></h2>
+        <div id="sp-connected" hidden>
+          <div class="np">
+            <img id="sp-art" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+            <div class="txt">
+              <div class="title" id="sp-title">Nada tocando</div>
+              <div class="artist" id="sp-artist"></div>
+              <div class="artist small-meta" id="sp-device"></div>
+            </div>
           </div>
+          <div class="bar"><span id="sp-bar"></span></div>
+          <div class="player">
+            <button id="sp-prev" title="Anterior" aria-label="Faixa anterior"><svg class="ic" aria-hidden="true"><use href="#i-anterior"/></svg></button>
+            <button id="sp-play" class="main" title="Tocar ou pausar" aria-label="Tocar ou pausar"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+            <button id="sp-next" title="Próxima" aria-label="Próxima faixa"><svg class="ic" aria-hidden="true"><use href="#i-proxima"/></svg></button>
+          </div>
+          <div class="vol">
+            <svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg>
+            <input type="range" id="sp-vol" min="0" max="100" value="0" disabled aria-label="Volume do Spotify">
+            <span id="sp-vol-n" class="pill">—</span>
+          </div>
+          <button class="btn small" id="btn-letra">Letra da música</button>
+          <div id="letra-box" class="log" style="max-height:180px" hidden></div>
         </div>
-        <div class="bar" style="margin:14px 0"><span id="sp-bar"></span></div>
-        <div class="player">
-          <button id="sp-prev" title="Anterior" aria-label="Faixa anterior">⏮</button>
-          <button id="sp-play" class="main" title="Tocar ou pausar" aria-label="Tocar ou pausar">▶</button>
-          <button id="sp-next" title="Próxima" aria-label="Próxima faixa">⏭</button>
+        <div id="sp-disconnected">
+          <p class="hint" style="margin-top:0">Conecte sua conta para ver o que toca de verdade e controlar a reprodução. Antes, informe o Client ID do seu app em Configurações.</p>
+          <button class="btn primary" id="sp-login" style="width:100%">Conectar Spotify</button>
         </div>
-        <div class="vol" style="margin-top:14px">
-          <span aria-hidden="true">🔈</span>
-          <input type="range" id="sp-vol" min="0" max="100" value="0" disabled aria-label="Volume do Spotify">
-          <span id="sp-vol-n" class="pill">—</span>
+        <div id="sp-embed-wrap" hidden>
+          <iframe id="sp-embed" title="Playlist do Spotify" style="border-radius:var(--radius-sm);border:0;width:100%;height:152px"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         </div>
-      </div>
-      <div id="sp-disconnected">
-        <p class="hint" style="margin-top:0">Conecte sua conta para ver o que está tocando de verdade e controlar a reprodução. É preciso informar o Client ID do seu app em ⚙️ Configurações.</p>
-        <button class="btn primary" id="sp-login" style="width:100%">Conectar Spotify</button>
-      </div>
-      <div id="sp-embed-wrap" hidden>
-        <iframe id="sp-embed" title="Playlist do Spotify" style="border-radius:12px;border:0;width:100%;height:152px"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-      </div>
-      <p class="hint" id="sp-embed-hint">Nenhuma playlist configurada. Informe o ID da playlist em ⚙️ Configurações para embutir o player aqui.</p>
+        <p class="hint" id="sp-embed-hint">Nenhuma playlist configurada. Informe o ID da playlist em Configurações para tocar aqui.</p>
+      </section>
 
-      <div class="section-title"><span>Amazon Music</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="am-busca" placeholder="Artista, álbum ou música" aria-label="Buscar no Amazon Music" style="flex:1;min-width:160px">
-          <button class="btn primary" id="am-abrir">Buscar e ouvir</button>
-          <button class="btn" id="am-biblioteca">Minha biblioteca</button>
-        </div>
-        <p class="hint" style="margin:0">A Amazon não oferece API pública de reprodução: o hub abre o Amazon Music já na sua busca, logado na sua conta, e a reprodução acontece lá. Nada é simulado aqui.</p>
-      </div>
-
-      <div class="section-title"><span>Rádio FM online</span><span class="pill" id="radio-status">parada</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="radio-busca" placeholder="Nome da rádio ou cidade (ex.: Ribeirão Preto)" aria-label="Buscar rádio" style="flex:1;min-width:160px">
+      <section class="bloco" aria-labelledby="h-radio">
+        <h2 class="section-title" id="h-radio"><span>Rádio FM online</span><span class="pill" id="radio-status">parada</span></h2>
+        <div class="linha">
+          <input type="text" id="radio-busca" placeholder="Rádio ou cidade, ex.: Ribeirão Preto" aria-label="Buscar rádio" class="cresce">
           <button class="btn primary" id="radio-procurar">Procurar</button>
           <button class="btn" id="radio-parar" disabled>Parar</button>
         </div>
-        <div id="radio-lista" class="log" style="max-height:220px"><div class="empty">Busque uma rádio para ouvir de verdade, via diretório público radio-browser.</div></div>
+        <div id="radio-lista" class="log" style="max-height:220px"><div class="empty">Busque uma rádio para ouvir de verdade, pelo diretório público radio-browser.</div></div>
         <p class="hint" style="margin:0" id="radio-agora">Nenhuma rádio tocando.</p>
+        <div class="linha">
+          <button class="btn small" id="radio-ant"><svg class="ic" aria-hidden="true"><use href="#i-anterior"/></svg>Rádio anterior</button>
+          <button class="btn small" id="radio-prox"><svg class="ic" aria-hidden="true"><use href="#i-proxima"/></svg>Próxima rádio</button>
+          <button class="btn small" id="radio-gravar"><svg class="ic" aria-hidden="true"><use href="#i-gravar"/></svg><span>Gravar trecho</span></button>
+        </div>
+        <div class="linha">
+          <svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg>
+          <input type="range" id="vol-geral" min="0" max="100" value="80" aria-label="Volume de rádio e podcast" class="cresce">
+        </div>
         <audio id="radio-player" preload="none"></audio>
-      </div>
+      </section>
 
-      <div class="section-title"><span>Podcasts e notícias</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="pod-busca" placeholder="Nome do podcast" aria-label="Buscar podcast" style="flex:1;min-width:140px">
-          <button class="btn primary" id="pod-procurar">Procurar</button>
-          <button class="btn" id="noticias-falar">🗞️ Notícias faladas</button>
-          <button class="btn" id="yt-abrir">YouTube Music</button>
+      <section class="bloco" aria-labelledby="h-amazon">
+        <h2 class="section-title" id="h-amazon"><span>Amazon Music</span></h2>
+        <div class="linha">
+          <input type="text" id="am-busca" placeholder="Artista, álbum ou música" aria-label="Buscar no Amazon Music" class="cresce">
+          <button class="btn primary" id="am-abrir">Buscar e ouvir</button>
+          <button class="btn" id="am-biblioteca">Minha biblioteca</button>
+        </div>
+        <p class="hint" style="margin:0">A Amazon não tem API pública de reprodução. O hub abre o Amazon Music já na sua busca, na sua conta, e a música toca lá.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-pod">
+        <h2 class="section-title" id="h-pod"><span>Podcasts e outros serviços</span></h2>
+        <div class="linha">
+          <input type="text" id="pod-busca" placeholder="Podcast, filme ou série" aria-label="Buscar podcast, filme ou série" class="cresce">
+          <button class="btn primary" id="pod-procurar">Procurar podcast</button>
         </div>
         <div id="pod-lista" class="log" style="max-height:220px"></div>
         <audio id="pod-player" controls preload="none" style="width:100%"></audio>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="radio-ant">⏮ Rádio anterior</button>
-          <button class="btn" id="radio-prox">⏭ Próxima rádio</button>
-          <button class="btn" id="radio-gravar">⏺ Gravar trecho</button>
-          <button class="btn" id="btn-letra">🎤 Letra da música</button>
-          <button class="btn" id="btn-deezer">Deezer</button>
-          <button class="btn" id="btn-tidal">Tidal</button>
-          <button class="btn" id="btn-tv">📺 TV aberta online</button>
-          <button class="btn" id="btn-onde-assistir">🎬 Onde assistir</button>
-          <button class="btn" id="btn-audiolivro">📚 Audiolivro grátis</button>
+        <div class="linha">
+          <button class="btn small" id="noticias-falar">Notícias faladas</button>
+          <button class="btn small" id="btn-audiolivro">Audiolivro grátis</button>
+          <button class="btn small" id="btn-onde-assistir">Onde assistir</button>
+          <button class="btn small" id="btn-tv">TV aberta online</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <span class="hint">Sons para dormir:</span>
-          <button class="btn" data-som="chuva">🌧️ Chuva</button>
-          <button class="btn" data-som="mar">🌊 Mar</button>
-          <button class="btn" id="som-parar">Parar som</button>
-          <label class="hint">Graves <input type="range" id="eq-grave" min="-12" max="12" value="0"></label>
-          <label class="hint">Agudos <input type="range" id="eq-agudo" min="-12" max="12" value="0"></label>
+        <div class="linha">
+          <span class="hint">Abrir em:</span>
+          <button class="btn small" id="yt-abrir">YouTube Music</button>
+          <button class="btn small" id="btn-deezer">Deezer</button>
+          <button class="btn small" id="btn-tidal">Tidal</button>
         </div>
-        <div id="letra-box" class="log" style="max-height:180px" hidden></div>
-      </div>
+      </section>
 
-      <div class="section-title"><span>Voz e rotinas</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="btn-escuta" aria-pressed="false">🎙️ Escuta contínua: desligada</button>
-          <button class="btn" id="btn-briefing">☀️ Briefing falado</button>
-          <select id="sono-min" aria-label="Timer de dormir" style="width:130px">
+      <section class="bloco" aria-labelledby="h-sons">
+        <h2 class="section-title" id="h-sons"><span>Sons para dormir</span></h2>
+        <div class="linha">
+          <button class="btn small" data-som="chuva"><svg class="ic" aria-hidden="true"><use href="#i-chuva"/></svg>Chuva</button>
+          <button class="btn small" data-som="mar">Mar</button>
+          <button class="btn small" id="som-parar">Parar som</button>
+        </div>
+        <div class="linha">
+          <label class="hint rotulo">Graves <input type="range" id="eq-grave" min="-12" max="12" value="0"></label>
+          <label class="hint rotulo">Agudos <input type="range" id="eq-agudo" min="-12" max="12" value="0"></label>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== VOZ ===== -->
+    <div class="pane" id="pane-voz" role="tabpanel" aria-labelledby="tab-voz">
+      <section class="bloco" aria-labelledby="h-ouvir">
+        <h2 class="section-title" id="h-ouvir"><span>Como o hub ouve</span><span class="pill" id="ai-engine-status">verificando…</span></h2>
+        <button class="btn" id="btn-escuta" aria-pressed="false">Escuta contínua: desligada</button>
+        <p class="hint" style="margin:0">Com a escuta contínua, diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho enquanto ela estiver ligada.</p>
+        <div class="two">
+          <label class="hint rotulo-col">Palavra de ativação
+            <input type="text" id="wake-word" aria-label="Palavra de ativação"></label>
+          <label class="hint rotulo-col">Voz do hub
+            <select id="voz-select" aria-label="Voz do hub"></select></label>
+        </div>
+        <label class="hint rotulo">Velocidade da fala
+          <input type="range" id="fala-rate" min="70" max="130" value="100" aria-label="Velocidade da fala"></label>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-falar">
+        <h2 class="section-title" id="h-falar"><span>O hub fala</span></h2>
+        <div class="linha">
+          <button class="btn small" id="btn-briefing">Briefing falado</button>
+          <button class="btn small" id="btn-previsao">Previsão falada</button>
+          <label class="hint rotulo">Briefing todo dia às
+            <input type="time" id="briefing-hora" style="width:110px" aria-label="Hora do briefing automático"></label>
+        </div>
+        <div class="linha">
+          <button class="btn small" id="btn-ditar-nota"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Ditar nota</button>
+          <button class="btn small" id="btn-ler-texto">Ler texto</button>
+        </div>
+        <textarea id="texto-leitura" rows="2" placeholder="Cole um texto para o hub ler em voz alta" aria-label="Texto para leitura" class="curto"></textarea>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-alarmes">
+        <h2 class="section-title" id="h-alarmes"><span>Alarmes e hora de dormir</span></h2>
+        <div class="linha">
+          <input type="time" id="alarme-hora" aria-label="Hora do alarme" style="width:110px">
+          <input type="text" id="alarme-nome" placeholder="Nome do alarme" aria-label="Nome do alarme" class="cresce">
+        </div>
+        <span id="alarme-dias" class="dias" role="group" aria-label="Dias da semana"></span>
+        <button class="btn" id="btn-alarme">Criar alarme</button>
+        <ul class="list" id="alarmes-lista"></ul>
+        <div class="linha">
+          <select id="sono-min" aria-label="Timer de dormir" style="width:auto">
             <option value="15">dormir em 15 min</option>
             <option value="30" selected>dormir em 30 min</option>
             <option value="60">dormir em 1 h</option>
           </select>
-          <button class="btn" id="btn-sono">🌙 Timer de dormir</button>
+          <button class="btn" id="btn-sono"><svg class="ic" aria-hidden="true"><use href="#i-lua"/></svg>Timer de dormir</button>
         </div>
-        <p class="hint" style="margin:0">Escuta contínua: diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho — desligue quando não quiser.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <label class="hint">Palavra de ativação
-            <input type="text" id="wake-word" style="width:110px" aria-label="Palavra de ativação"></label>
-          <label class="hint">Voz do hub
-            <select id="voz-select" style="width:180px" aria-label="Voz do hub"></select></label>
-          <label class="hint">Velocidade
-            <input type="range" id="fala-rate" min="70" max="130" value="100" aria-label="Velocidade da fala"></label>
-          <button class="btn" id="btn-ditar-nota">🎤 Ditar nota</button>
-          <button class="btn" id="btn-ler-texto">📖 Ler texto</button>
-        </div>
-        <textarea id="texto-leitura" rows="2" placeholder="Cole um texto para o hub ler em voz alta" aria-label="Texto para leitura" style="width:100%"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="time" id="alarme-hora" aria-label="Hora do alarme" style="width:110px">
-          <input type="text" id="alarme-nome" placeholder="Nome do alarme" aria-label="Nome do alarme" style="width:150px">
-          <span id="alarme-dias" role="group" aria-label="Dias da semana"></span>
-          <button class="btn" id="btn-alarme">⏰ Criar alarme</button>
-        </div>
-        <ul class="list" id="alarmes-lista"></ul>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" data-modo="cinema">🎬 Modo cinema</button>
-          <button class="btn" data-modo="foco">🎧 Modo foco</button>
-          <button class="btn" data-modo="festa">🎉 Modo festa</button>
-          <button class="btn" id="btn-cheguei">🏠 Cheguei</button>
-          <button class="btn" id="btn-sai">🚪 Saí</button>
-        </div>
-        <canvas id="energia-grafico" width="640" height="160" style="width:100%;max-width:640px" aria-label="Gráfico de energia medida por dispositivo"></canvas>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <span aria-hidden="true">🔊</span>
-          <input type="range" id="vol-geral" min="0" max="100" value="80" aria-label="Volume de rádio e podcast">
-          <button class="btn" id="btn-previsao">🌦️ Previsão falada</button>
-          <label class="hint">Briefing automático às
-            <input type="time" id="briefing-hora" style="width:110px" aria-label="Hora do briefing automático"></label>
-        </div>
-        <p class="hint" style="margin:0">Gráfico: energia <strong>medida</strong> hoje por dispositivo (sem medidor, fica vazio — nada inventado).</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="btn" id="btn-conta-luz">💡 Conta de luz do mês</button>
-          <label class="hint">Meta R$ <input type="number" id="meta-luz" style="width:90px" min="0"></label>
-          <button class="btn" id="btn-desligar-tudo">🔌 Desligar tudo</button>
-          <input type="text" id="excecoes-desligar" placeholder="Exceções: geladeira, roteador" aria-label="Exceções ao desligar tudo" style="width:200px">
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="camera-url" placeholder="URL do snapshot da câmera (HA/RTSP→JPEG)" aria-label="URL da câmera" style="flex:1;min-width:200px">
-          <button class="btn" id="btn-camera">📷 Ver câmera</button>
-          <button class="btn" id="btn-irrigacao">💧 Irrigação (pausa se chover)</button>
-          <button class="btn" id="btn-manutencao-ar">❄️ Manutenção do ar</button>
-        </div>
-        <img id="camera-img" alt="Snapshot da câmera" style="max-width:100%;border-radius:12px" hidden>
-        <div id="casa-info" class="log" style="max-height:160px"></div>
-      </div>
+      </section>
     </div>
 
+    <!-- ===== TV ===== -->
     <div class="pane" id="pane-tv" role="tabpanel" aria-labelledby="tab-tv">
-      <div class="section-title"><span>Roku</span><span class="pill" id="roku-status">não verificado</span></div>
+      <h2 class="section-title"><span>Roku</span><span class="pill" id="roku-status">não verificado</span></h2>
       <div class="rk-row">
-        <button class="rk" data-key="PowerOff" title="Desligar" aria-label="Desligar TV">⏻</button>
-        <button class="rk" data-key="Back" title="Voltar" aria-label="Voltar">↩</button>
-        <button class="rk" data-key="Home" title="Início" aria-label="Início">🏠</button>
-        <button class="rk" data-key="InstantReplay" title="Repetir" aria-label="Repetir cena">⟲</button>
+        <button class="rk" data-key="PowerOff" title="Desligar" aria-label="Desligar TV"><svg class="ic" aria-hidden="true"><use href="#i-desligar"/></svg></button>
+        <button class="rk" data-key="Back" title="Voltar" aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg></button>
+        <button class="rk" data-key="Home" title="Início" aria-label="Início"><svg class="ic" aria-hidden="true"><use href="#i-casa"/></svg></button>
+        <button class="rk" data-key="InstantReplay" title="Repetir" aria-label="Repetir cena"><svg class="ic" aria-hidden="true"><use href="#i-repetir"/></svg></button>
       </div>
       <div class="dpad">
-        <span></span><button data-key="Up" aria-label="Cima">▲</button><span></span>
-        <button data-key="Left" aria-label="Esquerda">◀</button>
+        <span></span><button data-key="Up" aria-label="Cima"><svg class="ic" aria-hidden="true"><use href="#i-cima"/></svg></button><span></span>
+        <button data-key="Left" aria-label="Esquerda"><svg class="ic" aria-hidden="true"><use href="#i-esq"/></svg></button>
         <button data-key="Select" class="ok" aria-label="Selecionar">OK</button>
-        <button data-key="Right" aria-label="Direita">▶</button>
-        <span></span><button data-key="Down" aria-label="Baixo">▼</button><span></span>
+        <button data-key="Right" aria-label="Direita"><svg class="ic" aria-hidden="true"><use href="#i-dir"/></svg></button>
+        <span></span><button data-key="Down" aria-label="Baixo"><svg class="ic" aria-hidden="true"><use href="#i-baixo"/></svg></button><span></span>
       </div>
       <div class="rk-row">
-        <button class="rk" data-key="Rev" title="Retroceder" aria-label="Retroceder">⏪</button>
-        <button class="rk" data-key="Play" title="Tocar ou pausar" aria-label="Tocar ou pausar">⏯</button>
-        <button class="rk" data-key="Fwd" title="Avançar" aria-label="Avançar">⏩</button>
-        <button class="rk" data-key="VolumeMute" title="Mudo" aria-label="Mudo">🔇</button>
+        <button class="rk" data-key="Rev" title="Retroceder" aria-label="Retroceder"><svg class="ic" aria-hidden="true"><use href="#i-retroceder"/></svg></button>
+        <button class="rk" data-key="Play" title="Tocar ou pausar" aria-label="Tocar ou pausar"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button class="rk" data-key="Fwd" title="Avançar" aria-label="Avançar"><svg class="ic" aria-hidden="true"><use href="#i-avancar"/></svg></button>
+        <button class="rk" data-key="VolumeMute" title="Mudo" aria-label="Mudo"><svg class="ic" aria-hidden="true"><use href="#i-mudo"/></svg></button>
       </div>
       <div class="rk-row">
-        <button class="rk" data-key="VolumeDown" title="Menos volume" aria-label="Menos volume">🔉</button>
-        <button class="rk" data-key="VolumeUp" title="Mais volume" aria-label="Mais volume" style="grid-column:span 2">🔊</button>
-        <button class="rk" data-key="Info" title="Opções" aria-label="Opções">✳</button>
+        <button class="rk" data-key="VolumeDown" title="Menos volume" aria-label="Menos volume"><svg class="ic" aria-hidden="true"><use href="#i-volmenos"/></svg></button>
+        <button class="rk" data-key="VolumeUp" title="Mais volume" aria-label="Mais volume" style="grid-column:span 2"><svg class="ic" aria-hidden="true"><use href="#i-volmais"/></svg></button>
+        <button class="rk" data-key="Info" title="Opções" aria-label="Opções"><svg class="ic" aria-hidden="true"><use href="#i-opcoes"/></svg></button>
       </div>
       <button class="btn" id="btn-testar-roku" type="button">Testar conexão com a Roku</button>
-      <div class="section-title" style="margin-top:4px"><span>Abrir aplicativo</span></div>
+      <h2 class="section-title"><span>Abrir aplicativo</span></h2>
       <div class="apps" id="roku-apps"></div>
       <p class="hint" id="roku-hint"></p>
     </div>
 
+    <!-- ===== ROTINAS ===== -->
     <div class="pane" id="pane-ai" role="tabpanel" aria-labelledby="tab-ai">
-      <div class="section-title"><span>Cérebro da Casa</span><span class="pill" id="ai-engine-status">verificando…</span></div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">⏱️ Sleep Timers Ativos</span>
-          <span class="pill" id="timers-count">—</span>
+      <section class="bloco" aria-labelledby="h-casatoda">
+        <h2 class="section-title" id="h-casatoda"><span>Casa toda</span></h2>
+        <div class="linha">
+          <button class="btn small" data-modo="cinema"><svg class="ic" aria-hidden="true"><use href="#i-filme"/></svg>Modo cinema</button>
+          <button class="btn small" data-modo="foco">Modo foco</button>
+          <button class="btn small" data-modo="festa">Modo festa</button>
         </div>
-        <div id="timers-list" style="display:flex;flex-direction:column;gap:8px">
+        <div class="linha">
+          <button class="btn small" id="btn-cheguei"><svg class="ic" aria-hidden="true"><use href="#i-casa"/></svg>Cheguei</button>
+          <button class="btn small" id="btn-sai"><svg class="ic" aria-hidden="true"><use href="#i-porta"/></svg>Saí</button>
+        </div>
+        <div class="linha">
+          <button class="btn" id="btn-desligar-tudo"><svg class="ic" aria-hidden="true"><use href="#i-desligar"/></svg>Desligar tudo</button>
+          <input type="text" id="excecoes-desligar" placeholder="Menos: geladeira, roteador" aria-label="Exceções ao desligar tudo" class="cresce">
+        </div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-timers">
+        <h2 class="section-title" id="h-timers"><span>Timers de desligar</span><span class="pill" id="timers-count">—</span></h2>
+        <div id="timers-list" class="pilha">
           <div class="empty" style="padding:6px 0">Carregando da ponte…</div>
         </div>
-      </div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">⚡ Automações Programadas</span>
-          <span class="pill" id="auto-count">—</span>
-        </div>
-        <div id="auto-list" style="display:flex;flex-direction:column;gap:8px"></div>
-        <form id="auto-form" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px">
-          <strong id="auto-form-title" style="font-size:.9rem">Nova automação</strong>
-          <input type="text" id="auto-nome" placeholder="Nome (ex.: Luz da varanda à noite)" aria-label="Nome da automação" required>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-auto">
+        <h2 class="section-title" id="h-auto"><span>Automações com horário</span><span class="pill" id="auto-count">—</span></h2>
+        <div id="auto-list" class="pilha"></div>
+        <form id="auto-form" class="form-auto">
+          <strong id="auto-form-title">Nova automação</strong>
+          <input type="text" id="auto-nome" placeholder="Nome, ex.: Luz da varanda à noite" aria-label="Nome da automação" required>
           <div class="two">
             <input type="time" id="auto-hora" aria-label="Horário" required>
             <select id="auto-acao" aria-label="Ação"><option value="on">Ligar</option><option value="off">Desligar</option></select>
           </div>
           <select id="auto-alvo" aria-label="Dispositivo alvo" required></select>
           <div class="dias" id="auto-dias" role="group" aria-label="Dias da semana"></div>
-          <div style="display:flex;gap:8px">
+          <div class="linha">
             <button class="btn primary small" type="submit" id="auto-salvar">Adicionar automação</button>
             <button class="btn ghost small" type="button" id="auto-cancelar" hidden>Cancelar edição</button>
           </div>
         </form>
-      </div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">📊 Energia</span>
-          <span class="pill" id="energy-status">sem leitura</span>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-energia">
+        <h2 class="section-title" id="h-energia"><span>Energia</span><span class="pill" id="energy-status">sem leitura</span></h2>
+        <div class="kv"><span>Medida de verdade</span><strong id="energy-medida">—</strong></div>
+        <div class="kv"><span>Estimativa declarada</span><strong id="energy-estimada">—</strong></div>
+        <div class="kv"><span>Custo sobre o valor acima</span><strong id="energy-cost">—</strong></div>
+        <div id="energy-devices-list" class="pilha fina"></div>
+        <canvas id="energia-grafico" width="640" height="160" style="width:100%;max-width:640px" aria-label="Gráfico de energia medida por dispositivo"></canvas>
+        <p class="hint" style="margin:0">O gráfico mostra só energia <strong>medida</strong> hoje. Sem medidor, fica vazio. Estimativa só aparece com esse nome, quando a ponte a declara.</p>
+        <div class="linha">
+          <button class="btn small" id="btn-conta-luz">Conta de luz do mês</button>
+          <label class="hint rotulo">Meta R$ <input type="number" id="meta-luz" style="width:90px" min="0"></label>
         </div>
-        <div class="kv"><span>Medida de verdade:</span><strong id="energy-medida">—</strong></div>
-        <div class="kv"><span>Estimativa declarada:</span><strong id="energy-estimada">—</strong></div>
-        <div class="kv"><span>Custo (sobre o valor acima):</span><strong id="energy-cost">—</strong></div>
-        <div id="energy-devices-list" style="font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:4px"></div>
-        <p class="hint" style="margin:0">Sem medição real, o hub mostra “sem leitura” — nunca um número inventado. Estimativa só aparece rotulada como estimativa, quando a ponte a declara.</p>
-      </div>
-      <div class="ai-card" style="border-color:rgba(138,67,242,.35)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">🛡️ Modo Férias / Sentinela</span>
-          <button class="btn ghost small" id="btn-toggle-ferias" aria-pressed="false">Ativar</button>
-        </div>
-        <p class="hint" style="margin:0;font-size:.78rem">Alterna luzes à noite para parecer que há gente em casa. É um recurso intencional e declarado — não é leitura de presença real.</p>
-      </div>
-      <div class="section-title" style="margin-top:4px">
-        <span>Histórico Recente</span>
-        <button class="btn ghost small" id="clear-history">limpar</button>
-      </div>
-      <div class="log" id="history-log"></div>
+        <div id="casa-info" class="log" style="max-height:160px"></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-ferias">
+        <h2 class="section-title" id="h-ferias"><span>Modo férias</span><button class="btn ghost small" id="btn-toggle-ferias" aria-pressed="false">Ativar</button></h2>
+        <p class="hint" style="margin:0">Alterna luzes à noite para parecer que há gente em casa. É um recurso declarado, não leitura de presença.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-hist">
+        <h2 class="section-title" id="h-hist"><span>Histórico recente</span><button class="btn ghost small" id="clear-history">limpar</button></h2>
+        <div class="log" id="history-log"></div>
+      </section>
     </div>
 
+    <!-- ===== SISTEMA ===== -->
     <div class="pane" id="pane-system" role="tabpanel" aria-labelledby="tab-system">
-      <div class="section-title"><span>Integrações e saúde</span>
-        <button class="btn ghost small" id="btn-refresh-system">atualizar</button></div>
-      <div class="ai-card"><div id="integracoes-list" class="log" style="max-height:none">
-        <div class="empty">Carregando…</div></div></div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">🏠 Presença</span>
-          <span class="pill" id="presenca-status">desconhecida</span>
-        </div>
+      <section class="bloco" aria-labelledby="h-integ">
+        <h2 class="section-title" id="h-integ"><span>Integrações</span><button class="btn ghost small" id="btn-refresh-system">atualizar</button></h2>
+        <div id="integracoes-list" class="log" style="max-height:none"><div class="empty">Carregando…</div></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-presenca">
+        <h2 class="section-title" id="h-presenca"><span>Presença</span><span class="pill" id="presenca-status">desconhecida</span></h2>
         <div id="presenca-list" class="log" style="max-height:none"></div>
         <button class="btn small" id="btn-presenca" type="button" disabled>Alternar minha presença</button>
-        <p class="hint" style="margin:0">Presença só muda com confirmação da ponte. Sem sensor/registro, fica “desconhecida”.</p>
-      </div>
-      <div class="ai-card">
-        <span style="font-weight:600;font-size:.95rem">🌡️ Sensores</span>
-        <div id="sensores-list" class="log" style="max-height:none"><div class="empty">Sem leitura de sensor ainda.</div></div>
-        <p class="hint" style="margin:0">Leituras reais via Home Assistant/ESPHome (configure <code>sensores</code> na ponte). Sem sensor, nada é inventado.</p>
-      </div>
-      <div class="ai-card">
-        <span style="font-weight:600;font-size:.95rem">💾 Backup da configuração</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn small" id="btn-backup" type="button">Baixar backup</button>
-          <label class="btn small" for="backup-file" style="cursor:pointer">Restaurar backup…</label>
-          <input type="file" id="backup-file" accept="application/json,.json" hidden>
-        </div>
-        <p class="hint" style="margin:0" id="backup-hint">Backup e restauração passam pela ponte, com confirmação antes de restaurar.</p>
-      </div>
-      <div class="section-title"><span>Auditoria / logs da ponte</span>
-        <button class="btn ghost small" id="btn-refresh-logs">atualizar</button></div>
-      <div class="log" id="logs-list"><div class="empty">Carregando…</div></div>
-    </div>
+        <p class="hint" style="margin:0">A presença só muda com confirmação da ponte. Sem sensor ou registro, fica “desconhecida”.</p>
+      </section>
 
-    <div class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes">
-      <div class="section-title"><span>Lembretes</span><span class="pill" id="notes-count">0</span></div>
-      <div class="section-title"><span>Lista de compras e notas (sincronizadas na ponte)</span></div>
-      <ul class="list" id="notas-lista"></ul>
-      <div class="add">
-        <input type="text" id="nova-nota" placeholder="Ex.: leite, ovos, café" aria-label="Nova nota ou item de compra">
-        <select id="nova-nota-tipo" aria-label="Tipo" style="width:110px">
-          <option value="compra">compra</option><option value="nota">nota</option>
-        </select>
-        <button class="btn primary" id="add-nota">Adicionar</button>
-      </div>
-      <p class="hint">Por voz: “adicionar leite na lista de compras”. Fica salvo na ponte, igual em todos os aparelhos.</p>
-      <div class="section-title"><span>Vida: agenda, remédios, treino, visita</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="agenda-ics" placeholder="URL secreta do Google Agenda (iCal)" aria-label="URL iCal da agenda" style="flex:1;min-width:200px">
-          <button class="btn" id="btn-agenda">🗓️ Agenda de hoje</button>
-          <button class="btn" id="btn-aniversarios">🎂 Aniversários</button>
+      <section class="bloco" aria-labelledby="h-sensores">
+        <h2 class="section-title" id="h-sensores"><span>Sensores</span></h2>
+        <div id="sensores-list" class="log" style="max-height:none"><div class="empty">Sem leitura de sensor ainda.</div></div>
+        <p class="hint" style="margin:0">Leituras reais via Home Assistant ou ESPHome (configure <code>sensores</code> na ponte).</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-casa-extra">
+        <h2 class="section-title" id="h-casa-extra"><span>Câmera, jardim e ar</span></h2>
+        <div class="linha">
+          <input type="text" id="camera-url" placeholder="URL do snapshot da câmera (JPEG)" aria-label="URL da câmera" class="cresce">
+          <button class="btn small" id="btn-camera"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Ver câmera</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="remedio-nome" placeholder="Remédio" aria-label="Nome do remédio" style="width:140px">
-          <input type="time" id="remedio-hora" aria-label="Hora do remédio" style="width:110px">
-          <button class="btn" id="btn-remedio">💊 Cadastrar remédio</button>
-          <button class="btn" id="btn-treino">🏋️ Treino guiado</button>
-          <button class="btn" id="btn-diario">📔 Diário falado</button>
+        <img id="camera-img" alt="Snapshot da câmera" style="max-width:100%;border-radius:var(--radius-sm)" hidden>
+        <div class="linha">
+          <button class="btn small" id="btn-irrigacao">Irrigação (pausa se chover)</button>
+          <button class="btn small" id="btn-manutencao-ar"><svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg>Filtro do ar</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <textarea id="receita-passos" rows="2" placeholder="Cole a receita, um passo por linha" aria-label="Passos da receita" style="flex:1;min-width:200px"></textarea>
-          <button class="btn" id="btn-receita">👩‍🍳 Receita passo a passo</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="file" id="cofre-arquivo" aria-label="Arquivo para o cofre">
-          <button class="btn" id="btn-cofre">🔐 Guardar no cofre</button>
-          <button class="btn" id="btn-qr-visita">📱 QR para visita</button>
-          <button class="btn" id="btn-modo-visita">👋 Modo visita</button>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-aparelho">
+        <h2 class="section-title" id="h-aparelho"><span>Este aparelho</span></h2>
+        <div class="linha">
+          <button class="btn small" id="btn-fonte-grande" aria-pressed="false">Fonte grande</button>
+          <button class="btn small" id="btn-contraste" aria-pressed="false">Alto contraste</button>
+          <button class="btn small" id="btn-modo-visita">Modo visita</button>
+          <button class="btn small" id="btn-qr-visita">QR para visita</button>
         </div>
         <img id="qr-visita" alt="QR code do hub para visita" width="180" hidden>
-        <div id="vida-info" class="log" style="max-height:160px"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="btn-atualizar-hub">⬆️ Atualizar hub</button>
-          <button class="btn" id="btn-saude-hub">🩺 Saúde do hub</button>
-          <button class="btn" id="btn-exportar-tudo">📦 Exportar tudo</button>
-          <button class="btn" id="btn-fonte-grande" aria-pressed="false">🔎 Fonte grande</button>
-          <button class="btn" id="btn-contraste" aria-pressed="false">◐ Alto contraste</button>
+        <div class="linha">
+          <button class="btn small" id="btn-saude-hub">Saúde do hub</button>
+          <button class="btn small" id="btn-atualizar-hub">Atualizar hub</button>
         </div>
-      </div>
-      <ul class="list" id="reminders"></ul>
-      <div class="add" style="margin-top:auto">
-        <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
-        <input type="time" id="new-time" style="width:118px" aria-label="Horário do lembrete">
-        <select id="new-antecedencia" aria-label="Avisar antes" style="width:128px">
-          <option value="0">na hora</option>
-          <option value="5">5 min antes</option>
-          <option value="10" selected>10 min antes</option>
-          <option value="15">15 min antes</option>
-          <option value="30">30 min antes</option>
-          <option value="60">1 h antes</option>
-        </select>
-        <button class="btn primary" id="add-reminder">Adicionar</button>
-      </div>
-      <p class="hint">Com horário, o hub <strong>fala o lembrete antes</strong> (antecedência escolhida) e de novo na hora, com notificação e som. Por voz: “lembrar de tomar o remédio às 15:30”.</p>
-      <div class="section-title" style="margin-top:8px"><span>Atividade</span>
-        <button class="btn ghost small" id="clear-log">limpar</button></div>
-      <div class="log" id="log"></div>
+        <div id="sistema-info" class="log" style="max-height:160px" aria-live="polite"></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-backup">
+        <h2 class="section-title" id="h-backup"><span>Backup</span></h2>
+        <div class="linha">
+          <button class="btn small" id="btn-backup" type="button">Baixar backup da configuração</button>
+          <label class="btn small" for="backup-file" style="cursor:pointer">Restaurar backup…</label>
+          <input type="file" id="backup-file" accept="application/json,.json" hidden>
+          <button class="btn small" id="btn-exportar-tudo">Exportar tudo</button>
+        </div>
+        <p class="hint" style="margin:0" id="backup-hint">Backup e restauração passam pela ponte, com confirmação antes de restaurar.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-logs">
+        <h2 class="section-title" id="h-logs"><span>Registro da ponte</span><button class="btn ghost small" id="btn-refresh-logs">atualizar</button></h2>
+        <div class="log" id="logs-list"><div class="empty">Carregando…</div></div>
+      </section>
+    </div>
+
+    <!-- ===== NOTAS ===== -->
+    <div class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes">
+      <section class="bloco" aria-labelledby="h-lembretes">
+        <h2 class="section-title" id="h-lembretes"><span>Lembretes</span><span class="pill" id="notes-count">0</span></h2>
+        <ul class="list" id="reminders"></ul>
+        <div class="add">
+          <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
+          <input type="time" id="new-time" style="width:118px" aria-label="Horário do lembrete">
+          <select id="new-antecedencia" aria-label="Avisar antes" style="width:128px">
+            <option value="0">na hora</option>
+            <option value="5">5 min antes</option>
+            <option value="10" selected>10 min antes</option>
+            <option value="15">15 min antes</option>
+            <option value="30">30 min antes</option>
+            <option value="60">1 h antes</option>
+          </select>
+          <button class="btn primary" id="add-reminder">Adicionar</button>
+        </div>
+        <p class="hint" style="margin:0">Com horário, o hub <strong>fala o lembrete antes</strong> e de novo na hora, com notificação e som. Por voz: “lembrar de tomar o remédio às 15:30”.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-compras">
+        <h2 class="section-title" id="h-compras"><span>Compras e notas</span></h2>
+        <ul class="list" id="notas-lista"></ul>
+        <div class="add">
+          <input type="text" id="nova-nota" placeholder="Ex.: leite, ovos, café" aria-label="Nova nota ou item de compra">
+          <select id="nova-nota-tipo" aria-label="Tipo" style="width:110px">
+            <option value="compra">compra</option><option value="nota">nota</option>
+          </select>
+          <button class="btn primary" id="add-nota">Adicionar</button>
+        </div>
+        <p class="hint" style="margin:0">Fica salvo na ponte, igual em todos os aparelhos. Por voz: “adicionar leite na lista de compras”.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-vida">
+        <h2 class="section-title" id="h-vida"><span>Agenda, remédios e treino</span></h2>
+        <div class="linha">
+          <input type="text" id="agenda-ics" placeholder="URL secreta do Google Agenda (iCal)" aria-label="URL iCal da agenda" class="cresce">
+          <button class="btn small" id="btn-agenda">Agenda de hoje</button>
+          <button class="btn small" id="btn-aniversarios">Aniversários</button>
+        </div>
+        <div class="linha">
+          <input type="text" id="remedio-nome" placeholder="Remédio" aria-label="Nome do remédio" class="cresce">
+          <input type="time" id="remedio-hora" aria-label="Hora do remédio" style="width:110px">
+          <button class="btn small" id="btn-remedio">Cadastrar remédio</button>
+        </div>
+        <div class="linha">
+          <button class="btn small" id="btn-treino">Treino guiado</button>
+          <button class="btn small" id="btn-diario">Diário falado</button>
+        </div>
+        <textarea id="receita-passos" rows="2" placeholder="Cole a receita, um passo por linha" aria-label="Passos da receita" class="curto"></textarea>
+        <button class="btn small" id="btn-receita">Receita passo a passo</button>
+        <div class="linha">
+          <input type="file" id="cofre-arquivo" aria-label="Arquivo para o cofre" class="cresce">
+          <button class="btn small" id="btn-cofre"><svg class="ic" aria-hidden="true"><use href="#i-trava"/></svg>Guardar no cofre</button>
+        </div>
+        <div id="vida-info" class="log" style="max-height:160px" aria-live="polite"></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-atividade">
+        <h2 class="section-title" id="h-atividade"><span>Atividade</span><button class="btn ghost small" id="clear-log">limpar</button></h2>
+        <div class="log" id="log"></div>
+      </section>
     </div>
   </aside>
 </main>
+
+<nav class="navbar" id="navbar" aria-label="Atalhos">
+  <button type="button" data-ir="casa" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-casa"/></svg>Casa</button>
+  <button type="button" data-ir="music"><svg class="ic" aria-hidden="true"><use href="#i-musica"/></svg>Música</button>
+  <button type="button" data-ir="voz"><svg class="ic" aria-hidden="true"><use href="#i-voz"/></svg>Voz</button>
+  <button type="button" data-ir="ai"><svg class="ic" aria-hidden="true"><use href="#i-rotina"/></svg>Rotinas</button>
+  <button type="button" data-ir="tv"><svg class="ic" aria-hidden="true"><use href="#i-tv"/></svg>TV</button>
+</nav>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="sheet">
@@ -812,14 +936,14 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
           <input type="text" id="cfg-bridge" placeholder="https://casa.seudominio.com"></div>
         <div class="field"><label for="cfg-bridge-token">Token da ponte</label>
           <input type="password" id="cfg-bridge-token" placeholder="Token de segurança" autocomplete="off"></div>
-        <p class="hint">A ponte roda em casa e executa comandos Tuya, Roku, eWeLink, IFTTT e IA. As chaves dessas integrações ficam no servidor — aqui só o token da ponte é guardado neste navegador, junto com os tokens do Spotify.</p>
+        <p class="hint">A ponte roda em casa e executa comandos Tuya, Roku, eWeLink, IFTTT e IA. As chaves dessas integrações ficam no servidor. Aqui só o token da ponte é guardado neste navegador, junto com os tokens do Spotify.</p>
       </fieldset>
       <fieldset><legend>Roku</legend>
         <div class="two">
           <div class="field"><label for="cfg-roku">IP da TV na rede local</label><input type="text" id="cfg-roku" placeholder="IP da sua Roku"></div>
           <div class="field"><label for="cfg-roku-apps">Apps (nome:ID, separados por vírgula)</label><input type="text" id="cfg-roku-apps" placeholder="Nome:ID, Outro:ID"></div>
         </div>
-        <button class="btn" id="btn-descobrir-roku" type="button">🔍 Buscar Roku na rede local</button>
+        <button class="btn" id="btn-descobrir-roku" type="button">Buscar Roku na rede local</button>
       </fieldset>
       <fieldset><legend>Spotify</legend>
         <div class="field"><label for="cfg-sp-id">Client ID do seu app</label><input type="text" id="cfg-sp-id" placeholder="developer.spotify.com"></div>
@@ -830,7 +954,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
       <fieldset><legend>Dispositivos da Casa</legend>
         <div class="field"><label for="cfg-devices">Configuração em JSON (lista vazia = nenhum dispositivo)</label>
           <textarea id="cfg-devices" spellcheck="false"></textarea></div>
-        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","icone":"💡","cor":"brand","via":"ifttt","on":"evento_on","off":"evento_off"}</code>. Vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, homeassistant, mqtt, hue, tapo, kasa, webhook. Via desconhecida gera erro visível — nunca sucesso fingido.</p>
+        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","icone":"💡","cor":"brand","via":"ifttt","on":"evento_on","off":"evento_off"}</code>. Vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, homeassistant, mqtt, hue, tapo, kasa, webhook. Via desconhecida gera erro visível, nunca sucesso fingido.</p>
         <button class="btn" id="btn-modelo-devices" type="button">Inserir modelo de um dispositivo</button>
       </fieldset>
       <fieldset><legend>Dados locais</legend>
@@ -937,7 +1061,7 @@ function falar(texto){
 /* ---------- PONTE (única via autenticada) ---------- */
 function ponteBase(){ return (CFG.bridge || '').replace(/\/$/, ''); }
 async function ponteFetch(caminho, opcoes = {}){
-  if (!CFG.bridge) throw new Error('Ponte não configurada (⚙️ Configurações)');
+  if (!CFG.bridge) throw new Error('Ponte não configurada. Abra Configurações.');
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), opcoes.timeout || 12000);
   try {
@@ -1030,7 +1154,7 @@ const Adaptadores = {
              ligado: d && typeof d.ligado === 'boolean' ? d.ligado : undefined };
   },
   async rokuDireto(tecla){
-    if (!CFG.roku) throw new Error('Informe o IP da Roku em ⚙️ Configurações');
+    if (!CFG.roku) throw new Error('Informe o IP da Roku em Configurações');
     const rota = /^\d+$/.test(String(tecla)) ? 'launch/' : 'keypress/';
     /* no-cors: o navegador não lê a resposta — enviado, NÃO confirmado */
     await fetch('http://' + CFG.roku + ':8060/' + rota + encodeURIComponent(tecla),
@@ -1054,14 +1178,14 @@ const Adaptadores = {
 async function acionar(dev, ligar){
   const via = String(dev.via || '').toLowerCase();
   if (!VIAS_CONHECIDAS.includes(via))
-    throw new Error('Via desconhecida: “' + (dev.via || '(vazia)') + '”. Corrija em ⚙️ Configurações.');
+    throw new Error('Via desconhecida: “' + (dev.via || '(vazia)') + '”. Corrija em Configurações.');
   if (CFG.bridge)
     return Adaptadores.ponteComando({ dispositivo: dev.nome, acao: ligar ? 'on' : 'off' });
   switch (via){
     case 'roku': return Adaptadores.rokuDireto(ligar ? (dev.on || 'PowerOn') : (dev.off || 'PowerOff'));
     case 'url': case 'webhook': return Adaptadores.urlDireta(ligar ? dev.on : dev.off);
     default:
-      throw new Error('“' + via + '” exige a ponte (a chave fica no servidor). Configure a ponte em ⚙️.');
+      throw new Error('“' + via + '” exige a ponte (a chave fica no servidor). Configure a ponte em Configurações.');
   }
 }
 
@@ -1095,7 +1219,8 @@ function desenharComodos(){
   for (const comodo of comodos){
     const btn = document.createElement('button');
     btn.className = 'room-chip' + (comodo === comodoAtivo ? ' active' : '');
-    btn.textContent = comodo;
+    if (comodo === '★ Favoritos') btn.innerHTML = icone('i-estrela') + 'Favoritos';
+    else btn.textContent = comodo;
     btn.setAttribute('aria-pressed', String(comodo === comodoAtivo));
     btn.addEventListener('click', () => { comodoAtivo = comodo; desenharComodos(); desenharDispositivos(); });
     bar.append(btn);
@@ -1368,8 +1493,8 @@ function desenharTimers(){
       ' (' + (t.acao === 'on' ? 'Ligar' : 'Desligar') + ')</span>' +
       '<span class="t-time">Faltam <span data-timer-alvo="' + esc(t.alvo) + '">' +
       esc(restante(t.alvo)) + '</span></span></div>' +
-      '<button class="btn ghost del" style="padding:4px 8px;color:var(--pulse)" aria-label="Cancelar timer de ' +
-      esc(t.dispositivo) + '">✕</button>';
+      '<button class="tool-btn del" aria-label="Cancelar timer de ' +
+      esc(t.dispositivo) + '">' + icone('i-fechar') + '</button>';
     el.querySelector('.del').addEventListener('click', async () => {
       try { await cancelarTimer(t.id); toast('Timer cancelado', 'ok'); }
       catch (e){ toast('Não consegui cancelar: ' + e.message, 'err'); }
@@ -1442,8 +1567,8 @@ function desenharAutomacoes(){
         '<span style="font-size:.78rem;color:var(--muted)">' +
           esc(rotuloDias(a.dias)) + (a.hora ? ' às ' + esc(a.hora) : '') + ' → ' +
           esc(a.acao === 'on' ? 'ligar' : 'desligar') + ' ' + esc(a.alvo || '') + '</span></div>' +
-      '<button class="btn ghost small editar" aria-label="Editar ' + esc(a.nome) + '">✎</button>' +
-      '<button class="del excluir" aria-label="Excluir ' + esc(a.nome) + '">✕</button>';
+      '<button class="tool-btn editar" aria-label="Editar ' + esc(a.nome) + '">' + icone('i-lapis') + '</button>' +
+      '<button class="del excluir" aria-label="Excluir ' + esc(a.nome) + '">' + icone('i-fechar') + '</button>';
     el.querySelector('input').addEventListener('change', async e => {
       const anterior = automacoesAtivas.map(x => ({ ...x }));
       a.ativo = e.target.checked;
@@ -1617,18 +1742,18 @@ function desenharRoku(){
   }
   $('#roku-hint').textContent = CFG.roku || CFG.bridge
     ? 'Use “Testar conexão” para verificar de verdade. Comandos diretos (sem ponte) são enviados sem confirmação de leitura.'
-    : 'Informe o IP da Roku ou configure a ponte em ⚙️ Configurações.';
+    : 'Informe o IP da Roku ou configure a ponte em Configurações.';
   const alvo = $('#roku-apps'); alvo.innerHTML = '';
   const apps = (CFG.rokuApps || '').split(',').map(s => s.trim()).filter(Boolean);
   if (!apps.length){
-    alvo.innerHTML = '<div class="empty">Nenhum app configurado. Cadastre em ⚙️ (nome:ID).</div>';
+    alvo.innerHTML = '<div class="empty">Nenhum app configurado. Cadastre em Configurações, no formato nome:ID.</div>';
   }
   for (const par of apps){
     const [nome, id] = par.split(':').map(s => (s || '').trim());
     if (!nome || !id) continue;
     const b = document.createElement('button');
     b.className = 'app';
-    b.innerHTML = '<span aria-hidden="true">▶</span>' + esc(nome);
+    b.innerHTML = icone('i-play') + esc(nome);
     b.setAttribute('aria-label', 'Abrir ' + nome + ' na Roku');
     b.addEventListener('click', () => roku(id));
     alvo.append(b);
@@ -1711,7 +1836,7 @@ const Spotify = {
       toast('Abra o hub pelo servidor (http://127.0.0.1:8099) para conectar o Spotify', 'err');
       return;
     }
-    if (!CFG.spotifyId){ toast('Configure o Client ID do Spotify em ⚙️', 'err'); return; }
+    if (!CFG.spotifyId){ toast('Configure o Client ID do Spotify em Configurações', 'err'); return; }
     const verifier = crypto.randomUUID() + crypto.randomUUID();
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
@@ -1806,10 +1931,10 @@ const Spotify = {
         $('#sp-device').textContent = d && d.device ? 'Aparelho ativo: ' + d.device.name : '';
         $('#sp-bar').style.width = '0%';
         this.tocando = false;
-        $('#sp-play').textContent = '▶';
+        $('#sp-play').innerHTML = icone('i-play');
       } else {
         this.tocando = !!d.is_playing;
-        $('#sp-play').textContent = d.is_playing ? '⏸' : '▶';
+        $('#sp-play').innerHTML = icone(d.is_playing ? 'i-pausa' : 'i-play');
         $('#sp-title').textContent = d.item.name || '—';
         $('#sp-artist').textContent = (d.item.artists || []).map(a => a.name).join(', ');
         $('#sp-device').textContent = d.device ? 'Tocando em ' + d.device.name : '';
@@ -1882,7 +2007,7 @@ function desenharLembretes(){
       '<span class="lb' + (l.feito ? ' done' : '') + '">' + esc(l.texto) + '</span>' +
       (l.hora ? '<span class="when">' + esc(l.hora) +
         (l.antecedenciaMin ? ' (−' + l.antecedenciaMin + 'min)' : '') + '</span>' : '') +
-      '<button class="del" aria-label="Remover lembrete ' + esc(l.texto) + '">✕</button>';
+      '<button class="del" aria-label="Remover lembrete ' + esc(l.texto) + '">' + icone('i-fechar') + '</button>';
     li.querySelector('input').addEventListener('change', e => {
       l.feito = e.target.checked; guardarLembretes();
     });
@@ -1931,7 +2056,7 @@ function verificarAlarmes(){
                   String(alvo.getMinutes()).padStart(2, '0');
       if (pre === hhmm){
         l.preAvisado = true; mudou = true;
-        toast('⏰ Em ' + l.antecedenciaMin + ' min: ' + l.texto, 'ai');
+        toast('Em ' + l.antecedenciaMin + ' min: ' + l.texto, 'ai');
         falar('Lembrete em ' + l.antecedenciaMin + ' minutos: ' + l.texto +
               ', às ' + l.hora.replace(':', ' e ') + '.');
         tocarAlarme();
@@ -1939,7 +2064,7 @@ function verificarAlarmes(){
     }
     if (!l.feito && !l.avisado && l.hora === hhmm){
       l.avisado = true; mudou = true;
-      toast('⏰ Lembrete: ' + l.texto, 'ai');
+      toast('Lembrete: ' + l.texto, 'ai');
       registrar('alarme de lembrete · ' + l.texto);
       falar('Lembrete: ' + l.texto);
       tocarAlarme();
@@ -1989,7 +2114,7 @@ async function executarComandoIA(fala){
           contexto:{ clima: $('#weather').hidden ? '' :
             $('#w-temp').textContent + ' ' + $('#w-desc').textContent }
         }});
-        if (d && d.resposta){ toast('✨ ' + d.resposta, 'ai'); falar(d.resposta); }
+        if (d && d.resposta){ toast(d.resposta, 'ai'); falar(d.resposta); }
         else toast('A ponte executou sem resposta textual.', 'ok');
         await carregarEstadoRemoto();
         return;
@@ -2103,7 +2228,7 @@ async function interpretarLocal(fala){
   if (timerVoz){
     const min = Number(timerVoz[1]);
     falar('Timer de ' + min + ' minutos iniciado.');
-    setTimeout(() => { falar('Timer acabou: ' + min + ' minutos.'); toast('⏲️ Timer de ' + min + ' min acabou'); }, min * 60000);
+    setTimeout(() => { falar('Timer acabou: ' + min + ' minutos.'); toast('Timer de ' + min + ' min acabou'); }, min * 60000);
     return;
   }
   const tradVoz = t.match(/traduzir? (.+?) para (ingles|espanhol)/);
@@ -2264,7 +2389,7 @@ const Radio = {
       for (const e of estacoes){
         const linha = document.createElement('div');
         linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
-        linha.innerHTML = '<button class="btn small">▶ Ouvir</button><span><b>' +
+        linha.innerHTML = '<button class="btn small">' + icone('i-play') + 'Ouvir</button><span><b>' +
           esc(e.name.trim()) + '</b>' +
           (e.state ? ' · ' + esc(e.state) : '') +
           (e.bitrate ? ' · ' + e.bitrate + ' kbps' : '') + '</span>';
@@ -2334,7 +2459,7 @@ async function procurarPodcast(termo){
     for (const pod of d.results){
       const linha = document.createElement('div');
       linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
-      linha.innerHTML = '<button class="btn small">▶ Episódios</button><span><b>' +
+      linha.innerHTML = '<button class="btn small">Episódios</button><span><b>' +
         esc(pod.collectionName) + '</b> · ' + esc(pod.artistName || '') + '</span>';
       linha.querySelector('button').addEventListener('click', () => episodiosPodcast(pod));
       lista.append(linha);
@@ -2357,7 +2482,7 @@ async function episodiosPodcast(pod){
       if (!audio) continue;
       const linha = document.createElement('div');
       linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
-      linha.innerHTML = '<button class="btn small">▶ Ouvir</button><span>' + esc(titulo) + '</span>';
+      linha.innerHTML = '<button class="btn small">' + icone('i-play') + 'Ouvir</button><span>' + esc(titulo) + '</span>';
       linha.querySelector('button').addEventListener('click', async () => {
         const player = $('#pod-player'); player.src = audio;
         try { await player.play(); falar('Tocando ' + titulo + '.'); }
@@ -2476,7 +2601,7 @@ $('#btn-escuta').addEventListener('click', () => {
   if (!Reconhecimento){ toast('Este navegador não tem reconhecimento de voz', 'err'); return; }
   escutaContinua = !escutaContinua;
   btn.setAttribute('aria-pressed', String(escutaContinua));
-  btn.textContent = '🎙️ Escuta contínua: ' + (escutaContinua ? 'ligada (diga “Hub…”)' : 'desligada');
+  btn.textContent = 'Escuta contínua: ' + (escutaContinua ? 'ligada (diga “Hub…”)' : 'desligada');
   if (!escutaContinua){ if (recContinuo) recContinuo.stop(); return; }
   recContinuo = new Reconhecimento();
   recContinuo.lang = 'pt-BR'; recContinuo.continuous = true; recContinuo.interimResults = false;
@@ -2497,7 +2622,7 @@ $('#btn-escuta').addEventListener('click', () => {
   recContinuo.onerror = e => {
     if (e.error === 'not-allowed'){
       escutaContinua = false;
-      btn.textContent = '🎙️ Escuta contínua: desligada';
+      btn.textContent = 'Escuta contínua: desligada';
       toast('Permita o microfone para a escuta contínua', 'err');
     }
   };
@@ -2516,8 +2641,8 @@ async function carregarNotas(){
       const li = document.createElement('li'); li.className = 'item';
       li.innerHTML = '<input type="checkbox" ' + (n.feito ? 'checked' : '') +
         ' aria-label="Concluir ' + esc(n.texto) + '"><span class="lb' +
-        (n.feito ? ' done' : '') + '">' + (n.tipo === 'compra' ? '🛒 ' : '📝 ') +
-        esc(n.texto) + '</span><button class="del" aria-label="Remover ' + esc(n.texto) + '">✕</button>';
+        (n.feito ? ' done' : '') + '">' + (n.tipo === 'compra' ? '<span class="tag">compra</span>' : '') +
+        esc(n.texto) + '</span><button class="del" aria-label="Remover ' + esc(n.texto) + '">' + icone('i-fechar') + '</button>';
       li.querySelector('input').addEventListener('change', async () => {
         await ponteFetch('/api/notas', { method:'DELETE', body:{ alternar:n.id } }).catch(() => {});
         carregarNotas();
@@ -2639,9 +2764,9 @@ function desenharAlarmes(){
   lista.innerHTML = alarmes.length ? '' : '<li class="empty">Nenhum alarme.</li>';
   alarmes.forEach((a, i) => {
     const li = document.createElement('li'); li.className = 'item';
-    li.innerHTML = '<span class="lb">⏰ ' + esc(a.hora) + ' · ' + esc(a.nome) + ' · ' +
+    li.innerHTML = '<span class="lb"><span class="when">' + esc(a.hora) + '</span> ' + esc(a.nome) + ' · ' +
       a.dias.map(d => DIAS_SEMANA[d]).join(', ') + '</span>' +
-      '<button class="del" aria-label="Remover alarme ' + esc(a.nome) + '">✕</button>';
+      '<button class="del" aria-label="Remover alarme ' + esc(a.nome) + '">' + icone('i-fechar') + '</button>';
     li.querySelector('.del').addEventListener('click', () => {
       alarmes.splice(i, 1);
       localStorage.setItem('hub_alarmes', JSON.stringify(alarmes));
@@ -2670,7 +2795,7 @@ setInterval(() => {
     if (a.hora === hhmm && a.dias.includes(agora.getDay()) && ultimoAlarme !== chave){
       ultimoAlarme = chave;
       falar('Alarme: ' + a.nome + '. São ' + hhmm.replace(':', ' e ') + '.');
-      toast('⏰ ' + a.nome);
+      toast('Alarme: ' + a.nome);
     }
   }
 }, 20000);
@@ -2711,10 +2836,10 @@ $('#radio-gravar').addEventListener('click', async () => {
       const url = URL.createObjectURL(new Blob(pedacosGravacao, { type: 'audio/webm' }));
       const a = document.createElement('a');
       a.href = url; a.download = 'trecho-radio-' + Date.now() + '.webm'; a.click();
-      btn.textContent = '⏺ Gravar trecho';
+      btn.lastElementChild.textContent = 'Gravar trecho';
       falar('Trecho gravado e baixado. Nota: grava pelo microfone do aparelho.');
     };
-    gravador.start(); btn.textContent = '⏹ Parar gravação';
+    gravador.start(); btn.lastElementChild.textContent = 'Parar gravação';
   } catch { toast('Permita o microfone para gravar', 'err'); }
 });
 
@@ -3027,7 +3152,7 @@ $('#btn-atualizar-hub').addEventListener('click', async () => {
   try {
     const d = await ponteFetch('/api/atualizar', { method: 'POST', body: {}, timeout: 70000 });
     falar('Atualizado. ' + (d.observacao || ''));
-    $('#vida-info').textContent = d.saida || 'Atualizado.';
+    $('#sistema-info').textContent = d.saida || 'Atualizado.';
   } catch (e){ falar('Atualização falhou: ' + e.message); }
 });
 $('#btn-saude-hub').addEventListener('click', async () => {
@@ -3039,7 +3164,7 @@ $('#btn-saude-hub').addEventListener('click', async () => {
       ' megabytes' + (sis.discoLivreMB != null
         ? ', ' + sis.discoLivreMB + ' megabytes livres' : '') +
       '. Testes internos: ' + (smoke.ok ? 'todos verdes' : 'com falha') + '.';
-    $('#vida-info').textContent = texto;
+    $('#sistema-info').textContent = texto;
     falar(texto);
   } catch (e){ toast('Saúde: ' + e.message, 'err'); }
 });
@@ -3135,7 +3260,7 @@ async function iniciarSSE(){
   ev.addEventListener('energia', aoReceber(() => atualizarEnergiaUI()));
   ev.addEventListener('campainha', aoReceber(() => {
     falar('A campainha tocou.');
-    toast('🔔 Campainha');
+    toast('Campainha tocou');
   }));
 }
 function agendarReconectarSSE(){
@@ -3174,13 +3299,13 @@ async function carregarIntegracoes(){
           : (x.ok === false || x.online === false) ? 'offline'
           : x.configurada === false ? 'não configurada' : 'desconhecido');
         const detalhe = x.detalhe || x.mensagem || x.erro || '';
-        return '<div class="kv"><span>' + (ok ? '🟢' : '⚪') + ' ' + esc(nome) + '</span>' +
+        return '<div class="kv"><span><span class="ponto' + (ok ? ' ok' : '') + '" aria-hidden="true"></span>' + esc(nome) + '</span>' +
           '<strong>' + esc(status) + (detalhe ? ' · ' + esc(detalhe) : '') + '</strong></div>';
       }).join('');
     }
     const gemini = lista.find(x => /gemini|assistente|ia/i.test(String(x.nome || x.id || '')));
     if (gemini && (gemini.ok === true || /online|ativo|ok/i.test(String(gemini.status || '')))){
-      $('#ai-engine-status').textContent = 'Gemini na ponte 🧠';
+      $('#ai-engine-status').textContent = 'Gemini, na ponte';
       $('#ai-engine-status').className = 'pill live';
     } else {
       $('#ai-engine-status').textContent = 'NLP local (Gemini não confirmado)';
@@ -3382,17 +3507,17 @@ $('#global-search').addEventListener('input', e => {
   const resultados = [];
   CFG.devices.forEach((d, i) => {
     if (semAcento(d.nome + ' ' + (d.local || '')).includes(q))
-      resultados.push({ rotulo:'🔌 ' + d.nome + (d.local ? ' · ' + d.local : '') + ' — ' + rotuloEstado(d),
+      resultados.push({ rotulo:'Dispositivo: ' + d.nome + (d.local ? ' · ' + d.local : '') + ' — ' + rotuloEstado(d),
         acao: () => { comodoAtivo = 'Todos'; desenharComodos(); desenharDispositivos();
           const card = $('.device[data-i="' + i + '"] .device-main');
           if (card){ card.scrollIntoView({ block:'center' }); card.focus(); } } });
   });
   for (const c of CENAS)
     if (semAcento(c.nome).includes(q))
-      resultados.push({ rotulo:'🎬 Cena: ' + c.nome, acao: () => c.fazer() });
+      resultados.push({ rotulo:'Cena: ' + c.nome, acao: () => c.fazer() });
   automacoesAtivas.forEach(a => {
     if (semAcento(a.nome + ' ' + (a.alvo || '')).includes(q))
-      resultados.push({ rotulo:'⚡ Automação: ' + a.nome + (a.hora ? ' às ' + a.hora : ''),
+      resultados.push({ rotulo:'Automação: ' + a.nome + (a.hora ? ' às ' + a.hora : ''),
         acao: () => ativarAba('ai') });
   });
   alvo.innerHTML = '';
@@ -3474,7 +3599,7 @@ $('#btn-descobrir-roku').addEventListener('click', async e => {
       toast('Roku encontrada em ' + achados[0], 'ok');
     } else toast('Nenhuma Roku respondeu. Verifique se a TV está ligada no Wi-Fi.', 'err');
   } catch (err){ toast('Busca falhou: ' + err.message, 'err'); }
-  finally { btn.disabled = false; btn.textContent = '🔍 Buscar Roku na rede local'; }
+  finally { btn.disabled = false; btn.textContent = 'Buscar Roku na rede local'; }
 });
 $('#btn-limpar-local').addEventListener('click', () => {
   if (!confirm('Apagar configurações, tokens, lembretes e favoritos deste navegador?')) return;
@@ -3537,6 +3662,7 @@ function ativarAba(nome){
     t.tabIndex = ativa ? 0 : -1;
   });
   $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + nome));
+  if ($('#navbar [aria-current="true"]:not([data-ir="casa"])')) marcarAtalho(nome);
   if (nome === 'system'){ carregarIntegracoes(); carregarPresenca(); carregarLogs(); atualizarEnergiaUI(); }
 }
 $$('.tab').forEach((tab, idx, todas) => {
@@ -3550,6 +3676,25 @@ $$('.tab').forEach((tab, idx, todas) => {
     if (alvo){ e.preventDefault(); ativarAba(alvo.dataset.pane); alvo.focus(); }
   });
 });
+/* Atalhos fixos no celular: Casa volta para a folha; as outras abrem a aba
+   do painel e rolam até ele. O botão marcado segue o que está na tela. */
+function marcarAtalho(ir){
+  $$('#navbar [data-ir]').forEach(b => b.setAttribute('aria-current', String(b.dataset.ir === ir)));
+}
+$$('#navbar [data-ir]').forEach(b => b.addEventListener('click', () => {
+  const ir = b.dataset.ir;
+  const suave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (ir === 'casa') window.scrollTo({ top: 0, behavior: suave });
+  else { ativarAba(ir); $('#painel').scrollIntoView({ behavior: suave, block: 'start' }); }
+  marcarAtalho(ir);
+}));
+if ('IntersectionObserver' in window){
+  new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) { marcarAtalho('casa'); return; }
+    const aba = $('.tab[aria-selected="true"]');
+    marcarAtalho(aba ? aba.dataset.pane : 'casa');
+  }, { threshold: 0.35 }).observe($('#painel'));
+}
 $('#btn-theme').addEventListener('click', () => {
   CFG.tema = CFG.tema === 'light' ? 'dark' : 'light';
   salvarConfig(); aplicarTema();
