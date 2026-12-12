@@ -1,642 +1,1203 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0b10">
+<meta name="theme-color" content="#0b0d10">
 <title>Hub de Casa Inteligente</title>
-<meta name="description" content="Painel de controle para casa inteligente com automações e integração com Roku, eWeLink, Tuya, IFTTT e Google Home. Sem dados inventados: o que não foi lido de um aparelho real aparece como desconhecido.">
+<meta name="description" content="Painel e ponte local para casa inteligente real: Home Assistant, MQTT/Zigbee2MQTT, Shelly, Hue, ESPHome, Kasa, Tuya, Roku, eWeLink, IFTTT, Spotify e Google Home.">
+<meta property="og:title" content="Hub de Casa Inteligente">
+<meta property="og:description" content="Painel e ponte local para casa inteligente real: Home Assistant, MQTT/Zigbee2MQTT, Shelly, Hue, ESPHome, Kasa, Tuya, Roku, eWeLink, IFTTT, Spotify e Google Home.">
 <link rel="icon" href="icone.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/design/tokens.css">
 <style>
 :root{
-  --bg:#0a0b10;--surface:rgba(23,25,34,.55);--surface-2:rgba(31,34,48,.7);
-  --line:rgba(255,255,255,.08);--brand:#e0ad38;--iris:#8a43f2;--cyan:#00c0d8;
-  --pulse:#fb475e;--ok:#35d39a;--text:#f2f4f8;--muted:#9aa3b8;--input:#0a0b10;
-  --radius:24px;--radius-sm:14px;
+  --bg:#0b0d10;--surface:#12151b;--surface-2:#181c24;--surface-3:#1f2530;--input:#0e1116;
+  --line:rgba(241,245,249,.085);--line-strong:rgba(241,245,249,.16);
+  --text:#f3f5f8;--text-secondary:#c2cad8;--muted:#8a95a8;
+  --brand:#e5a93b;--brand-ink:#171103;--brand-soft:rgba(229,169,59,.14);
+  --cyan:#18c0ce;--cyan-ink:#03191c;--cyan-soft:rgba(24,192,206,.14);
+  --iris:#9b6bff;--iris-ink:#120624;--iris-soft:rgba(155,107,255,.15);
+  --pulse:#f2546a;--pulse-ink:#24040a;--pulse-soft:rgba(242,84,106,.14);
+  --ok:#26cc90;--ok-ink:#031c13;--ok-soft:rgba(38,204,144,.14);
+  --font-display:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-body:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --radius-lg:18px;--radius-md:12px;--radius-sm:8px;--radius-xs:6px;
+  --shadow-subtle:0 1px 2px rgba(0,0,0,.24);
+  --shadow-elevated:0 16px 40px -16px rgba(0,0,0,.65);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --dur-fast:120ms;--dur-base:180ms;--dur-slow:260ms;
 }
 html[data-theme="light"]{
-  --bg:#eef1f6;--surface:rgba(255,255,255,.72);--surface-2:rgba(255,255,255,.9);
-  --line:rgba(15,23,42,.14);--text:#141824;--muted:#4c5568;--input:#ffffff;
-  --brand:#a87b12;--iris:#6d28d9;--cyan:#00798c;--pulse:#d81f3e;--ok:#0a7a55;
+  --bg:#f3f4f6;--surface:#ffffff;--surface-2:#f7f8fa;--surface-3:#eceff4;--input:#ffffff;
+  --line:rgba(15,23,42,.095);--line-strong:rgba(15,23,42,.18);
+  --text:#101520;--text-secondary:#344054;--muted:#526075;
+  --brand:#9c6a09;--brand-ink:#ffffff;--brand-soft:rgba(156,106,9,.11);
+  --cyan:#0b7485;--cyan-ink:#ffffff;--cyan-soft:rgba(11,116,133,.11);
+  --iris:#6428d4;--iris-ink:#ffffff;--iris-soft:rgba(100,40,212,.11);
+  --pulse:#c41e3a;--pulse-ink:#ffffff;--pulse-soft:rgba(196,30,58,.10);
+  --ok:#0e7a54;--ok-ink:#ffffff;--ok-soft:rgba(14,122,84,.11);
+  --shadow-subtle:0 1px 2px rgba(15,23,42,.05);
+  --shadow-elevated:0 18px 40px -16px rgba(15,23,42,.18);
 }
-*{box-sizing:border-box}
+body.alto-contraste{
+  --bg:#000;--surface:#0a0a0a;--surface-2:#141414;--surface-3:#1f1f1f;--input:#000;
+  --line:#fff;--line-strong:#fff;--text:#fff;--text-secondary:#fff;--muted:#e2e8f0;
+  --brand:#ffd147;--brand-ink:#000;--cyan:#4ef2ff;--cyan-ink:#000;
+  --iris:#d6b8ff;--iris-ink:#000;--pulse:#ff7b8d;--pulse-ink:#000;--ok:#5effc2;--ok-ink:#000;
+}
+*,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;background-color:var(--bg);
-  background-image:radial-gradient(circle at 10% 20%,rgba(138,67,242,.09),transparent 30%),
-    radial-gradient(circle at 90% 80%,rgba(0,192,216,.09),transparent 30%),
-    radial-gradient(circle at 50% 100%,rgba(224,173,56,.05),transparent 40%);
-  color:var(--text);font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-  font-size:16px;line-height:1.45;padding:18px;display:flex;flex-direction:column;gap:16px;-webkit-font-smoothing:antialiased}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:var(--font-body);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+.app-shell{
+  max-width:1480px;margin:0 auto;min-height:100%;height:100%;
+  padding:20px 24px 24px;display:flex;flex-direction:column;gap:18px;
+}
 button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-thumb{background:rgba(128,140,160,.4);border-radius:8px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.clock{display:flex;flex-direction:column;line-height:1}
-.clock .hh{font-size:clamp(3rem,9vw,5.5rem);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.clock .hh small{font-size:.35em;font-weight:400;color:var(--cyan);margin-left:.15em}
-.clock .dd{font-size:1.05rem;color:var(--muted);margin-top:8px}
-.greeting{font-size:1.35rem;color:var(--cyan);font-weight:600;margin-bottom:-4px}
-.top-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
-.weather{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--radius);padding:12px 16px;min-width:170px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.weather .ico{font-size:2rem;line-height:1}
-.weather .t{font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
-.weather .desc{font-size:.85rem;color:var(--muted)}
-.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--text);width:52px;height:52px;
-  border-radius:50%;font-size:1.25rem;display:flex;align-items:center;justify-content:center;transition:all .3s;backdrop-filter:blur(12px)}
-.icon-btn:hover{border-color:var(--cyan);transform:scale(1.05)}
-.mic{width:66px;height:66px;font-size:1.6rem;border:2px solid var(--iris);color:var(--iris)}
-.mic:hover{background:var(--iris);color:#fff}
-.mic.listening{background:var(--iris);color:#fff;animation:mic 1.4s infinite}
-@keyframes mic{0%{box-shadow:0 0 0 0 rgba(138,67,242,.6)}70%{box-shadow:0 0 0 16px rgba(138,67,242,0)}100%{box-shadow:0 0 0 0 rgba(138,67,242,0)}}
-.ai-bar{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(138,67,242,.12),rgba(0,192,216,.12));
-  border:1px solid rgba(0,192,216,.25);border-radius:var(--radius);padding:8px 14px;backdrop-filter:blur(14px)}
-.ai-bar:focus-within{border-color:var(--cyan);box-shadow:0 0 20px rgba(0,192,216,.25)}
-.ai-badge{display:inline-flex;align-items:center;gap:4px;background:var(--iris);color:#fff;font-size:.78rem;
-  font-weight:700;padding:4px 10px;border-radius:999px;flex:none}
-.ai-input{flex:1;background:transparent;border:0;outline:none;color:var(--text);font-size:1.02rem;padding:6px 0;min-width:0}
-.ai-input::placeholder{color:var(--muted);opacity:.85}
-.ai-send{background:var(--cyan);color:#03171a;border:0;width:38px;height:38px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:700;flex:none}
-.ai-send:disabled{opacity:.4}
-.scenes{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
-.scene{display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--surface);
-  border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:500;transition:all .2s;color:var(--text)}
-.scene:hover{border-color:var(--brand)}
-.room-bar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
-.room-chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;
-  font-size:.85rem;color:var(--muted);white-space:nowrap}
-.room-chip:hover{border-color:var(--cyan);color:var(--text)}
-.room-chip.active{background:var(--cyan);border-color:var(--cyan);color:#03171a;font-weight:600}
-.search-bar{display:flex;gap:8px;align-items:center}
-.search-results{display:flex;flex-direction:column;gap:6px}
-.search-results button{text-align:left;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--radius-sm);padding:9px 13px;color:var(--text)}
-.search-results button:hover{border-color:var(--cyan)}
-.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:16px;flex:1;min-height:0}
-.devices-container{display:flex;flex-direction:column;gap:10px;min-height:0}
-.devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-content:start;overflow-y:auto;padding-right:4px}
-.device{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;
-  display:flex;flex-direction:column;gap:10px;min-height:150px;backdrop-filter:blur(12px);transition:all .3s;position:relative}
-.device:hover{transform:translateY(-3px);box-shadow:0 8px 24px -8px rgba(0,0,0,.5)}
-.device-main{background:transparent;border:0;padding:0;text-align:left;color:inherit;display:flex;flex-direction:column;gap:10px;flex:1;width:100%}
-.device .row{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
-.device .ico{font-size:1.75rem;line-height:1}
-.device .name{font-weight:600}
-.device .meta{font-size:.82rem;color:var(--muted)}
-.device .state{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:6px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;opacity:.5}
-.device.on .dot{background:currentColor;box-shadow:0 0 8px currentColor;opacity:1}
-.device .body{margin-top:auto}
-.device-tools{display:flex;align-items:center;gap:6px}
-.tool-btn{background:rgba(128,140,160,.12);border:1px solid var(--line);border-radius:50%;width:30px;height:30px;
-  display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--muted)}
-.tool-btn:hover{color:var(--cyan);border-color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip-link{
+  position:absolute;left:-9999px;top:12px;z-index:200;
+  background:var(--cyan);color:var(--cyan-ink);font-weight:600;
+  padding:10px 16px;border-radius:var(--radius-sm);text-decoration:none;
+}
+.skip-link:focus{left:16px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.ico-svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ico-svg-lg{width:21px;height:21px}
+.ico-svg-sm{width:15px;height:15px}
+
+/* Banner file:// */
+.banner{
+  display:none;background:var(--pulse-soft);border:1px solid var(--pulse);
+  border-radius:var(--radius-md);padding:12px 16px;
+  align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:.9rem;
+}
+.banner a{
+  background:var(--cyan);color:var(--cyan-ink);padding:8px 14px;
+  border-radius:var(--radius-sm);font-weight:600;text-decoration:none;font-size:.85rem;
+  white-space:nowrap;
+}
+
+/* Header / Architectural Masthead */
+.top{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;
+  padding-bottom:16px;border-bottom:1px solid var(--line);
+}
+.masthead-left{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap}
+.clock{display:flex;flex-direction:column;gap:4px}
+.clock-kicker{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-size:.92rem;font-weight:500;color:var(--text-secondary);
+}
+.greeting{font-family:var(--font-display);font-weight:600;color:var(--text);letter-spacing:-.01em}
+.sep{color:var(--muted);opacity:.55;user-select:none}
+.clock .hh{
+  font-family:var(--font-display);font-size:clamp(2.4rem,4.6vw,3.75rem);
+  font-weight:700;letter-spacing:-.04em;line-height:1;
+  font-variant-numeric:tabular-nums;color:var(--text);
+}
+.clock .hh small{
+  font-family:var(--font-mono);font-size:.34em;font-weight:500;
+  color:var(--muted);margin-left:.22em;vertical-align:baseline;
+}
+.clock .dd{font-size:.92rem;color:var(--muted);margin-top:2px}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Unboxed Telemetry Status (Zero-Pill Discipline) */
+.meta-status{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.82rem;font-weight:500;color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.meta-status.live{color:var(--ok)}
+.meta-status.err{color:var(--pulse)}
+.meta-status.live::before{
+  content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;
+}
+.ambient-readout{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 12px;border-radius:var(--radius-sm);
+  background:var(--surface);border:1px solid var(--line);
+  font-size:.88rem;color:var(--text-secondary);white-space:nowrap;
+}
+.ambient-readout[hidden]{display:none}
+.ambient-readout .ico{font-size:1.15rem;line-height:1}
+.ambient-readout .t{
+  font-family:var(--font-mono);font-size:1rem;font-weight:600;
+  color:var(--text);font-variant-numeric:tabular-nums;
+}
+.ambient-readout .desc{font-size:.82rem;color:var(--muted)}
+.utility-group{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  background:var(--surface);border:1px solid var(--line);color:var(--text-secondary);
+  width:42px;height:42px;border-radius:var(--radius-sm);
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:transform var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out);
+}
+.icon-btn:hover{border-color:var(--line-strong);color:var(--text);background:var(--surface-2)}
+.icon-btn:active{transform:scale(.96)}
+.mic{
+  width:auto;min-width:42px;height:42px;padding:0 14px;gap:8px;
+  border-color:var(--cyan);color:var(--cyan-ink);background:var(--cyan);
+  font-weight:600;font-size:.86rem;white-space:nowrap;
+}
+.mic:hover{background:var(--cyan);border-color:var(--cyan);color:var(--cyan-ink);filter:brightness(1.06)}
+.mic.listening{
+  background:var(--iris);border-color:var(--iris);color:#fff;
+  animation:mic-pulse 1.5s ease-out infinite;
+}
+@keyframes mic-pulse{
+  0%{box-shadow:0 0 0 0 rgba(155,107,255,.55)}
+  75%{box-shadow:0 0 0 12px rgba(155,107,255,0)}
+  100%{box-shadow:0 0 0 0 rgba(155,107,255,0)}
+}
+
+/* Command Bar + Scenes Ribbon */
+.command-ribbon{
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  gap:14px;align-items:center;
+}
+.ai-bar{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:var(--radius-md);padding:6px 8px 6px 14px;
+  transition:border-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out);
+}
+.ai-bar:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-soft)}
+.ai-prefix{color:var(--cyan);display:inline-flex;align-items:center;flex:none}
+.ai-input{
+  flex:1;background:transparent;border:0;outline:none;color:var(--text);
+  font-size:.95rem;padding:6px 0;min-width:0;
+}
+.ai-input::placeholder{color:var(--muted)}
+.kbd-hint{
+  font-family:var(--font-mono);font-size:.72rem;color:var(--muted);
+  border:1px solid var(--line);border-radius:var(--radius-xs);
+  padding:2px 6px;white-space:nowrap;flex:none;
+}
+.ai-send{
+  background:var(--surface-3);color:var(--text);border:1px solid var(--line);
+  height:34px;padding:0 12px;border-radius:var(--radius-sm);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:.84rem;font-weight:600;flex:none;white-space:nowrap;
+  transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
+}
+.ai-send:hover:not(:disabled){background:var(--cyan);border-color:var(--cyan);color:var(--cyan-ink)}
+.ai-send:disabled{opacity:.4;cursor:not-allowed}
+
+.scenes{
+  display:flex;gap:8px;overflow-x:auto;padding:2px 0;scrollbar-width:thin;
+  justify-content:flex-end;
+}
+.scene{
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex:none;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:9px 13px;
+  font-size:.86rem;font-weight:500;color:var(--text-secondary);
+  transition:transform var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
+}
+.scene:hover{border-color:var(--brand);color:var(--text);background:var(--surface-2)}
+.scene:active{transform:scale(.97)}
+.scene .emoji{font-size:.95rem;line-height:1}
+
+/* Honest Real-Time Summary Strip */
+.summary-strip{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-md);overflow:hidden;
+}
+.summary-cell{
+  padding:12px 16px;display:flex;flex-direction:column;gap:2px;min-width:0;
+  border-right:1px solid var(--line);
+}
+.summary-cell:last-child{border-right:0}
+.summary-label{font-size:.76rem;color:var(--muted);font-weight:500}
+.summary-value{
+  font-family:var(--font-mono);font-size:.95rem;font-weight:600;color:var(--text);
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Main Workspace Grid */
+.grid{
+  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(360px,460px);
+  gap:20px;flex:1;min-height:0;
+}
+.devices-container{display:flex;flex-direction:column;gap:14px;min-height:0}
+.workspace-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.room-bar{
+  display:flex;align-items:center;gap:4px;overflow-x:auto;
+  padding:4px;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-sm);scrollbar-width:thin;max-width:100%;
+}
+.room-chip{
+  background:transparent;border:0;border-radius:var(--radius-xs);
+  padding:7px 12px;font-size:.84rem;font-weight:500;
+  color:var(--muted);white-space:nowrap;flex:none;
+  transition:background-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
+}
+.room-chip:hover{color:var(--text);background:var(--surface-2)}
+.room-chip.active{background:var(--surface-3);color:var(--text);font-weight:600}
+
+.search-wrap{position:relative;flex:0 1 280px;min-width:200px}
+.search-wrap .search-ico{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  color:var(--muted);pointer-events:none;
+}
+.search-wrap input{padding-left:34px;height:38px;font-size:.88rem}
+.search-results{
+  display:flex;flex-direction:column;gap:4px;
+  background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:var(--radius-md);padding:6px;
+}
+.search-results[hidden]{display:none}
+.search-results button{
+  text-align:left;background:transparent;border:0;
+  border-radius:var(--radius-xs);padding:9px 12px;color:var(--text);
+  font-size:.88rem;transition:background-color var(--dur-fast) var(--ease-out);
+}
+.search-results button:hover{background:var(--surface-2)}
+
+/* Device Grid — Single-Elevation Architectural Tiles */
+.devices{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));
+  gap:14px;align-content:start;overflow-y:auto;padding:2px 4px 12px 0;
+}
+.device{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-lg);padding:16px;
+  display:flex;flex-direction:column;gap:12px;min-height:168px;
+  position:relative;box-shadow:var(--shadow-subtle);
+  transition:transform var(--dur-base) var(--ease-out),border-color var(--dur-base) var(--ease-out),background-color var(--dur-base) var(--ease-out);
+}
+.device:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.device-main{
+  background:transparent;border:0;padding:0;text-align:left;color:inherit;
+  display:flex;flex-direction:column;gap:12px;flex:1;width:100%;
+}
+.device .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;width:100%}
+.device .ico{
+  width:38px;height:38px;border-radius:var(--radius-sm);
+  background:var(--surface-2);border:1px solid var(--line);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:1.25rem;line-height:1;flex:none;
+}
+.device .meta{font-size:.78rem;color:var(--muted);line-height:1.3}
+.device .body{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.device .name{
+  font-family:var(--font-display);font-size:1rem;font-weight:600;
+  color:var(--text);letter-spacing:-.01em;line-height:1.25;
+}
+.device .state{
+  font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px;
+}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none;opacity:.45}
+.device.on .dot{background:currentColor;opacity:1}
+.device-timer-badge{
+  font-family:var(--font-mono);font-size:.75rem;color:var(--cyan);
+  display:inline-flex;align-items:center;gap:5px;margin-top:2px;
+  font-variant-numeric:tabular-nums;
+}
+.device-tools{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-top:10px;border-top:1px solid var(--line);
+}
+.device-tools-left{display:flex;align-items:center;gap:6px}
+.tool-btn{
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--radius-xs);width:32px;height:32px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.85rem;color:var(--muted);
+  transition:border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
+}
+.tool-btn:hover{color:var(--text);border-color:var(--line-strong)}
 .tool-btn[aria-pressed="true"]{color:var(--brand);border-color:var(--brand)}
-.device-explicit{display:flex;gap:8px}
-.device-explicit button{flex:1;background:rgba(128,140,160,.1);border:1px solid var(--line);border-radius:10px;
-  padding:7px 4px;font-size:.82rem;color:inherit}
-.device-explicit button:hover{border-color:var(--cyan)}
-.device-timer-badge{font-size:.72rem;background:rgba(0,192,216,.18);border:1px solid var(--cyan);color:var(--cyan);
-  border-radius:999px;padding:2px 8px;display:inline-flex;gap:4px;margin-top:4px;font-variant-numeric:tabular-nums}
-.device.on.c-brand{background:#e0ad38;border-color:#e0ad38;color:#14150f}
-.device.on.c-cyan{background:#00c0d8;border-color:#00c0d8;color:#03171a}
-.device.on.c-iris{background:#8a43f2;border-color:#8a43f2;color:#fff}
-.device.on.c-pulse{background:#fb475e;border-color:#fb475e;color:#fff}
-.device.on.c-ok{background:#35d39a;border-color:#35d39a;color:#052018}
-.device.on .meta,.device.on .state{color:inherit;opacity:.8}
-.device.on .tool-btn,.device.on .device-explicit button{background:rgba(0,0,0,.18);color:inherit;border-color:rgba(0,0,0,.25)}
-.device.busy{opacity:.55}
-.empty-state{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);
-  padding:28px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
-.side{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;
-  flex-direction:column;min-height:0;overflow:hidden;backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.tabs{display:flex;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
-.tab{flex:1;background:transparent;border:0;padding:14px 6px;color:var(--muted);font-weight:500;
-  border-bottom:2px solid transparent;white-space:nowrap;font-size:.9rem}
+.device-explicit{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.device-explicit button{
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:7px 8px;
+  font-size:.8rem;font-weight:600;color:var(--text-secondary);
+  transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out);
+}
+.device-explicit button:hover{border-color:var(--cyan);color:var(--text);background:var(--surface-3)}
+
+/* Active Device States — High-Contrast Illuminated Surfaces (WCAG AA >= 7:1) */
+.device.on.c-brand{background:var(--brand-soft);border-color:var(--brand)}
+.device.on.c-brand .state{color:var(--brand)}
+.device.on.c-brand .ico{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+
+.device.on.c-cyan{background:var(--cyan-soft);border-color:var(--cyan)}
+.device.on.c-cyan .state{color:var(--cyan)}
+.device.on.c-cyan .ico{background:var(--cyan);border-color:var(--cyan);color:var(--cyan-ink)}
+
+.device.on.c-iris{background:var(--iris-soft);border-color:var(--iris)}
+.device.on.c-iris .state{color:var(--iris)}
+.device.on.c-iris .ico{background:var(--iris);border-color:var(--iris);color:var(--iris-ink)}
+
+.device.on.c-pulse{background:var(--pulse-soft);border-color:var(--pulse)}
+.device.on.c-pulse .state{color:var(--pulse)}
+.device.on.c-pulse .ico{background:var(--pulse);border-color:var(--pulse);color:var(--pulse-ink)}
+
+.device.on.c-ok{background:var(--ok-soft);border-color:var(--ok)}
+.device.on.c-ok .state{color:var(--ok)}
+.device.on.c-ok .ico{background:var(--ok);border-color:var(--ok);color:var(--ok-ink)}
+
+.device.busy{opacity:.58;pointer-events:none}
+
+/* Dignified Empty State */
+.empty-state{
+  grid-column:1/-1;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-lg);padding:40px 28px;text-align:center;
+  color:var(--muted);display:flex;flex-direction:column;gap:14px;align-items:center;
+  max-width:640px;margin:12px auto;width:100%;
+}
+.empty-state-icon{
+  width:48px;height:48px;border-radius:var(--radius-md);
+  background:var(--surface-2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:var(--cyan);
+}
+.empty-state h2{
+  margin:0;font-family:var(--font-display);font-size:1.15rem;
+  font-weight:600;color:var(--text);text-wrap:balance;
+}
+.empty-state p{margin:0;font-size:.9rem;line-height:1.6;max-width:48ch}
+.empty-protocols{
+  font-size:.78rem;color:var(--muted);line-height:1.6;
+}
+
+/* Right Contextual Console */
+.side{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius-lg);display:flex;flex-direction:column;
+  min-height:0;overflow:hidden;box-shadow:var(--shadow-subtle);
+}
+.tabs{
+  display:flex;border-bottom:1px solid var(--line);flex:none;
+  overflow-x:auto;padding:0 8px;gap:2px;background:var(--surface);
+}
+.tab{
+  flex:1;background:transparent;border:0;padding:13px 10px;
+  color:var(--muted);font-weight:500;font-size:.86rem;
+  border-bottom:2px solid transparent;white-space:nowrap;
+  transition:color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out);
+}
 .tab:hover{color:var(--text)}
-.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--cyan)}
-.pane{display:none;padding:16px;overflow-y:auto;flex:1;min-height:0}
-.pane.active{display:flex;flex-direction:column;gap:14px;animation:fade-in .3s ease}
-@keyframes fade-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.tab[aria-selected="true"]{color:var(--text);font-weight:600;border-bottom-color:var(--cyan)}
+.pane{display:none;padding:18px;overflow-y:auto;flex:1;min-height:0}
+.pane.active{
+  display:flex;flex-direction:column;gap:18px;
+  animation:pane-in var(--dur-base) var(--ease-out);
+}
+@keyframes pane-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Flat Hairline Panel Groups (No Cards-Within-Cards) */
+.panel-group{display:flex;flex-direction:column;gap:12px}
+.panel-group + .panel-group{padding-top:16px;border-top:1px solid var(--line)}
+.section-title{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-family:var(--font-display);font-size:.92rem;font-weight:600;
+  color:var(--text);flex:none;
+}
+.section-sub{font-size:.82rem;color:var(--muted);font-weight:400}
+
+/* Progressive Disclosure Accordions */
+details.disclosure{
+  border-top:1px solid var(--line);padding-top:14px;
+}
+details.disclosure summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-family:var(--font-display);font-size:.9rem;font-weight:600;color:var(--text);
+  padding:4px 0;user-select:none;
+}
+details.disclosure summary::-webkit-details-marker{display:none}
+details.disclosure summary::after{
+  content:"+";font-family:var(--font-mono);font-size:1rem;color:var(--muted);
+  transition:transform var(--dur-fast) var(--ease-out);
+}
+details.disclosure[open] summary::after{content:"−";color:var(--cyan)}
+.disclosure-body{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+
+/* Media / Spotify */
 .np{display:flex;gap:14px;align-items:center}
-.np img{width:72px;height:72px;border-radius:var(--radius-sm);background:var(--surface-2);object-fit:cover;flex:none}
-.np .txt{min-width:0}
-.np .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.np .artist{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:4px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.np img{
+  width:64px;height:64px;border-radius:var(--radius-sm);
+  background:var(--surface-2);border:1px solid var(--line);object-fit:cover;flex:none;
+}
+.np .txt{min-width:0;flex:1}
+.np .title{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .artist{color:var(--muted);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:4px;background:var(--surface-3);border-radius:4px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--ok);width:0;transition:width .9s linear}
-.player{display:flex;align-items:center;justify-content:center;gap:10px}
-.player button{background:var(--surface-2);border:1px solid var(--line);border-radius:50%;width:46px;height:46px;
-  display:flex;align-items:center;justify-content:center;font-size:1.05rem;color:var(--text)}
-.player button.main{width:58px;height:58px;background:var(--ok);border-color:var(--ok);color:#052018;font-size:1.3rem}
+.player{display:flex;align-items:center;justify-content:center;gap:12px}
+.player button{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:50%;
+  width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--text);transition:border-color var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out);
+}
+.player button:hover{border-color:var(--line-strong)}
+.player button:active{transform:scale(.95)}
+.player button.main{
+  width:52px;height:52px;background:var(--ok);border-color:var(--ok);color:var(--ok-ink);
+}
 .vol{display:flex;align-items:center;gap:10px}
 .vol input{flex:1;accent-color:var(--ok)}
-.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:230px;margin:0 auto}
-.dpad button,.rk{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
-  padding:14px 6px;display:flex;align-items:center;justify-content:center;color:var(--text)}
-.dpad button:hover,.rk:hover{border-color:var(--pulse)}
-.dpad .ok{background:var(--pulse);border-color:var(--pulse);color:#fff;font-weight:600}
+
+/* Tactile TV / Roku Remote */
+.remote-shell{
+  display:flex;flex-direction:column;gap:12px;max-width:280px;width:100%;margin:0 auto;
+}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dpad button,.rk{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  min-height:44px;padding:10px 6px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--text);font-size:.95rem;
+  transition:border-color var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out);
+}
+.dpad button:hover,.rk:hover{border-color:var(--cyan);background:var(--surface-3)}
+.dpad button:active,.rk:active{transform:scale(.96)}
+.dpad .ok{
+  background:var(--cyan);border-color:var(--cyan);color:var(--cyan-ink);
+  font-family:var(--font-display);font-weight:700;font-size:.88rem;
+}
 .rk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .apps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.app{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;
-  display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--text)}
+.app{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:10px 12px;display:flex;align-items:center;gap:8px;font-size:.86rem;
+  color:var(--text);font-weight:500;
+  transition:border-color var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out);
+}
+.app:hover{border-color:var(--cyan);background:var(--surface-3)}
+
+/* Lists, Forms, Inputs, Buttons */
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item{
+  display:flex;align-items:center;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--line);
+}
 .item:last-child{border-bottom:0}
-.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--cyan);flex:none}
-.item .lb{flex:1;min-width:0}
+.item input[type=checkbox]{width:18px;height:18px;accent-color:var(--cyan);flex:none}
+.item .lb{flex:1;min-width:0;font-size:.9rem}
 .item .lb.done{text-decoration:line-through;color:var(--muted)}
-.item .when{font-size:.78rem;color:var(--cyan);font-variant-numeric:tabular-nums}
-.item .del{background:none;border:0;color:var(--muted);font-size:1rem;padding:4px}
-.empty{color:var(--muted);font-size:.9rem;padding:14px 0}
+.item .when{font-family:var(--font-mono);font-size:.76rem;color:var(--cyan);font-variant-numeric:tabular-nums;white-space:nowrap}
+.item .del{
+  background:transparent;border:0;color:var(--muted);
+  width:32px;height:32px;border-radius:var(--radius-xs);
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+}
+.item .del:hover{color:var(--pulse);background:var(--pulse-soft)}
+.empty{color:var(--muted);font-size:.86rem;padding:8px 0}
+.row-inline{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .add{display:flex;gap:8px;flex:none;flex-wrap:wrap}
 .add input[type=text]{flex:1;min-width:140px}
-input[type=text],input[type=time],input[type=password],input[type=file],select,textarea{
-  background:var(--input);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 13px;width:100%;color:var(--text)}
+
+input[type=text],input[type=time],input[type=password],input[type=number],input[type=file],select,textarea{
+  background:var(--input);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:9px 12px;width:100%;color:var(--text);font-size:.88rem;
+  transition:border-color var(--dur-fast) var(--ease-out);
+}
 input:focus,textarea:focus,select:focus{border-color:var(--cyan);outline:none}
-.btn{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 16px;font-weight:500;color:var(--text)}
-.btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#03171a;font-weight:600}
-.btn.ghost{background:transparent}
-.btn.danger{border-color:var(--pulse);color:var(--pulse)}
-.btn.small{padding:6px 12px;font-size:.85rem}
-.ai-card{background:rgba(128,140,160,.06);border:1px solid var(--line);border-radius:var(--radius-sm);
-  padding:14px;display:flex;flex-direction:column;gap:10px}
-.timer-item{display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:rgba(0,192,216,.06);border:1px solid rgba(0,192,216,.2);border-radius:var(--radius-sm);padding:10px 14px}
-.timer-item .t-info{display:flex;flex-direction:column}
-.timer-item .t-name{font-weight:600;font-size:.92rem}
-.timer-item .t-time{font-size:.8rem;color:var(--cyan);font-variant-numeric:tabular-nums}
-.log{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
-.log b{color:var(--text);font-weight:500}
-.kv{display:flex;justify-content:space-between;gap:12px;font-size:.88rem}
+.btn{
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:9px 14px;font-weight:500;font-size:.86rem;color:var(--text);
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  transition:border-color var(--dur-fast) var(--ease-out),background-color var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out);
+}
+.btn:hover:not(:disabled){border-color:var(--line-strong);background:var(--surface-3)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:var(--cyan-ink);font-weight:600}
+.btn.primary:hover:not(:disabled){background:var(--cyan);border-color:var(--cyan);filter:brightness(1.06)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover:not(:disabled){color:var(--text);background:var(--surface-2);border-color:var(--line)}
+.btn.danger{border-color:var(--pulse);color:var(--pulse);background:transparent}
+.btn.danger:hover:not(:disabled){background:var(--pulse-soft)}
+.btn.small{padding:6px 10px;font-size:.8rem}
+.btn[aria-pressed="true"]{border-color:var(--cyan);color:var(--cyan);background:var(--cyan-soft)}
+
+/* Timers, Logs, Key-Value Telemetry */
+.timer-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;background:var(--surface-2);border:1px solid var(--line);
+  border-radius:var(--radius-sm);
+}
+.timer-item .t-info{display:flex;flex-direction:column;gap:2px}
+.timer-item .t-name{font-weight:600;font-size:.88rem}
+.timer-item .t-time{font-family:var(--font-mono);font-size:.78rem;color:var(--cyan);font-variant-numeric:tabular-nums}
+.log{
+  font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;
+  max-height:220px;overflow-y:auto;
+}
+.log b{color:var(--text);font-weight:600;font-family:var(--font-mono);font-size:.78rem}
+.kv{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  font-size:.86rem;padding:4px 0;
+}
 .kv span:first-child{color:var(--muted)}
+.kv strong{font-family:var(--font-mono);font-weight:500;color:var(--text);font-variant-numeric:tabular-nums;text-align:right}
 .dias{display:flex;gap:6px;flex-wrap:wrap}
-.dias label{display:flex;align-items:center;gap:4px;font-size:.82rem;color:var(--muted);
-  border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
+.dias label{
+  display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--text-secondary);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-xs);
+  padding:5px 9px;cursor:pointer;
+}
 .dias input{accent-color:var(--cyan)}
-.modal{position:fixed;inset:0;background:rgba(6,7,11,.78);backdrop-filter:blur(6px);display:none;
-  align-items:center;justify-content:center;padding:18px;z-index:50}
+.hint{font-size:.8rem;color:var(--muted);line-height:1.55;margin:0}
+.hint code{
+  font-family:var(--font-mono);background:var(--surface-2);border:1px solid var(--line);
+  padding:1px 5px;border-radius:4px;font-size:.88em;word-break:break-all;color:var(--text-secondary);
+}
+.energy-canvas{
+  width:100%;height:150px;display:block;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
+}
+
+/* Modals (Settings + Accessible Confirm/Prompt Dialog) */
+.modal{
+  position:fixed;inset:0;background:rgba(6,8,12,.74);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:18px;z-index:60;
+}
 .modal.open{display:flex}
-.sheet{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);
-  width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;color:var(--text)}
-.sheet header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
-.sheet h2{margin:0;font-size:1.2rem}
-.sheet .content{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:22px}
-.sheet footer{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-fieldset{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;margin:0}
-legend{padding:0 8px;color:var(--brand);font-weight:600}
+.sheet{
+  background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:var(--radius-lg);width:min(760px,100%);max-height:88vh;
+  display:flex;flex-direction:column;overflow:hidden;color:var(--text);
+  box-shadow:var(--shadow-elevated);
+}
+.sheet.sheet-compact{width:min(440px,100%)}
+.sheet header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 20px;border-bottom:1px solid var(--line);
+}
+.sheet h2{margin:0;font-family:var(--font-display);font-size:1.1rem;font-weight:600}
+.sheet .content{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:20px}
+.sheet footer{
+  padding:14px 20px;border-top:1px solid var(--line);
+  display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;
+}
+fieldset{border:1px solid var(--line);border-radius:var(--radius-md);padding:16px;margin:0}
+legend{padding:0 8px;color:var(--text);font-family:var(--font-display);font-weight:600;font-size:.9rem}
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field:last-child{margin-bottom:0}
-.field label{font-size:.88rem;color:var(--muted)}
-.hint{font-size:.8rem;color:var(--muted);line-height:1.5}
-.hint code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:.92em;word-break:break-all}
+.field label{font-size:.84rem;color:var(--text-secondary);font-weight:500}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;line-height:1.5}
-.timer-popover{position:fixed;background:var(--surface-2);border:1px solid var(--cyan);border-radius:var(--radius-sm);
-  padding:10px;z-index:70;box-shadow:0 12px 36px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;min-width:180px}
-.timer-popover button{background:transparent;border:0;text-align:left;padding:8px 10px;border-radius:8px;color:var(--text);font-size:.86rem}
-.timer-popover button:hover{background:rgba(0,192,216,.15)}
-#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;display:flex;flex-direction:column;
-  gap:8px;z-index:80;align-items:center;pointer-events:none;max-width:92vw}
-.toast{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:11px 20px;
-  font-size:.9rem;box-shadow:0 12px 30px -12px #000;animation:toast-pop .25s ease;text-align:center;color:var(--text)}
-@keyframes toast-pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+textarea{min-height:150px;font-family:var(--font-mono);font-size:.82rem;line-height:1.5}
+
+/* Timer Popover & Toasts */
+.timer-popover{
+  position:fixed;background:var(--surface);border:1px solid var(--line-strong);
+  border-radius:var(--radius-md);padding:8px;z-index:70;
+  box-shadow:var(--shadow-elevated);display:flex;flex-direction:column;gap:4px;min-width:196px;
+}
+.timer-popover-title{
+  font-size:.76rem;font-weight:600;color:var(--muted);padding:4px 8px;
+}
+.timer-popover button{
+  background:transparent;border:0;text-align:left;padding:9px 10px;
+  border-radius:var(--radius-xs);color:var(--text);font-size:.85rem;
+}
+.timer-popover button:hover{background:var(--surface-2)}
+#toasts{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:20px;
+  display:flex;flex-direction:column;gap:8px;z-index:90;
+  align-items:center;pointer-events:none;max-width:92vw;
+}
+.toast{
+  background:var(--surface-2);border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);padding:10px 16px;font-size:.86rem;
+  box-shadow:var(--shadow-elevated);animation:toast-pop var(--dur-base) var(--ease-out);
+  text-align:center;color:var(--text);
+}
+@keyframes toast-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .toast.err{border-color:var(--pulse);color:var(--pulse)}
 .toast.ok{border-color:var(--ok)}
-.toast.ai{border-color:var(--iris)}
-.pill{font-size:.75rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.pill.live{border-color:var(--ok);color:var(--ok)}
-.pill.err{border-color:var(--pulse);color:var(--pulse)}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;color:var(--muted);flex:none}
-.banner{display:none;background:rgba(251,71,94,.14);border:1px solid var(--pulse);border-radius:var(--radius-sm);
-  padding:12px 18px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.banner a{background:var(--cyan);color:#03171a;padding:8px 16px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.85rem}
-@media (max-width:900px){
-  body{padding:14px;height:auto;min-height:100%}
-  .grid{grid-template-columns:1fr;flex:none}
-  .side{min-height:440px}
-  .devices{overflow:visible}
-  .weather{min-width:0;padding:9px 12px}
-  .weather .ico{font-size:1.4rem}
-  .weather .t{font-size:1.15rem}
-  .two{grid-template-columns:1fr}
+.toast.ai{border-color:var(--cyan)}
+
+/* Visitor Mode — Fixed Selector for data-pane="system" */
+body.modo-visita #btn-config,
+body.modo-visita .tab[data-pane="system"],
+body.modo-visita #pane-system{display:none!important}
+
+/* Responsive Breakpoints */
+@media (max-width:1080px){
+  .command-ribbon{grid-template-columns:1fr}
+  .scenes{justify-content:flex-start}
+  .grid{grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr)}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-body.alto-contraste{--bg:#000;--card:#111;--text:#fff;--muted:#ddd;--border:#fff}
-body.modo-visita #btn-config,body.modo-visita .tab[data-tab="sistema"]{display:none}
+@media (max-width:900px){
+  html,body{height:auto}
+  .app-shell{padding:14px 16px 24px;height:auto}
+  .summary-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .summary-cell:nth-child(2){border-right:0}
+  .summary-cell:nth-child(1),.summary-cell:nth-child(2){border-bottom:1px solid var(--line)}
+  .grid{grid-template-columns:1fr;flex:none}
+  .side{min-height:460px}
+  .devices{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}
+  .two{grid-template-columns:1fr}
+  .kbd-hint{display:none}
+}
+@media (max-width:520px){
+  .icon-btn{width:44px;height:44px}
+  .mic{height:44px}
+  .mic-label{display:none}
+  .tool-btn{width:38px;height:38px}
+  .device-explicit button{min-height:40px}
+  .workspace-toolbar{flex-direction:column;align-items:stretch}
+  .search-wrap{flex:1 1 auto;min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
-<div id="banner-file" class="banner">
-  <span style="font-size:.9rem">⚠️ <strong>Servidor local necessário:</strong> você abriu o arquivo direto (<code>file://</code>). Spotify e ponte exigem o servidor ativo. Inicie com <strong>iniciar.bat</strong> ou acesse:</span>
-  <a href="http://127.0.0.1:8099">Abrir em 127.0.0.1:8099 ↗</a>
+<a href="#main-workspace" class="skip-link">Pular para o conteúdo principal</a>
+<div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<div class="app-shell">
+  <div id="banner-file" class="banner" role="alert">
+    <span><strong>Servidor local necessário:</strong> você abriu o arquivo direto (<code>file://</code>). Spotify e ponte exigem o servidor ativo. Inicie com <strong>iniciar.bat</strong> ou acesse o endereço local:</span>
+    <a href="http://127.0.0.1:8099">Abrir em 127.0.0.1:8099</a>
+  </div>
+
+  <header class="top">
+    <div class="masthead-left">
+      <div class="clock">
+        <div class="clock-kicker">
+          <span class="greeting" id="greeting">Olá</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span class="meta-status" id="sse-status" title="Conexão em tempo real com a ponte">ponte: não conectado</span>
+        </div>
+        <div class="hh" id="time" aria-label="Hora atual">--:--</div>
+        <div class="dd" id="date">Carregando…</div>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <div class="ambient-readout" id="battery-widget" hidden>
+        <span id="bat-ico" aria-hidden="true">🔋</span>
+        <span class="t" id="bat-pct">—</span>
+      </div>
+      <div class="ambient-readout" id="weather" hidden>
+        <span class="ico" id="w-ico" aria-hidden="true">·</span>
+        <div>
+          <span class="t" id="w-temp">—</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span class="desc" id="w-desc">—</span>
+        </div>
+      </div>
+
+      <div class="utility-group" role="group" aria-label="Ações rápidas do painel">
+        <button type="button" class="icon-btn" id="btn-theme" title="Alternar tema claro ou escuro" aria-label="Alternar tema claro ou escuro">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18V3z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-full" title="Tela cheia" aria-label="Alternar tela cheia">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-config" title="Configurações do hub" aria-label="Abrir configurações">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button type="button" class="icon-btn mic" id="btn-mic" title="Falar comando com o Hub" aria-label="Falar comando com o Hub">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/></svg>
+          <span class="mic-label">Voz</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="command-ribbon" aria-label="Comandos e cenas">
+    <div class="ai-bar" role="search">
+      <span class="ai-prefix" aria-hidden="true">
+        <svg class="ico-svg" viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      </span>
+      <input type="text" id="ai-input" class="ai-input" placeholder="Digite um comando (ex.: 'desligar a luz da sala', 'lembrar de…')" aria-label="Comando em linguagem natural">
+      <span class="kbd-hint" aria-hidden="true">Ctrl+K</span>
+      <button type="button" class="ai-send" id="ai-send" title="Executar comando" aria-label="Executar comando">Executar</button>
+    </div>
+
+    <nav class="scenes" id="scenes" aria-label="Cenas rápidas"></nav>
+  </section>
+
+  <section class="summary-strip" aria-label="Resumo operacional em tempo real">
+    <div class="summary-cell">
+      <span class="summary-label">Dispositivos</span>
+      <span class="summary-value" id="summary-devices">Nenhum configurado</span>
+    </div>
+    <div class="summary-cell">
+      <span class="summary-label">Energia medida</span>
+      <span class="summary-value" id="summary-energy">Sem leitura</span>
+    </div>
+    <div class="summary-cell">
+      <span class="summary-label">Sensores</span>
+      <span class="summary-value" id="summary-sensors">Sem leitura</span>
+    </div>
+    <div class="summary-cell">
+      <span class="summary-label">Presença</span>
+      <span class="summary-value" id="summary-presence">Desconhecida</span>
+    </div>
+  </section>
+
+  <main class="grid" id="main-workspace" tabindex="-1">
+    <div class="devices-container">
+      <div class="workspace-toolbar">
+        <div class="room-bar" id="room-bar" role="toolbar" aria-label="Filtro por cômodo"></div>
+        <div class="search-wrap">
+          <svg class="ico-svg ico-svg-sm search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="global-search" placeholder="Buscar dispositivo, cena ou automação…" aria-label="Busca global">
+        </div>
+      </div>
+      <div class="search-results" id="search-results" hidden></div>
+      <section class="devices" id="devices" aria-label="Dispositivos da casa"></section>
+    </div>
+
+    <aside class="side" aria-label="Painéis de controle">
+      <div class="tabs" role="tablist" aria-label="Painéis">
+        <button type="button" class="tab" role="tab" id="tab-music" aria-controls="pane-music" aria-selected="true" data-pane="music">Mídia</button>
+        <button type="button" class="tab" role="tab" id="tab-tv" aria-controls="pane-tv" aria-selected="false" tabindex="-1" data-pane="tv">TV</button>
+        <button type="button" class="tab" role="tab" id="tab-ai" aria-controls="pane-ai" aria-selected="false" tabindex="-1" data-pane="ai">Automações</button>
+        <button type="button" class="tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-pane="system">Sistema</button>
+        <button type="button" class="tab" role="tab" id="tab-notes" aria-controls="pane-notes" aria-selected="false" tabindex="-1" data-pane="notes">Notas</button>
+      </div>
+
+      <!-- PANE: MÍDIA -->
+      <div class="pane active" id="pane-music" role="tabpanel" aria-labelledby="tab-music">
+        <div class="panel-group">
+          <div class="section-title"><span>Spotify</span><span class="meta-status" id="sp-status">desconectado</span></div>
+          <div id="sp-connected" hidden>
+            <div class="np">
+              <img id="sp-art" alt="Capa do álbum" referrerpolicy="no-referrer" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+              <div class="txt">
+                <div class="title" id="sp-title">—</div>
+                <div class="artist" id="sp-artist">—</div>
+                <div class="artist" id="sp-device"></div>
+              </div>
+            </div>
+            <div class="bar"><span id="sp-bar"></span></div>
+            <div class="player">
+              <button type="button" id="sp-prev" title="Faixa anterior" aria-label="Faixa anterior">
+                <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+              </button>
+              <button type="button" id="sp-play" class="main" title="Tocar ou pausar" aria-label="Tocar ou pausar">▶</button>
+              <button type="button" id="sp-next" title="Próxima faixa" aria-label="Próxima faixa">
+                <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+              </button>
+            </div>
+            <div class="vol">
+              <span class="section-sub">Volume</span>
+              <input type="range" id="sp-vol" min="0" max="100" value="0" disabled aria-label="Volume do Spotify">
+              <span id="sp-vol-n" class="meta-status mono">—</span>
+            </div>
+          </div>
+          <div id="sp-disconnected">
+            <p class="hint">Conecte sua conta para ver o que está tocando de verdade e controlar a reprodução. Informe o Client ID em Configurações.</p>
+            <div style="margin-top:10px">
+              <button type="button" class="btn primary" id="sp-login" style="width:100%">Conectar Spotify</button>
+            </div>
+          </div>
+          <div id="sp-embed-wrap" hidden>
+            <iframe id="sp-embed" title="Playlist do Spotify" style="border-radius:10px;border:0;width:100%;height:152px"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          </div>
+          <p class="hint" id="sp-embed-hint">Nenhuma playlist embutida. Informe o ID da playlist em Configurações para carregar aqui.</p>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title"><span>Rádio FM online</span><span class="meta-status" id="radio-status">parada</span></div>
+          <div class="row-inline">
+            <input type="text" id="radio-busca" placeholder="Nome da rádio ou cidade" aria-label="Buscar rádio" style="flex:1;min-width:150px">
+            <button type="button" class="btn primary" id="radio-procurar">Procurar</button>
+            <button type="button" class="btn" id="radio-parar" disabled>Parar</button>
+          </div>
+          <div id="radio-lista" class="log"><div class="empty">Busque uma rádio pelo diretório público radio-browser.</div></div>
+          <p class="hint" id="radio-agora">Nenhuma rádio tocando.</p>
+          <audio id="radio-player" preload="none"></audio>
+        </div>
+
+        <details class="disclosure">
+          <summary>Amazon Music, Podcasts e Notícias</summary>
+          <div class="disclosure-body">
+            <div class="row-inline">
+              <input type="text" id="am-busca" placeholder="Artista, álbum ou música no Amazon Music" aria-label="Buscar no Amazon Music" style="flex:1;min-width:150px">
+              <button type="button" class="btn" id="am-abrir">Abrir busca</button>
+              <button type="button" class="btn ghost" id="am-biblioteca">Biblioteca</button>
+            </div>
+            <p class="hint">A Amazon não oferece API pública de reprodução: o link abre diretamente no Amazon Music logado na sua conta.</p>
+
+            <div class="row-inline">
+              <input type="text" id="pod-busca" placeholder="Podcast, artista ou filme" aria-label="Buscar podcast ou mídia" style="flex:1;min-width:140px">
+              <button type="button" class="btn primary" id="pod-procurar">Podcasts</button>
+              <button type="button" class="btn" id="noticias-falar">Notícias faladas</button>
+              <button type="button" class="btn" id="yt-abrir">YouTube Music</button>
+            </div>
+            <div id="pod-lista" class="log"></div>
+            <audio id="pod-player" controls preload="none" style="width:100%"></audio>
+
+            <div class="row-inline">
+              <button type="button" class="btn small" id="radio-ant">Rádio anterior</button>
+              <button type="button" class="btn small" id="radio-prox">Próxima rádio</button>
+              <button type="button" class="btn small" id="radio-gravar">Gravar trecho</button>
+              <button type="button" class="btn small" id="btn-letra">Letra atual</button>
+              <button type="button" class="btn small" id="btn-deezer">Deezer</button>
+              <button type="button" class="btn small" id="btn-tidal">Tidal</button>
+              <button type="button" class="btn small" id="btn-tv">TV aberta</button>
+              <button type="button" class="btn small" id="btn-onde-assistir">Onde assistir</button>
+              <button type="button" class="btn small" id="btn-audiolivro">Audiolivros</button>
+            </div>
+
+            <div class="row-inline">
+              <span class="hint">Sons ambiente:</span>
+              <button type="button" class="btn small" data-som="chuva">Chuva</button>
+              <button type="button" class="btn small" data-som="mar">Mar</button>
+              <button type="button" class="btn small ghost" id="som-parar">Parar</button>
+            </div>
+            <div class="two">
+              <label class="hint">Graves <input type="range" id="eq-grave" min="-12" max="12" value="0"></label>
+              <label class="hint">Agudos <input type="range" id="eq-agudo" min="-12" max="12" value="0"></label>
+            </div>
+            <div id="letra-box" class="log" style="max-height:180px" hidden></div>
+          </div>
+        </details>
+
+        <details class="disclosure">
+          <summary>Voz, Alarmes e Modos da Casa</summary>
+          <div class="disclosure-body">
+            <div class="row-inline">
+              <button type="button" class="btn" id="btn-escuta" aria-pressed="false">Escuta contínua: desligada</button>
+              <button type="button" class="btn" id="btn-briefing">Briefing falado</button>
+              <button type="button" class="btn" id="btn-previsao">Previsão falada</button>
+            </div>
+            <p class="hint">Escuta contínua: diga a palavra de ativação (“Hub”) seguida do comando. O microfone permanece ativo enquanto ligada.</p>
+            <div class="row-inline">
+              <select id="sono-min" aria-label="Timer de dormir" style="width:140px">
+                <option value="15">Dormir em 15 min</option>
+                <option value="30" selected>Dormir em 30 min</option>
+                <option value="60">Dormir em 1 h</option>
+              </select>
+              <button type="button" class="btn" id="btn-sono">Iniciar timer de dormir</button>
+            </div>
+            <div class="two">
+              <div class="field"><label for="wake-word">Palavra de ativação</label><input type="text" id="wake-word"></div>
+              <div class="field"><label for="voz-select">Voz do hub</label><select id="voz-select"></select></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="fala-rate">Velocidade da fala</label><input type="range" id="fala-rate" min="70" max="130" value="100"></div>
+              <div class="field"><label for="vol-geral">Volume rádio e podcast</label><input type="range" id="vol-geral" min="0" max="100" value="80"></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="briefing-hora">Briefing automático às</label><input type="time" id="briefing-hora"></div>
+              <div class="field"><label>Leitura de voz</label>
+                <div class="row-inline">
+                  <button type="button" class="btn small" id="btn-ditar-nota">Ditar nota</button>
+                  <button type="button" class="btn small" id="btn-ler-texto">Ler texto</button>
+                </div>
+              </div>
+            </div>
+            <textarea id="texto-leitura" rows="2" style="min-height:68px" placeholder="Cole um texto para o hub ler em voz alta" aria-label="Texto para leitura"></textarea>
+
+            <div class="row-inline">
+              <input type="time" id="alarme-hora" aria-label="Hora do alarme" style="width:116px">
+              <input type="text" id="alarme-nome" placeholder="Nome do alarme" aria-label="Nome do alarme" style="flex:1;min-width:120px">
+              <button type="button" class="btn small primary" id="btn-alarme">Criar alarme</button>
+            </div>
+            <div id="alarme-dias" class="dias" role="group" aria-label="Dias do alarme"></div>
+            <ul class="list" id="alarmes-lista"></ul>
+
+            <div class="row-inline">
+              <button type="button" class="btn small" data-modo="cinema">Modo cinema</button>
+              <button type="button" class="btn small" data-modo="foco">Modo foco</button>
+              <button type="button" class="btn small" data-modo="festa">Modo festa</button>
+              <button type="button" class="btn small" id="btn-cheguei">Cheguei</button>
+              <button type="button" class="btn small" id="btn-sai">Saí</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="disclosure">
+          <summary>Gráfico de Energia, Câmera e Rotinas de Casa</summary>
+          <div class="disclosure-body">
+            <canvas id="energia-grafico" class="energy-canvas" width="640" height="150" aria-label="Gráfico de energia medida por dispositivo"></canvas>
+            <p class="hint">Energia <strong>medida</strong> hoje por dispositivo. Sem medidor real configurado, permanece vazio.</p>
+            <div class="row-inline">
+              <button type="button" class="btn small" id="btn-conta-luz">Resumo de energia</button>
+              <label class="hint" style="display:inline-flex;align-items:center;gap:6px">Meta R$ <input type="number" id="meta-luz" style="width:86px" min="0"></label>
+            </div>
+            <div class="row-inline">
+              <input type="text" id="excecoes-desligar" placeholder="Exceções (ex.: geladeira, roteador)" aria-label="Exceções ao desligar tudo" style="flex:1;min-width:160px">
+              <button type="button" class="btn small danger" id="btn-desligar-tudo">Desligar tudo</button>
+            </div>
+            <div class="row-inline">
+              <input type="text" id="camera-url" placeholder="URL do snapshot da câmera (http/https)" aria-label="URL da câmera" style="flex:1;min-width:170px">
+              <button type="button" class="btn small" id="btn-camera">Ver câmera</button>
+            </div>
+            <div class="row-inline">
+              <button type="button" class="btn small" id="btn-irrigacao">Irrigação (verifica chuva)</button>
+              <button type="button" class="btn small" id="btn-manutencao-ar">Manutenção do ar</button>
+            </div>
+            <img id="camera-img" alt="Snapshot da câmera" referrerpolicy="no-referrer" style="max-width:100%;border-radius:10px;border:1px solid var(--line)" hidden>
+            <div id="casa-info" class="log" style="max-height:160px"></div>
+          </div>
+        </details>
+      </div>
+
+      <!-- PANE: TV / ROKU -->
+      <div class="pane" id="pane-tv" role="tabpanel" aria-labelledby="tab-tv">
+        <div class="panel-group">
+          <div class="section-title"><span>Controle Roku</span><span class="meta-status" id="roku-status">não verificado</span></div>
+          <div class="remote-shell">
+            <div class="rk-row">
+              <button type="button" class="rk" data-key="PowerOff" title="Desligar TV" aria-label="Desligar TV">⏻</button>
+              <button type="button" class="rk" data-key="Back" title="Voltar" aria-label="Voltar">↩</button>
+              <button type="button" class="rk" data-key="Home" title="Início" aria-label="Início">
+                <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>
+              </button>
+              <button type="button" class="rk" data-key="InstantReplay" title="Repetir trecho" aria-label="Repetir trecho">⟲</button>
+            </div>
+            <div class="dpad">
+              <span></span><button type="button" data-key="Up" aria-label="Cima">▲</button><span></span>
+              <button type="button" data-key="Left" aria-label="Esquerda">◀</button>
+              <button type="button" data-key="Select" class="ok" aria-label="Selecionar">OK</button>
+              <button type="button" data-key="Right" aria-label="Direita">▶</button>
+              <span></span><button type="button" data-key="Down" aria-label="Baixo">▼</button><span></span>
+            </div>
+            <div class="rk-row">
+              <button type="button" class="rk" data-key="Rev" title="Retroceder" aria-label="Retroceder">⏪</button>
+              <button type="button" class="rk" data-key="Play" title="Tocar ou pausar" aria-label="Tocar ou pausar">⏯</button>
+              <button type="button" class="rk" data-key="Fwd" title="Avançar" aria-label="Avançar">⏩</button>
+              <button type="button" class="rk" data-key="VolumeMute" title="Mudo" aria-label="Silenciar">Mudo</button>
+            </div>
+            <div class="rk-row">
+              <button type="button" class="rk" data-key="VolumeDown" title="Diminuir volume" aria-label="Diminuir volume">Vol −</button>
+              <button type="button" class="rk" data-key="VolumeUp" title="Aumentar volume" aria-label="Aumentar volume" style="grid-column:span 2">Vol +</button>
+              <button type="button" class="rk" data-key="Info" title="Opções" aria-label="Opções">✳</button>
+            </div>
+            <button type="button" class="btn" id="btn-testar-roku">Testar conexão com a Roku</button>
+          </div>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title"><span>Aplicativos</span></div>
+          <div class="apps" id="roku-apps"></div>
+          <p class="hint" id="roku-hint"></p>
+        </div>
+      </div>
+
+      <!-- PANE: AUTOMAÇÕES & ENERGIA -->
+      <div class="pane" id="pane-ai" role="tabpanel" aria-labelledby="tab-ai">
+        <div class="panel-group">
+          <div class="section-title"><span>Motor de Comandos</span><span class="meta-status" id="ai-engine-status">verificando…</span></div>
+          <div class="section-title"><span>Temporizadores ativos</span><span class="meta-status mono" id="timers-count">—</span></div>
+          <div id="timers-list" style="display:flex;flex-direction:column;gap:8px">
+            <div class="empty">Carregando da ponte…</div>
+          </div>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title"><span>Automações programadas</span><span class="meta-status mono" id="auto-count">—</span></div>
+          <div id="auto-list" style="display:flex;flex-direction:column;gap:4px"></div>
+          <form id="auto-form" style="display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
+            <strong id="auto-form-title" style="font-size:.86rem;font-family:var(--font-display)">Nova automação</strong>
+            <input type="text" id="auto-nome" placeholder="Nome (ex.: Luz da varanda à noite)" aria-label="Nome da automação" required>
+            <div class="two">
+              <input type="time" id="auto-hora" aria-label="Horário" required>
+              <select id="auto-acao" aria-label="Ação"><option value="on">Ligar</option><option value="off">Desligar</option></select>
+            </div>
+            <select id="auto-alvo" aria-label="Dispositivo alvo" required></select>
+            <div class="dias" id="auto-dias" role="group" aria-label="Dias da semana"></div>
+            <div class="row-inline">
+              <button class="btn primary small" type="submit" id="auto-salvar">Adicionar automação</button>
+              <button class="btn ghost small" type="button" id="auto-cancelar" hidden>Cancelar edição</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title"><span>Consumo de Energia</span><span class="meta-status" id="energy-status">sem leitura</span></div>
+          <div class="kv"><span>Medida real</span><strong id="energy-medida">—</strong></div>
+          <div class="kv"><span>Estimativa declarada</span><strong id="energy-estimada">—</strong></div>
+          <div class="kv"><span>Custo calculado</span><strong id="energy-cost">—</strong></div>
+          <div id="energy-devices-list" style="display:flex;flex-direction:column;gap:2px"></div>
+          <p class="hint">Sem medição real, o hub exibe “sem leitura” — nunca um número inventado. Estimativas aparecem rotuladas apenas quando declaradas pela ponte.</p>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title">
+            <span>Modo Férias / Sentinela</span>
+            <button type="button" class="btn small" id="btn-toggle-ferias" aria-pressed="false">Ativar</button>
+          </div>
+          <p class="hint">Alterna luzes à noite para simular ocupação enquanto você viaja. Recurso intencional e declarado — não é leitura de presença real.</p>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title">
+            <span>Histórico recente</span>
+            <button type="button" class="btn ghost small" id="clear-history">Limpar</button>
+          </div>
+          <div class="log" id="history-log"></div>
+        </div>
+      </div>
+
+      <!-- PANE: SISTEMA -->
+      <div class="pane" id="pane-system" role="tabpanel" aria-labelledby="tab-system">
+        <div class="panel-group">
+          <div class="section-title">
+            <span>Integrações e saúde</span>
+            <button type="button" class="btn ghost small" id="btn-refresh-system">Atualizar</button>
+          </div>
+          <div id="integracoes-list" class="log" style="max-height:none"><div class="empty">Carregando…</div></div>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title"><span>Presença</span><span class="meta-status" id="presenca-status">desconhecida</span></div>
+          <div id="presenca-list" class="log" style="max-height:none"></div>
+          <div><button class="btn small" id="btn-presenca" type="button" disabled>Alternar minha presença</button></div>
+          <p class="hint">A presença só muda após confirmação da ponte. Sem sensor ou registro, permanece “desconhecida”.</p>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title"><span>Sensores do ambiente</span></div>
+          <div id="sensores-list" class="log" style="max-height:none"><div class="empty">Sem leitura de sensor ainda.</div></div>
+          <p class="hint">Leituras reais via Home Assistant, MQTT ou ESPHome (configure <code>sensores</code> na ponte).</p>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title"><span>Backup da configuração</span></div>
+          <div class="row-inline">
+            <button class="btn small" id="btn-backup" type="button">Baixar backup</button>
+            <label class="btn small" for="backup-file" style="cursor:pointer">Restaurar backup…</label>
+            <input type="file" id="backup-file" accept="application/json,.json" hidden>
+          </div>
+          <p class="hint" id="backup-hint">Backup e restauração exigem token de administrador na ponte, com confirmação antes de sobrescrever.</p>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title">
+            <span>Auditoria e logs da ponte</span>
+            <button type="button" class="btn ghost small" id="btn-refresh-logs">Atualizar</button>
+          </div>
+          <div class="log" id="logs-list"><div class="empty">Carregando…</div></div>
+        </div>
+      </div>
+
+      <!-- PANE: NOTAS -->
+      <div class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes">
+        <div class="panel-group">
+          <div class="section-title"><span>Lista sincronizada na ponte</span></div>
+          <ul class="list" id="notas-lista"></ul>
+          <div class="add">
+            <input type="text" id="nova-nota" placeholder="Ex.: leite, ovos, café" aria-label="Nova nota ou item de compra">
+            <select id="nova-nota-tipo" aria-label="Tipo" style="width:106px">
+              <option value="compra">Compra</option><option value="nota">Nota</option>
+            </select>
+            <button type="button" class="btn primary" id="add-nota">Adicionar</button>
+          </div>
+          <p class="hint">Por voz: “adicionar leite na lista de compras”. Sincronizado na ponte entre todos os aparelhos.</p>
+        </div>
+
+        <div class="panel-group">
+          <div class="section-title"><span>Lembretes</span><span class="meta-status mono" id="notes-count">0</span></div>
+          <ul class="list" id="reminders"></ul>
+          <div class="add">
+            <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
+            <input type="time" id="new-time" style="width:112px" aria-label="Horário do lembrete">
+            <select id="new-antecedencia" aria-label="Avisar antes" style="width:124px">
+              <option value="0">Na hora</option>
+              <option value="5">5 min antes</option>
+              <option value="10" selected>10 min antes</option>
+              <option value="15">15 min antes</option>
+              <option value="30">30 min antes</option>
+              <option value="60">1 h antes</option>
+            </select>
+            <button type="button" class="btn primary" id="add-reminder">Adicionar</button>
+          </div>
+          <p class="hint">Com horário definido, o hub fala o aviso na antecedência escolhida e novamente na hora exata.</p>
+        </div>
+
+        <details class="disclosure">
+          <summary>Agenda, Saúde, Receitas e Visitantes</summary>
+          <div class="disclosure-body">
+            <div class="row-inline">
+              <input type="text" id="agenda-ics" placeholder="URL secreta do Google Agenda (iCal)" aria-label="URL iCal da agenda" style="flex:1;min-width:170px">
+              <button type="button" class="btn small" id="btn-agenda">Agenda de hoje</button>
+              <button type="button" class="btn small" id="btn-aniversarios">Aniversários</button>
+            </div>
+            <div class="row-inline">
+              <input type="text" id="remedio-nome" placeholder="Remédio" aria-label="Nome do remédio" style="flex:1;min-width:120px">
+              <input type="time" id="remedio-hora" aria-label="Hora do remédio" style="width:110px">
+              <button type="button" class="btn small" id="btn-remedio">Cadastrar</button>
+            </div>
+            <div class="row-inline">
+              <button type="button" class="btn small" id="btn-treino">Treino guiado</button>
+              <button type="button" class="btn small" id="btn-diario">Diário falado</button>
+            </div>
+            <textarea id="receita-passos" rows="2" style="min-height:68px" placeholder="Cole a receita, um passo por linha" aria-label="Passos da receita"></textarea>
+            <div class="row-inline">
+              <button type="button" class="btn small" id="btn-receita">Próximo passo da receita</button>
+            </div>
+            <div class="row-inline">
+              <input type="file" id="cofre-arquivo" aria-label="Arquivo para o cofre" style="flex:1">
+              <button type="button" class="btn small" id="btn-cofre">Guardar no cofre</button>
+            </div>
+            <div class="row-inline">
+              <button type="button" class="btn small" id="btn-qr-visita">QR para visita</button>
+              <button type="button" class="btn small" id="btn-modo-visita" aria-pressed="false">Modo visita</button>
+            </div>
+            <img id="qr-visita" alt="QR code do hub para visita" referrerpolicy="no-referrer" width="180" hidden>
+            <div id="vida-info" class="log" style="max-height:160px"></div>
+          </div>
+        </details>
+
+        <details class="disclosure">
+          <summary>Acessibilidade e Manutenção do Hub</summary>
+          <div class="disclosure-body">
+            <div class="row-inline">
+              <button type="button" class="btn small" id="btn-fonte-grande" aria-pressed="false">Fonte grande</button>
+              <button type="button" class="btn small" id="btn-contraste" aria-pressed="false">Alto contraste</button>
+              <button type="button" class="btn small" id="btn-saude-hub">Saúde do hub</button>
+              <button type="button" class="btn small" id="btn-exportar-tudo">Exportar tudo</button>
+              <button type="button" class="btn small" id="btn-atualizar-hub">Atualizar hub</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="panel-group">
+          <div class="section-title">
+            <span>Atividade do painel</span>
+            <button type="button" class="btn ghost small" id="clear-log">Limpar</button>
+          </div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
 </div>
 
-<header class="top">
-  <div class="clock">
-    <div class="greeting" id="greeting">Olá</div>
-    <div class="hh" id="time">--:--</div>
-    <div class="dd" id="date">Carregando…</div>
-  </div>
-  <div class="top-right">
-    <span class="pill" id="sse-status" title="Conexão em tempo real com a ponte">ponte: não conectado</span>
-    <div class="weather" id="battery-widget" style="min-width:auto;padding:12px;display:none">
-      <span id="bat-ico" style="font-size:1.3rem">🔋</span>
-      <span id="bat-pct" style="font-weight:600;margin-left:6px">—</span>
-    </div>
-    <div class="weather" id="weather" hidden>
-      <div class="ico" id="w-ico">·</div>
-      <div><div class="t" id="w-temp">—</div><div class="desc" id="w-desc">—</div></div>
-    </div>
-    <button class="icon-btn" id="btn-theme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro ou escuro">◐</button>
-    <button class="icon-btn" id="btn-full" title="Tela cheia" aria-label="Tela cheia">⛶</button>
-    <button class="icon-btn" id="btn-config" title="Configurações" aria-label="Configurações">⚙️</button>
-    <button class="icon-btn mic" id="btn-mic" title="Falar com o Hub" aria-label="Falar com o Hub">🎙️</button>
-  </div>
-</header>
-
-<div class="ai-bar" role="search">
-  <span class="ai-badge">✨ IA</span>
-  <input type="text" id="ai-input" class="ai-input" placeholder="Peça qualquer coisa (ex: 'desligue a luz da sala', 'apague a cozinha')... (Ctrl+K)" aria-label="Comando inteligente">
-  <button class="ai-send" id="ai-send" title="Executar comando" aria-label="Enviar comando">↵</button>
-</div>
-
-<nav class="scenes" id="scenes" aria-label="Cenas"></nav>
-
-<main class="grid">
-  <div class="devices-container">
-    <div class="search-bar">
-      <input type="text" id="global-search" placeholder="🔎 Buscar dispositivo, cena ou automação…" aria-label="Busca global">
-    </div>
-    <div class="search-results" id="search-results" hidden></div>
-    <div class="room-bar" id="room-bar" role="toolbar" aria-label="Filtro de cômodos"></div>
-    <section class="devices" id="devices" aria-label="Dispositivos"></section>
-  </div>
-
-  <aside class="side">
-    <div class="tabs" role="tablist" aria-label="Painéis">
-      <button class="tab" role="tab" id="tab-music" aria-controls="pane-music" aria-selected="true" data-pane="music">🎵 Música</button>
-      <button class="tab" role="tab" id="tab-tv" aria-controls="pane-tv" aria-selected="false" tabindex="-1" data-pane="tv">📺 TV</button>
-      <button class="tab" role="tab" id="tab-ai" aria-controls="pane-ai" aria-selected="false" tabindex="-1" data-pane="ai">🧠 IA &amp; Rotinas</button>
-      <button class="tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-pane="system">🩺 Sistema</button>
-      <button class="tab" role="tab" id="tab-notes" aria-controls="pane-notes" aria-selected="false" tabindex="-1" data-pane="notes">📝 Notas</button>
-    </div>
-
-    <div class="pane active" id="pane-music" role="tabpanel" aria-labelledby="tab-music">
-      <div class="section-title"><span>Spotify</span><span class="pill" id="sp-status">desconectado</span></div>
-      <div id="sp-connected" hidden>
-        <div class="np">
-          <img id="sp-art" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
-          <div class="txt">
-            <div class="title" id="sp-title">—</div>
-            <div class="artist" id="sp-artist">—</div>
-            <div class="artist" id="sp-device" style="font-size:.78rem"></div>
-          </div>
-        </div>
-        <div class="bar" style="margin:14px 0"><span id="sp-bar"></span></div>
-        <div class="player">
-          <button id="sp-prev" title="Anterior" aria-label="Faixa anterior">⏮</button>
-          <button id="sp-play" class="main" title="Tocar ou pausar" aria-label="Tocar ou pausar">▶</button>
-          <button id="sp-next" title="Próxima" aria-label="Próxima faixa">⏭</button>
-        </div>
-        <div class="vol" style="margin-top:14px">
-          <span aria-hidden="true">🔈</span>
-          <input type="range" id="sp-vol" min="0" max="100" value="0" disabled aria-label="Volume do Spotify">
-          <span id="sp-vol-n" class="pill">—</span>
-        </div>
-      </div>
-      <div id="sp-disconnected">
-        <p class="hint" style="margin-top:0">Conecte sua conta para ver o que está tocando de verdade e controlar a reprodução. É preciso informar o Client ID do seu app em ⚙️ Configurações.</p>
-        <button class="btn primary" id="sp-login" style="width:100%">Conectar Spotify</button>
-      </div>
-      <div id="sp-embed-wrap" hidden>
-        <iframe id="sp-embed" title="Playlist do Spotify" style="border-radius:12px;border:0;width:100%;height:152px"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-      </div>
-      <p class="hint" id="sp-embed-hint">Nenhuma playlist configurada. Informe o ID da playlist em ⚙️ Configurações para embutir o player aqui.</p>
-
-      <div class="section-title"><span>Amazon Music</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="am-busca" placeholder="Artista, álbum ou música" aria-label="Buscar no Amazon Music" style="flex:1;min-width:160px">
-          <button class="btn primary" id="am-abrir">Buscar e ouvir</button>
-          <button class="btn" id="am-biblioteca">Minha biblioteca</button>
-        </div>
-        <p class="hint" style="margin:0">A Amazon não oferece API pública de reprodução: o hub abre o Amazon Music já na sua busca, logado na sua conta, e a reprodução acontece lá. Nada é simulado aqui.</p>
-      </div>
-
-      <div class="section-title"><span>Rádio FM online</span><span class="pill" id="radio-status">parada</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="radio-busca" placeholder="Nome da rádio ou cidade (ex.: Ribeirão Preto)" aria-label="Buscar rádio" style="flex:1;min-width:160px">
-          <button class="btn primary" id="radio-procurar">Procurar</button>
-          <button class="btn" id="radio-parar" disabled>Parar</button>
-        </div>
-        <div id="radio-lista" class="log" style="max-height:220px"><div class="empty">Busque uma rádio para ouvir de verdade, via diretório público radio-browser.</div></div>
-        <p class="hint" style="margin:0" id="radio-agora">Nenhuma rádio tocando.</p>
-        <audio id="radio-player" preload="none"></audio>
-      </div>
-
-      <div class="section-title"><span>Podcasts e notícias</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="pod-busca" placeholder="Nome do podcast" aria-label="Buscar podcast" style="flex:1;min-width:140px">
-          <button class="btn primary" id="pod-procurar">Procurar</button>
-          <button class="btn" id="noticias-falar">🗞️ Notícias faladas</button>
-          <button class="btn" id="yt-abrir">YouTube Music</button>
-        </div>
-        <div id="pod-lista" class="log" style="max-height:220px"></div>
-        <audio id="pod-player" controls preload="none" style="width:100%"></audio>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="radio-ant">⏮ Rádio anterior</button>
-          <button class="btn" id="radio-prox">⏭ Próxima rádio</button>
-          <button class="btn" id="radio-gravar">⏺ Gravar trecho</button>
-          <button class="btn" id="btn-letra">🎤 Letra da música</button>
-          <button class="btn" id="btn-deezer">Deezer</button>
-          <button class="btn" id="btn-tidal">Tidal</button>
-          <button class="btn" id="btn-tv">📺 TV aberta online</button>
-          <button class="btn" id="btn-onde-assistir">🎬 Onde assistir</button>
-          <button class="btn" id="btn-audiolivro">📚 Audiolivro grátis</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <span class="hint">Sons para dormir:</span>
-          <button class="btn" data-som="chuva">🌧️ Chuva</button>
-          <button class="btn" data-som="mar">🌊 Mar</button>
-          <button class="btn" id="som-parar">Parar som</button>
-          <label class="hint">Graves <input type="range" id="eq-grave" min="-12" max="12" value="0"></label>
-          <label class="hint">Agudos <input type="range" id="eq-agudo" min="-12" max="12" value="0"></label>
-        </div>
-        <div id="letra-box" class="log" style="max-height:180px" hidden></div>
-      </div>
-
-      <div class="section-title"><span>Voz e rotinas</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="btn-escuta" aria-pressed="false">🎙️ Escuta contínua: desligada</button>
-          <button class="btn" id="btn-briefing">☀️ Briefing falado</button>
-          <select id="sono-min" aria-label="Timer de dormir" style="width:130px">
-            <option value="15">dormir em 15 min</option>
-            <option value="30" selected>dormir em 30 min</option>
-            <option value="60">dormir em 1 h</option>
-          </select>
-          <button class="btn" id="btn-sono">🌙 Timer de dormir</button>
-        </div>
-        <p class="hint" style="margin:0">Escuta contínua: diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho — desligue quando não quiser.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <label class="hint">Palavra de ativação
-            <input type="text" id="wake-word" style="width:110px" aria-label="Palavra de ativação"></label>
-          <label class="hint">Voz do hub
-            <select id="voz-select" style="width:180px" aria-label="Voz do hub"></select></label>
-          <label class="hint">Velocidade
-            <input type="range" id="fala-rate" min="70" max="130" value="100" aria-label="Velocidade da fala"></label>
-          <button class="btn" id="btn-ditar-nota">🎤 Ditar nota</button>
-          <button class="btn" id="btn-ler-texto">📖 Ler texto</button>
-        </div>
-        <textarea id="texto-leitura" rows="2" placeholder="Cole um texto para o hub ler em voz alta" aria-label="Texto para leitura" style="width:100%"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="time" id="alarme-hora" aria-label="Hora do alarme" style="width:110px">
-          <input type="text" id="alarme-nome" placeholder="Nome do alarme" aria-label="Nome do alarme" style="width:150px">
-          <span id="alarme-dias" role="group" aria-label="Dias da semana"></span>
-          <button class="btn" id="btn-alarme">⏰ Criar alarme</button>
-        </div>
-        <ul class="list" id="alarmes-lista"></ul>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" data-modo="cinema">🎬 Modo cinema</button>
-          <button class="btn" data-modo="foco">🎧 Modo foco</button>
-          <button class="btn" data-modo="festa">🎉 Modo festa</button>
-          <button class="btn" id="btn-cheguei">🏠 Cheguei</button>
-          <button class="btn" id="btn-sai">🚪 Saí</button>
-        </div>
-        <canvas id="energia-grafico" width="640" height="160" style="width:100%;max-width:640px" aria-label="Gráfico de energia medida por dispositivo"></canvas>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <span aria-hidden="true">🔊</span>
-          <input type="range" id="vol-geral" min="0" max="100" value="80" aria-label="Volume de rádio e podcast">
-          <button class="btn" id="btn-previsao">🌦️ Previsão falada</button>
-          <label class="hint">Briefing automático às
-            <input type="time" id="briefing-hora" style="width:110px" aria-label="Hora do briefing automático"></label>
-        </div>
-        <p class="hint" style="margin:0">Gráfico: energia <strong>medida</strong> hoje por dispositivo (sem medidor, fica vazio — nada inventado).</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="btn" id="btn-conta-luz">💡 Conta de luz do mês</button>
-          <label class="hint">Meta R$ <input type="number" id="meta-luz" style="width:90px" min="0"></label>
-          <button class="btn" id="btn-desligar-tudo">🔌 Desligar tudo</button>
-          <input type="text" id="excecoes-desligar" placeholder="Exceções: geladeira, roteador" aria-label="Exceções ao desligar tudo" style="width:200px">
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="camera-url" placeholder="URL do snapshot da câmera (HA/RTSP→JPEG)" aria-label="URL da câmera" style="flex:1;min-width:200px">
-          <button class="btn" id="btn-camera">📷 Ver câmera</button>
-          <button class="btn" id="btn-irrigacao">💧 Irrigação (pausa se chover)</button>
-          <button class="btn" id="btn-manutencao-ar">❄️ Manutenção do ar</button>
-        </div>
-        <img id="camera-img" alt="Snapshot da câmera" style="max-width:100%;border-radius:12px" hidden>
-        <div id="casa-info" class="log" style="max-height:160px"></div>
-      </div>
-    </div>
-
-    <div class="pane" id="pane-tv" role="tabpanel" aria-labelledby="tab-tv">
-      <div class="section-title"><span>Roku</span><span class="pill" id="roku-status">não verificado</span></div>
-      <div class="rk-row">
-        <button class="rk" data-key="PowerOff" title="Desligar" aria-label="Desligar TV">⏻</button>
-        <button class="rk" data-key="Back" title="Voltar" aria-label="Voltar">↩</button>
-        <button class="rk" data-key="Home" title="Início" aria-label="Início">🏠</button>
-        <button class="rk" data-key="InstantReplay" title="Repetir" aria-label="Repetir cena">⟲</button>
-      </div>
-      <div class="dpad">
-        <span></span><button data-key="Up" aria-label="Cima">▲</button><span></span>
-        <button data-key="Left" aria-label="Esquerda">◀</button>
-        <button data-key="Select" class="ok" aria-label="Selecionar">OK</button>
-        <button data-key="Right" aria-label="Direita">▶</button>
-        <span></span><button data-key="Down" aria-label="Baixo">▼</button><span></span>
-      </div>
-      <div class="rk-row">
-        <button class="rk" data-key="Rev" title="Retroceder" aria-label="Retroceder">⏪</button>
-        <button class="rk" data-key="Play" title="Tocar ou pausar" aria-label="Tocar ou pausar">⏯</button>
-        <button class="rk" data-key="Fwd" title="Avançar" aria-label="Avançar">⏩</button>
-        <button class="rk" data-key="VolumeMute" title="Mudo" aria-label="Mudo">🔇</button>
-      </div>
-      <div class="rk-row">
-        <button class="rk" data-key="VolumeDown" title="Menos volume" aria-label="Menos volume">🔉</button>
-        <button class="rk" data-key="VolumeUp" title="Mais volume" aria-label="Mais volume" style="grid-column:span 2">🔊</button>
-        <button class="rk" data-key="Info" title="Opções" aria-label="Opções">✳</button>
-      </div>
-      <button class="btn" id="btn-testar-roku" type="button">Testar conexão com a Roku</button>
-      <div class="section-title" style="margin-top:4px"><span>Abrir aplicativo</span></div>
-      <div class="apps" id="roku-apps"></div>
-      <p class="hint" id="roku-hint"></p>
-    </div>
-
-    <div class="pane" id="pane-ai" role="tabpanel" aria-labelledby="tab-ai">
-      <div class="section-title"><span>Cérebro da Casa</span><span class="pill" id="ai-engine-status">verificando…</span></div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">⏱️ Sleep Timers Ativos</span>
-          <span class="pill" id="timers-count">—</span>
-        </div>
-        <div id="timers-list" style="display:flex;flex-direction:column;gap:8px">
-          <div class="empty" style="padding:6px 0">Carregando da ponte…</div>
-        </div>
-      </div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">⚡ Automações Programadas</span>
-          <span class="pill" id="auto-count">—</span>
-        </div>
-        <div id="auto-list" style="display:flex;flex-direction:column;gap:8px"></div>
-        <form id="auto-form" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px">
-          <strong id="auto-form-title" style="font-size:.9rem">Nova automação</strong>
-          <input type="text" id="auto-nome" placeholder="Nome (ex.: Luz da varanda à noite)" aria-label="Nome da automação" required>
-          <div class="two">
-            <input type="time" id="auto-hora" aria-label="Horário" required>
-            <select id="auto-acao" aria-label="Ação"><option value="on">Ligar</option><option value="off">Desligar</option></select>
-          </div>
-          <select id="auto-alvo" aria-label="Dispositivo alvo" required></select>
-          <div class="dias" id="auto-dias" role="group" aria-label="Dias da semana"></div>
-          <div style="display:flex;gap:8px">
-            <button class="btn primary small" type="submit" id="auto-salvar">Adicionar automação</button>
-            <button class="btn ghost small" type="button" id="auto-cancelar" hidden>Cancelar edição</button>
-          </div>
-        </form>
-      </div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">📊 Energia</span>
-          <span class="pill" id="energy-status">sem leitura</span>
-        </div>
-        <div class="kv"><span>Medida de verdade:</span><strong id="energy-medida">—</strong></div>
-        <div class="kv"><span>Estimativa declarada:</span><strong id="energy-estimada">—</strong></div>
-        <div class="kv"><span>Custo (sobre o valor acima):</span><strong id="energy-cost">—</strong></div>
-        <div id="energy-devices-list" style="font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:4px"></div>
-        <p class="hint" style="margin:0">Sem medição real, o hub mostra “sem leitura” — nunca um número inventado. Estimativa só aparece rotulada como estimativa, quando a ponte a declara.</p>
-      </div>
-      <div class="ai-card" style="border-color:rgba(138,67,242,.35)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">🛡️ Modo Férias / Sentinela</span>
-          <button class="btn ghost small" id="btn-toggle-ferias" aria-pressed="false">Ativar</button>
-        </div>
-        <p class="hint" style="margin:0;font-size:.78rem">Alterna luzes à noite para parecer que há gente em casa. É um recurso intencional e declarado — não é leitura de presença real.</p>
-      </div>
-      <div class="section-title" style="margin-top:4px">
-        <span>Histórico Recente</span>
-        <button class="btn ghost small" id="clear-history">limpar</button>
-      </div>
-      <div class="log" id="history-log"></div>
-    </div>
-
-    <div class="pane" id="pane-system" role="tabpanel" aria-labelledby="tab-system">
-      <div class="section-title"><span>Integrações e saúde</span>
-        <button class="btn ghost small" id="btn-refresh-system">atualizar</button></div>
-      <div class="ai-card"><div id="integracoes-list" class="log" style="max-height:none">
-        <div class="empty">Carregando…</div></div></div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">🏠 Presença</span>
-          <span class="pill" id="presenca-status">desconhecida</span>
-        </div>
-        <div id="presenca-list" class="log" style="max-height:none"></div>
-        <button class="btn small" id="btn-presenca" type="button" disabled>Alternar minha presença</button>
-        <p class="hint" style="margin:0">Presença só muda com confirmação da ponte. Sem sensor/registro, fica “desconhecida”.</p>
-      </div>
-      <div class="ai-card">
-        <span style="font-weight:600;font-size:.95rem">🌡️ Sensores</span>
-        <div id="sensores-list" class="log" style="max-height:none"><div class="empty">Sem leitura de sensor ainda.</div></div>
-        <p class="hint" style="margin:0">Leituras reais via Home Assistant/ESPHome (configure <code>sensores</code> na ponte). Sem sensor, nada é inventado.</p>
-      </div>
-      <div class="ai-card">
-        <span style="font-weight:600;font-size:.95rem">💾 Backup da configuração</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn small" id="btn-backup" type="button">Baixar backup</button>
-          <label class="btn small" for="backup-file" style="cursor:pointer">Restaurar backup…</label>
-          <input type="file" id="backup-file" accept="application/json,.json" hidden>
-        </div>
-        <p class="hint" style="margin:0" id="backup-hint">Backup e restauração passam pela ponte, com confirmação antes de restaurar.</p>
-      </div>
-      <div class="section-title"><span>Auditoria / logs da ponte</span>
-        <button class="btn ghost small" id="btn-refresh-logs">atualizar</button></div>
-      <div class="log" id="logs-list"><div class="empty">Carregando…</div></div>
-    </div>
-
-    <div class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes">
-      <div class="section-title"><span>Lembretes</span><span class="pill" id="notes-count">0</span></div>
-      <div class="section-title"><span>Lista de compras e notas (sincronizadas na ponte)</span></div>
-      <ul class="list" id="notas-lista"></ul>
-      <div class="add">
-        <input type="text" id="nova-nota" placeholder="Ex.: leite, ovos, café" aria-label="Nova nota ou item de compra">
-        <select id="nova-nota-tipo" aria-label="Tipo" style="width:110px">
-          <option value="compra">compra</option><option value="nota">nota</option>
-        </select>
-        <button class="btn primary" id="add-nota">Adicionar</button>
-      </div>
-      <p class="hint">Por voz: “adicionar leite na lista de compras”. Fica salvo na ponte, igual em todos os aparelhos.</p>
-      <div class="section-title"><span>Vida: agenda, remédios, treino, visita</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="agenda-ics" placeholder="URL secreta do Google Agenda (iCal)" aria-label="URL iCal da agenda" style="flex:1;min-width:200px">
-          <button class="btn" id="btn-agenda">🗓️ Agenda de hoje</button>
-          <button class="btn" id="btn-aniversarios">🎂 Aniversários</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="remedio-nome" placeholder="Remédio" aria-label="Nome do remédio" style="width:140px">
-          <input type="time" id="remedio-hora" aria-label="Hora do remédio" style="width:110px">
-          <button class="btn" id="btn-remedio">💊 Cadastrar remédio</button>
-          <button class="btn" id="btn-treino">🏋️ Treino guiado</button>
-          <button class="btn" id="btn-diario">📔 Diário falado</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <textarea id="receita-passos" rows="2" placeholder="Cole a receita, um passo por linha" aria-label="Passos da receita" style="flex:1;min-width:200px"></textarea>
-          <button class="btn" id="btn-receita">👩‍🍳 Receita passo a passo</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="file" id="cofre-arquivo" aria-label="Arquivo para o cofre">
-          <button class="btn" id="btn-cofre">🔐 Guardar no cofre</button>
-          <button class="btn" id="btn-qr-visita">📱 QR para visita</button>
-          <button class="btn" id="btn-modo-visita">👋 Modo visita</button>
-        </div>
-        <img id="qr-visita" alt="QR code do hub para visita" width="180" hidden>
-        <div id="vida-info" class="log" style="max-height:160px"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="btn-atualizar-hub">⬆️ Atualizar hub</button>
-          <button class="btn" id="btn-saude-hub">🩺 Saúde do hub</button>
-          <button class="btn" id="btn-exportar-tudo">📦 Exportar tudo</button>
-          <button class="btn" id="btn-fonte-grande" aria-pressed="false">🔎 Fonte grande</button>
-          <button class="btn" id="btn-contraste" aria-pressed="false">◐ Alto contraste</button>
-        </div>
-      </div>
-      <ul class="list" id="reminders"></ul>
-      <div class="add" style="margin-top:auto">
-        <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
-        <input type="time" id="new-time" style="width:118px" aria-label="Horário do lembrete">
-        <select id="new-antecedencia" aria-label="Avisar antes" style="width:128px">
-          <option value="0">na hora</option>
-          <option value="5">5 min antes</option>
-          <option value="10" selected>10 min antes</option>
-          <option value="15">15 min antes</option>
-          <option value="30">30 min antes</option>
-          <option value="60">1 h antes</option>
-        </select>
-        <button class="btn primary" id="add-reminder">Adicionar</button>
-      </div>
-      <p class="hint">Com horário, o hub <strong>fala o lembrete antes</strong> (antecedência escolhida) e de novo na hora, com notificação e som. Por voz: “lembrar de tomar o remédio às 15:30”.</p>
-      <div class="section-title" style="margin-top:8px"><span>Atividade</span>
-        <button class="btn ghost small" id="clear-log">limpar</button></div>
-      <div class="log" id="log"></div>
-    </div>
-  </aside>
-</main>
-
+<!-- MODAL: CONFIGURAÇÕES -->
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="sheet">
-    <header><h2 id="modal-title">Configurações do Hub</h2>
-      <button class="icon-btn" id="modal-close" aria-label="Fechar configurações">✕</button></header>
+    <header>
+      <h2 id="modal-title">Configurações do Hub</h2>
+      <button type="button" class="icon-btn" id="modal-close" aria-label="Fechar configurações">
+        <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
     <div class="content">
-      <fieldset><legend>Casa</legend>
+      <fieldset><legend>Casa e Aparência</legend>
         <div class="two">
           <div class="field"><label for="cfg-nome">Nome da casa</label><input type="text" id="cfg-nome" placeholder="Casa"></div>
           <div class="field"><label for="cfg-pessoa">Seu nome (para a saudação)</label><input type="text" id="cfg-pessoa" placeholder="Como o hub deve te chamar"></div>
@@ -651,24 +1212,24 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-tab="sistema"]{display:n
           <div class="field"><label for="cfg-lat">Latitude (clima)</label><input type="text" id="cfg-lat" inputmode="decimal" placeholder="ex.: -21.17"></div>
           <div class="field"><label for="cfg-lon">Longitude (clima)</label><input type="text" id="cfg-lon" inputmode="decimal" placeholder="ex.: -47.81"></div>
         </div>
-        <button class="btn" id="btn-geo" type="button">Usar minha localização</button>
+        <button class="btn small" id="btn-geo" type="button">Usar minha localização</button>
       </fieldset>
       <fieldset><legend>Inteligência Artificial</legend>
-        <p class="hint" style="margin:0">A chave do Gemini <strong>não</strong> fica no navegador: ela é configurada somente no servidor da ponte (variável de ambiente). Sem chave no servidor, o hub usa o interpretador local de comandos e diz isso no selo “Cérebro da Casa”.</p>
+        <p class="hint">A chave do Gemini <strong>não</strong> fica no navegador: ela é configurada somente no servidor da ponte (variável de ambiente). Sem chave no servidor, o hub usa o interpretador local de comandos e informa isso no painel de Automações.</p>
       </fieldset>
       <fieldset><legend>Ponte e Acesso Remoto</legend>
         <div class="field"><label for="cfg-bridge">Endereço da ponte</label>
           <input type="text" id="cfg-bridge" placeholder="https://casa.seudominio.com"></div>
         <div class="field"><label for="cfg-bridge-token">Token da ponte</label>
           <input type="password" id="cfg-bridge-token" placeholder="Token de segurança" autocomplete="off"></div>
-        <p class="hint">A ponte roda em casa e executa comandos Tuya, Roku, eWeLink, IFTTT e IA. As chaves dessas integrações ficam no servidor — aqui só o token da ponte é guardado neste navegador, junto com os tokens do Spotify.</p>
+        <p class="hint">A ponte roda em casa e executa comandos Home Assistant, MQTT, Shelly, Hue, ESPHome, Kasa, Tuya, Roku, eWeLink e IFTTT. As chaves das integrações permanecem somente no servidor.</p>
       </fieldset>
       <fieldset><legend>Roku</legend>
         <div class="two">
           <div class="field"><label for="cfg-roku">IP da TV na rede local</label><input type="text" id="cfg-roku" placeholder="IP da sua Roku"></div>
           <div class="field"><label for="cfg-roku-apps">Apps (nome:ID, separados por vírgula)</label><input type="text" id="cfg-roku-apps" placeholder="Nome:ID, Outro:ID"></div>
         </div>
-        <button class="btn" id="btn-descobrir-roku" type="button">🔍 Buscar Roku na rede local</button>
+        <button class="btn small" id="btn-descobrir-roku" type="button">Buscar Roku na rede local</button>
       </fieldset>
       <fieldset><legend>Spotify</legend>
         <div class="field"><label for="cfg-sp-id">Client ID do seu app</label><input type="text" id="cfg-sp-id" placeholder="developer.spotify.com"></div>
@@ -679,17 +1240,42 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-tab="sistema"]{display:n
       <fieldset><legend>Dispositivos da Casa</legend>
         <div class="field"><label for="cfg-devices">Configuração em JSON (lista vazia = nenhum dispositivo)</label>
           <textarea id="cfg-devices" spellcheck="false"></textarea></div>
-        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","icone":"💡","cor":"brand","via":"ifttt","on":"evento_on","off":"evento_off"}</code>. Vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, homeassistant, mqtt, hue, tapo, kasa, webhook. Via desconhecida gera erro visível — nunca sucesso fingido.</p>
-        <button class="btn" id="btn-modelo-devices" type="button">Inserir modelo de um dispositivo</button>
+        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","icone":"💡","cor":"brand","via":"home-assistant","entityId":"light.sala"}</code>. Vias aceitas: home-assistant, mqtt, zigbee2mqtt, shelly, hue, esphome, kasa, tuya, roku, ewelink, ifttt, url.</p>
+        <button class="btn small" id="btn-modelo-devices" type="button">Inserir modelo de dispositivo</button>
       </fieldset>
       <fieldset><legend>Dados locais</legend>
-        <p class="hint">Apaga deste navegador: configurações, token da ponte, tokens do Spotify, lembretes e favoritos. Não apaga nada na ponte nem nos aparelhos.</p>
-        <button class="btn danger" id="btn-limpar-local" type="button">Desconectar e limpar dados locais</button>
+        <p class="hint">Apaga deste navegador: configurações, token da ponte, tokens do Spotify, lembretes e favoritos. Não altera dados na ponte nem nos aparelhos.</p>
+        <div style="margin-top:10px">
+          <button class="btn danger small" id="btn-limpar-local" type="button">Desconectar e limpar dados locais</button>
+        </div>
       </fieldset>
     </div>
     <footer>
-      <button class="btn ghost" id="cfg-cancel">Cancelar</button>
-      <button class="btn primary" id="cfg-save">Salvar</button>
+      <button type="button" class="btn ghost" id="cfg-cancel">Cancelar</button>
+      <button type="button" class="btn primary" id="cfg-save">Salvar</button>
+    </footer>
+  </div>
+</div>
+
+<!-- MODAL ACESSÍVEL DE CONFIRMAÇÃO / ENTRADA (substitui confirm/prompt nativos) -->
+<div class="modal" id="hub-dialog" role="dialog" aria-modal="true" aria-labelledby="hub-dialog-title">
+  <div class="sheet sheet-compact">
+    <header>
+      <h2 id="hub-dialog-title">Confirmar ação</h2>
+      <button type="button" class="icon-btn" id="hub-dialog-close" aria-label="Fechar diálogo">
+        <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div class="content">
+      <p id="hub-dialog-msg" style="margin:0;color:var(--text-secondary);line-height:1.55"></p>
+      <div id="hub-dialog-input-wrap" class="field" hidden>
+        <label for="hub-dialog-input" id="hub-dialog-input-label">Valor</label>
+        <input type="text" id="hub-dialog-input" autocomplete="off">
+      </div>
+    </div>
+    <footer>
+      <button type="button" class="btn ghost" id="hub-dialog-cancel">Cancelar</button>
+      <button type="button" class="btn primary" id="hub-dialog-ok">Confirmar</button>
     </footer>
   </div>
 </div>
@@ -713,6 +1299,136 @@ const semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]
 function parseJSONSeguro(texto, padrao){
   try { const v = JSON.parse(texto); return v == null ? padrao : v; } catch { return padrao; }
 }
+function urlHttpSegura(raw){
+  try {
+    const u = new URL(String(raw || '').trim(), location.href);
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
+  } catch { return null; }
+}
+function anunciarSR(msg){
+  const el = $('#sr-announcer');
+  if (!el) return;
+  el.textContent = '';
+  requestAnimationFrame(() => { el.textContent = String(msg || ''); });
+}
+/* Parser aritmético puro (sem eval/Function — compatível com CSP estrita) */
+function avaliarAritmetica(expr){
+  const s = String(expr || '').replace(/,/g, '.').trim();
+  if (!s || !/^[\d\s+\-*/().]+$/.test(s)) throw new Error('expressão inválida');
+  let pos = 0;
+  const pularEspacos = () => { while (pos < s.length && /\s/.test(s[pos])) pos++; };
+  function lerNumero(){
+    pularEspacos();
+    const inicio = pos;
+    let pontos = 0;
+    while (pos < s.length && (/[\d.]/.test(s[pos]))){
+      if (s[pos] === '.') pontos++;
+      pos++;
+    }
+    if (pos === inicio || pontos > 1) throw new Error('número inválido');
+    const n = Number(s.slice(inicio, pos));
+    if (!Number.isFinite(n)) throw new Error('número inválido');
+    return n;
+  }
+  function lerFator(){
+    pularEspacos();
+    if (s[pos] === '+'){ pos++; return lerFator(); }
+    if (s[pos] === '-'){ pos++; return -lerFator(); }
+    if (s[pos] === '('){
+      pos++;
+      const v = lerExpressao();
+      pularEspacos();
+      if (s[pos] !== ')') throw new Error('parêntese não fechado');
+      pos++;
+      return v;
+    }
+    return lerNumero();
+  }
+  function lerTermo(){
+    let v = lerFator();
+    for (;;){
+      pularEspacos();
+      if (s[pos] === '*'){ pos++; v *= lerFator(); }
+      else if (s[pos] === '/'){
+        pos++;
+        const d = lerFator();
+        if (d === 0) throw new Error('divisão por zero');
+        v /= d;
+      } else break;
+    }
+    return v;
+  }
+  function lerExpressao(){
+    let v = lerTermo();
+    for (;;){
+      pularEspacos();
+      if (s[pos] === '+'){ pos++; v += lerTermo(); }
+      else if (s[pos] === '-'){ pos++; v -= lerTermo(); }
+      else break;
+    }
+    return v;
+  }
+  const resultado = lerExpressao();
+  pularEspacos();
+  if (pos !== s.length || !Number.isFinite(resultado)) throw new Error('expressão inválida');
+  return Math.round(resultado * 1e9) / 1e9;
+}
+
+/* ---------- DIÁLOGO ACESSÍVEL (substitui confirm/prompt nativos) ---------- */
+let dialogResolver = null;
+let dialogFocoAnterior = null;
+function fecharHubDialog(valor){
+  const dlg = $('#hub-dialog');
+  if (!dlg || !dlg.classList.contains('open')) return;
+  dlg.classList.remove('open');
+  const resolver = dialogResolver;
+  dialogResolver = null;
+  if (dialogFocoAnterior && dialogFocoAnterior.focus) dialogFocoAnterior.focus();
+  dialogFocoAnterior = null;
+  if (resolver) resolver(valor);
+}
+function abrirHubDialog({ modo, titulo, mensagem, okTexto, cancelarTexto, perigoso, label, placeholder, valorInicial, tipo }){
+  const dlg = $('#hub-dialog');
+  if (!dlg) return Promise.resolve(modo === 'prompt' ? null : false);
+  if (dialogResolver) fecharHubDialog(modo === 'prompt' ? null : false);
+  dialogFocoAnterior = document.activeElement;
+  $('#hub-dialog-title').textContent = titulo || (modo === 'prompt' ? 'Informar valor' : 'Confirmar ação');
+  $('#hub-dialog-msg').textContent = mensagem || '';
+  const okBtn = $('#hub-dialog-ok');
+  const cancelBtn = $('#hub-dialog-cancel');
+  okBtn.textContent = okTexto || 'Confirmar';
+  cancelBtn.textContent = cancelarTexto || 'Cancelar';
+  okBtn.className = 'btn ' + (perigoso ? 'danger' : 'primary');
+  const wrap = $('#hub-dialog-input-wrap');
+  const inp = $('#hub-dialog-input');
+  if (modo === 'prompt'){
+    wrap.hidden = false;
+    $('#hub-dialog-input-label').textContent = label || 'Resposta';
+    inp.type = tipo || 'text';
+    inp.placeholder = placeholder || '';
+    inp.value = valorInicial || '';
+  } else {
+    wrap.hidden = true;
+    inp.value = '';
+  }
+  dlg.classList.add('open');
+  if (modo === 'prompt') setTimeout(() => { inp.focus(); inp.select(); }, 20);
+  else setTimeout(() => okBtn.focus(), 20);
+  return new Promise(resolve => {
+    dialogResolver = resolve;
+    okBtn.onclick = () => fecharHubDialog(modo === 'prompt' ? inp.value : true);
+    cancelBtn.onclick = () => fecharHubDialog(modo === 'prompt' ? null : false);
+    $('#hub-dialog-close').onclick = () => fecharHubDialog(modo === 'prompt' ? null : false);
+    dlg.onclick = e => { if (e.target === dlg) fecharHubDialog(modo === 'prompt' ? null : false); };
+    inp.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); okBtn.click(); } };
+  });
+}
+function hubConfirm(mensagem, opcoes = {}){
+  return abrirHubDialog(Object.assign({ modo:'confirm', mensagem }, opcoes));
+}
+function hubPrompt(mensagem, opcoes = {}){
+  return abrirHubDialog(Object.assign({ modo:'prompt', mensagem }, opcoes));
+}
 
 const VIAS_CONHECIDAS = ['ifttt','ewelink','roku','tuya','url','shelly',
   'home-assistant','mqtt','zigbee2mqtt','hue','kasa','esphome'];
@@ -730,6 +1446,31 @@ let editandoAutomacao = -1;
 /* estados: nome -> { ligado: true|false|null, confirmado: true|false } */
 let estados = {};
 let favoritos = new Set(parseJSONSeguro(localStorage.getItem('hub_favoritos'), []));
+let ultimoResumoEnergia = '—';
+let ultimoResumoSensores = '—';
+let ultimoResumoPresenca = '—';
+let ultimoGraficoDispositivos = null;
+
+function atualizarResumoOperacional(){
+  const devEl = $('#summary-devices');
+  if (devEl){
+    if (!CFG.devices.length){
+      devEl.textContent = '0 configurados';
+    } else {
+      const ligados = CFG.devices.filter(d => estadoDe(d.nome).ligado === true).length;
+      const conhecidos = CFG.devices.filter(d => estadoDe(d.nome).ligado !== null).length;
+      devEl.textContent = conhecidos
+        ? ligados + ' / ' + CFG.devices.length + ' ligados'
+        : CFG.devices.length + ' · sem leitura';
+    }
+  }
+  const enEl = $('#summary-energy');
+  if (enEl) enEl.textContent = ultimoResumoEnergia;
+  const snEl = $('#summary-sensors');
+  if (snEl) snEl.textContent = ultimoResumoSensores;
+  const prEl = $('#summary-presence');
+  if (prEl) prEl.textContent = ultimoResumoPresenca;
+}
 
 function carregarConfig(){
   const salvo = parseJSONSeguro(localStorage.getItem('hub_cfg'), {});
@@ -748,7 +1489,11 @@ function salvarConfig(){
     roku, rokuApps, bridge, bridgeToken, spotifyId, spotifyRedirect, playlist, devices }));
 }
 function aplicarTema(){
-  document.documentElement.dataset.theme = CFG.tema === 'light' ? 'light' : 'dark';
+  const claro = CFG.tema === 'light';
+  document.documentElement.dataset.theme = claro ? 'light' : 'dark';
+  const metaTema = document.querySelector('meta[name="theme-color"]');
+  if (metaTema) metaTema.setAttribute('content', claro ? '#f3f4f6' : '#0b0d10');
+  if (ultimoGraficoDispositivos) desenharGraficoEnergia(ultimoGraficoDispositivos);
 }
 aplicarTema();
 
@@ -757,6 +1502,7 @@ function toast(msg, tipo = ''){
   el.className = 'toast ' + tipo;
   el.textContent = msg;
   $('#toasts').append(el);
+  anunciarSR(msg);
   setTimeout(() => el.remove(), 4200);
 }
 function registrar(msg){
@@ -828,7 +1574,7 @@ setInterval(relogio, 1000); relogio();
 if (navigator.getBattery){
   navigator.getBattery().then(bat => {
     const upd = () => {
-      $('#battery-widget').style.display = 'flex';
+      $('#battery-widget').hidden = false;
       $('#bat-pct').textContent = Math.round(bat.level * 100) + '%';
       $('#bat-ico').textContent = bat.charging ? '⚡' : (bat.level < 0.2 ? '🪫' : '🔋');
     };
@@ -952,14 +1698,21 @@ function desenharComodos(){
 
 function desenharDispositivos(){
   const alvo = $('#devices'); alvo.innerHTML = '';
+  atualizarResumoOperacional();
   if (!CFG.devices.length){
     const vazio = document.createElement('div');
     vazio.className = 'empty-state';
-    vazio.innerHTML = '<strong style="color:var(--text);font-size:1.05rem">Nenhum dispositivo configurado</strong>' +
-      '<span>O hub não inventa aparelhos. Cadastre os seus dispositivos reais em Configurações ' +
-      '(nome, cômodo e via de integração) e configure a ponte para comandá-los.</span>';
+    vazio.innerHTML =
+      '<div class="empty-state-icon" aria-hidden="true">' +
+        '<svg class="ico-svg" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg>' +
+      '</div>' +
+      '<h2>Nenhum dispositivo configurado</h2>' +
+      '<p>O hub não inventa aparelhos nem simula estados. Cadastre seus dispositivos reais em Configurações (nome, cômodo e protocolo) e conecte a ponte local.</p>' +
+      '<div class="empty-protocols">Home Assistant · MQTT · Zigbee2MQTT · Shelly · Philips Hue · ESPHome · Kasa · Tuya · Roku · eWeLink · IFTTT</div>';
     const b = document.createElement('button');
-    b.className = 'btn primary'; b.textContent = '⚙️ Abrir configurações';
+    b.type = 'button';
+    b.className = 'btn primary';
+    b.textContent = 'Abrir configurações';
     b.addEventListener('click', abrirConfig);
     vazio.append(b); alvo.append(vazio); return;
   }
@@ -968,7 +1721,7 @@ function desenharDispositivos(){
     comodoAtivo === '★ Favoritos' ? favoritos.has(d.nome) :
     (d.local || 'Outros') === comodoAtivo);
   if (!filtrados.length){
-    alvo.innerHTML = '<div class="empty-state"><span>Nada aqui neste filtro.</span></div>';
+    alvo.innerHTML = '<div class="empty-state"><p>Nenhum dispositivo encontrado neste filtro.</p></div>';
     return;
   }
   for (const dev of filtrados){
@@ -986,14 +1739,16 @@ function desenharDispositivos(){
         esc(dev.nome) + ': ' + esc(rotuloEstado(dev)) + '. Alternar.">' +
         '<span class="row"><span class="ico" aria-hidden="true">' + esc(dev.icone || '🔌') + '</span>' +
         '<span class="meta">' + esc(dev.local || '') + '</span></span>' +
-        '<span class="body"><span class="name">' + esc(dev.nome) + '</span><br>' +
+        '<span class="body"><span class="name">' + esc(dev.nome) + '</span>' +
         '<span class="state"><span class="dot"></span>' + esc(rotuloEstado(dev)) + '</span>' +
-        (timer ? '<br><span class="device-timer-badge">⏳ <span data-timer-alvo="' +
+        (timer ? '<span class="device-timer-badge">⏳ <span data-timer-alvo="' +
           esc(timer.alvo) + '">' + esc(restante(timer.alvo)) + '</span></span>' : '') +
         '</span></button>' +
       '<div class="device-tools">' +
-        '<button type="button" class="tool-btn fav" aria-pressed="' + fav + '" title="Favorito" aria-label="Favoritar ' + esc(dev.nome) + '">' + (fav ? '★' : '☆') + '</button>' +
-        '<button type="button" class="tool-btn timer" title="Programar desligamento" aria-label="Timer de ' + esc(dev.nome) + '">⏱️</button>' +
+        '<div class="device-tools-left">' +
+          '<button type="button" class="tool-btn fav" aria-pressed="' + fav + '" title="Favorito" aria-label="Favoritar ' + esc(dev.nome) + '">' + (fav ? '★' : '☆') + '</button>' +
+          '<button type="button" class="tool-btn timer" title="Programar desligamento" aria-label="Timer de ' + esc(dev.nome) + '">⏱</button>' +
+        '</div>' +
         '<span class="meta">' + esc(dev.via || 'sem via') + '</span>' +
       '</div>' +
       '<div class="device-explicit">' +
@@ -1222,7 +1977,9 @@ function desenharAutomacoes(){
     });
     el.querySelector('.editar').addEventListener('click', () => editarAutomacao(idx));
     el.querySelector('.excluir').addEventListener('click', async () => {
-      if (!confirm('Excluir a automação “' + a.nome + '”?')) return;
+      if (!(await hubConfirm('Excluir a automação “' + a.nome + '”?', {
+        titulo: 'Excluir automação', okTexto: 'Excluir', perigoso: true
+      }))) return;
       const anterior = automacoesAtivas;
       automacoesAtivas = automacoesAtivas.filter((_, j) => j !== idx);
       try { await salvarAutomacoesRemotas(); desenharAutomacoes(); toast('Automação excluída', 'ok'); }
@@ -1375,19 +2132,19 @@ let rokuVerificada = false;
 function desenharRoku(){
   const selo = $('#roku-status');
   if (!CFG.roku && !CFG.bridge){
-    selo.textContent = 'sem IP e sem ponte'; selo.className = 'pill';
+    selo.textContent = 'sem IP e sem ponte'; selo.className = 'meta-status';
   } else if (rokuVerificada){
-    selo.textContent = 'conectada' + (CFG.roku ? ' · ' + CFG.roku : ''); selo.className = 'pill live';
+    selo.textContent = 'conectada' + (CFG.roku ? ' · ' + CFG.roku : ''); selo.className = 'meta-status live';
   } else {
-    selo.textContent = 'não verificado'; selo.className = 'pill';
+    selo.textContent = 'não verificado'; selo.className = 'meta-status';
   }
   $('#roku-hint').textContent = CFG.roku || CFG.bridge
     ? 'Use “Testar conexão” para verificar de verdade. Comandos diretos (sem ponte) são enviados sem confirmação de leitura.'
-    : 'Informe o IP da Roku ou configure a ponte em ⚙️ Configurações.';
+    : 'Informe o IP da Roku ou configure a ponte em Configurações.';
   const alvo = $('#roku-apps'); alvo.innerHTML = '';
   const apps = (CFG.rokuApps || '').split(',').map(s => s.trim()).filter(Boolean);
   if (!apps.length){
-    alvo.innerHTML = '<div class="empty">Nenhum app configurado. Cadastre em ⚙️ (nome:ID).</div>';
+    alvo.innerHTML = '<div class="empty">Nenhum app configurado. Cadastre em Configurações (nome:ID).</div>';
   }
   for (const par of apps){
     const [nome, id] = par.split(':').map(s => (s || '').trim());
@@ -1408,7 +2165,7 @@ function roku(tecla){
 $$('[data-key]').forEach(b => b.addEventListener('click', () => roku(b.dataset.key)));
 async function testarRoku(){
   const selo = $('#roku-status');
-  selo.textContent = 'testando…'; selo.className = 'pill';
+  selo.textContent = 'testando…'; selo.className = 'meta-status';
   try {
     if (CFG.bridge){
       try {
@@ -1534,7 +2291,7 @@ const Spotify = {
     $('#sp-connected').hidden = false;
     $('#sp-disconnected').hidden = true;
     $('#sp-status').textContent = 'conectado';
-    $('#sp-status').className = 'pill live';
+    $('#sp-status').className = 'meta-status live';
     this.atualizar();
     if (!this.timer) this.timer = setInterval(() => this.atualizar(), 3000);
   },
@@ -1543,7 +2300,7 @@ const Spotify = {
     $('#sp-connected').hidden = true;
     $('#sp-disconnected').hidden = false;
     $('#sp-status').textContent = motivo || 'desconectado';
-    $('#sp-status').className = 'pill err';
+    $('#sp-status').className = 'meta-status err';
     $('#sp-vol').disabled = true;
     $('#sp-vol-n').textContent = '—';
     if (this.timer){ clearInterval(this.timer); this.timer = null; }
@@ -1565,7 +2322,7 @@ const Spotify = {
     try {
       const d = await this.api('/me/player');
       $('#sp-status').textContent = 'conectado';
-      $('#sp-status').className = 'pill live';
+      $('#sp-status').className = 'meta-status live';
       if (!d || !d.item){
         $('#sp-title').textContent = 'Nada tocando';
         $('#sp-artist').textContent = 'Abra o Spotify em algum aparelho';
@@ -1865,14 +2622,11 @@ async function interpretarLocal(fala){
   if (tradVoz){ await traduzirFalado(tradVoz[1], tradVoz[2] === 'ingles' ? 'en' : 'es'); return; }
   const calcVoz = t.match(/quanto (?:e|da) ([\d\s+\-*/().,]+)$/);
   if (calcVoz){
-    const expr = calcVoz[1].replace(/,/g, '.');
-    if (/^[\d\s+\-*/().]+$/.test(expr)){
-      try {
-        const resultado = Function('"use strict"; return (' + expr + ')')();
-        falar('Dá ' + String(resultado).replace('.', ',') + '.');
-      } catch { falar('Não consegui calcular isso.'); }
-      return;
-    }
+    try {
+      const resultado = avaliarAritmetica(calcVoz[1]);
+      falar('Dá ' + String(resultado).replace('.', ',') + '.');
+    } catch { falar('Não consegui calcular isso.'); }
+    return;
   }
   const convVoz = t.match(/converter (\d+(?:[.,]\d+)?) (km|quilometros|milhas|kg|quilos|libras|celsius|fahrenheit)/);
   if (convVoz){
@@ -1966,6 +2720,16 @@ $('#ai-input').addEventListener('keydown', e => {
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
     e.preventDefault(); $('#ai-input').focus(); $('#ai-input').select();
+  } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey){
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (!/INPUT|TEXTAREA|SELECT/.test(tag) && !$('#modal').classList.contains('open') && !$('#hub-dialog').classList.contains('open')){
+      e.preventDefault(); $('#global-search').focus();
+    }
+  } else if (e.key === 'Escape'){
+    if ($('#search-results') && !$('#search-results').hidden){
+      $('#search-results').hidden = true;
+    }
+    fecharPopover();
   }
 });
 const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -2039,7 +2803,7 @@ const Radio = {
       await player.play();
       this.atual = estacao;
       $('#radio-status').textContent = 'tocando';
-      $('#radio-status').className = 'pill live';
+      $('#radio-status').className = 'meta-status live';
       $('#radio-agora').textContent = 'Tocando: ' + estacao.name.trim();
       $('#radio-parar').disabled = false;
       registrar('rádio · ' + estacao.name.trim());
@@ -2054,7 +2818,7 @@ const Radio = {
     player.pause(); player.removeAttribute('src'); player.load();
     this.atual = null;
     $('#radio-status').textContent = 'parada';
-    $('#radio-status').className = 'pill';
+    $('#radio-status').className = 'meta-status';
     $('#radio-agora').textContent = 'Nenhuma rádio tocando.';
     $('#radio-parar').disabled = true;
   }
@@ -2199,28 +2963,59 @@ document.querySelectorAll('[data-modo]').forEach(btn => {
 async function marcarPresenca(presente){
   try {
     await ponteFetch('/api/presenca', { method:'POST',
-      body:{ pessoa: CFG.nome || 'Marcelo', presente } });
+      body:{ pessoa: CFG.pessoa || CFG.nome || 'Morador', emCasa: !!presente } });
+    await carregarPresenca();
+    toast(presente ? 'Presença marcada: em casa' : 'Presença marcada: ausente', 'ok');
     falar(presente ? 'Bem-vindo de volta.' : 'Até logo. Casa em modo ausente.');
-  } catch (e){ falar('Presença: ' + e.message); }
+  } catch (e){ toast('Presença: ' + e.message, 'err'); falar('Presença: ' + e.message); }
 }
 $('#btn-cheguei').addEventListener('click', () => marcarPresenca(true));
 $('#btn-sai').addEventListener('click', () => marcarPresenca(false));
 
 function desenharGraficoEnergia(dispositivos){
+  ultimoGraficoDispositivos = dispositivos || {};
   const canvas = $('#energia-grafico'); if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cssW = canvas.clientWidth || 560;
+  const cssH = 176;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+  const cs = getComputedStyle(document.body);
+  const corTexto = (cs.getPropertyValue('--text-secondary') || '#c2cad8').trim();
+  const corMuted = (cs.getPropertyValue('--muted') || '#8a95a8').trim();
+  const corBarra = (cs.getPropertyValue('--cyan') || '#18c0ce').trim();
+  const corTrilha = (cs.getPropertyValue('--line') || 'rgba(241,245,249,0.085)').trim();
   const entradas = Object.entries(dispositivos || {})
-    .map(([nome, d]) => [nome, d.medidaKwh || 0]).filter(([, v]) => v > 0);
-  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--muted') || '#888';
-  ctx.font = '14px sans-serif';
-  if (!entradas.length){ ctx.fillText('Sem medição de energia hoje.', 10, 30); return; }
+    .map(([nome, d]) => [nome, Number((d && d.medidaKwh) || 0)]).filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+  ctx.font = '500 12px "DM Sans", sans-serif';
+  if (!entradas.length){
+    ctx.fillStyle = corMuted;
+    ctx.fillText('Sem medição de energia hoje.', 12, 30);
+    return;
+  }
   const max = Math.max(...entradas.map(([, v]) => v));
+  const labelW = Math.min(148, cssW * 0.34);
+  const valueW = 78;
+  const barMaxW = Math.max(40, cssW - labelW - valueW - 24);
   entradas.slice(0, 6).forEach(([nome, v], i) => {
-    const y = 20 + i * 24, largura = (v / max) * 360;
-    ctx.fillText(nome.slice(0, 18), 10, y + 12);
-    ctx.fillRect(170, y, largura, 14);
-    ctx.fillText(v.toFixed(3) + ' kWh', 180 + largura, y + 12);
+    const y = 16 + i * 26;
+    const largura = Math.max(4, (v / max) * barMaxW);
+    ctx.fillStyle = corTexto;
+    ctx.textAlign = 'left';
+    ctx.fillText(nome.length > 20 ? nome.slice(0, 19) + '…' : nome, 8, y + 11);
+    ctx.fillStyle = corTrilha;
+    ctx.fillRect(labelW, y, barMaxW, 12);
+    ctx.fillStyle = corBarra;
+    ctx.fillRect(labelW, y, largura, 12);
+    ctx.fillStyle = corTexto;
+    ctx.textAlign = 'right';
+    ctx.font = '500 11px "JetBrains Mono", monospace';
+    ctx.fillText(v.toFixed(3) + ' kWh', cssW - 8, y + 10);
+    ctx.font = '500 12px "DM Sans", sans-serif';
   });
 }
 
@@ -2358,7 +3153,7 @@ if ('speechSynthesis' in window){
 }
 $('#voz-select').addEventListener('change', e => {
   localStorage.setItem('hub_voz', e.target.value);
-  falar('Oi, Marcelo. Essa é a minha nova voz.');
+  falar('Oi' + (CFG.pessoa ? ', ' + CFG.pessoa : '') + '. Essa é a minha nova voz.');
 });
 const rateEl = $('#fala-rate');
 rateEl.value = Math.round((Number(localStorage.getItem('hub_fala_rate')) || 1) * 100);
@@ -2376,7 +3171,7 @@ $('#btn-ditar-nota').addEventListener('click', () => {
   falar('Pode ditar a nota.');
   rec.onresult = async e => {
     const texto = e.results[0][0].transcript;
-    if (confirm('Salvar esta nota?\n\n' + texto)){
+    if (await hubConfirm('Salvar esta nota?\n\n' + texto, { titulo: 'Salvar nota ditada', okTexto: 'Salvar' })){
       try { await adicionarNota(texto, 'nota'); falar('Nota salva.'); }
       catch (err){ falar('Não salvei: ' + err.message); }
     } else falar('Nota descartada.');
@@ -2594,8 +3389,8 @@ $('#btn-desligar-tudo').addEventListener('click', async () => {
     .split(',').map(x => x.trim()).filter(Boolean);
   const alvos = CFG.devices.filter(d =>
     !excecoes.some(e => d.nome.toLowerCase().includes(e)));
-  if (!confirm('Desligar ' + alvos.length + ' dispositivos? Exceções: ' +
-    (excecoes.join(', ') || 'nenhuma'))) return;
+  if (!(await hubConfirm('Desligar ' + alvos.length + ' dispositivos? Exceções: ' +
+    (excecoes.join(', ') || 'nenhuma'), { titulo: 'Desligar tudo', okTexto: 'Desligar', perigoso: true }))) return;
   let ok = 0, falhou = 0;
   for (const d of alvos){
     try { await executarComandoIA('desligar ' + d.nome); ok++; }
@@ -2605,8 +3400,10 @@ $('#btn-desligar-tudo').addEventListener('click', async () => {
 });
 $('#camera-url').value = localStorage.getItem('hub_camera_url') || '';
 $('#btn-camera').addEventListener('click', () => {
-  const url = $('#camera-url').value.trim();
-  if (!url){ toast('Informe a URL do snapshot', 'err'); return; }
+  const raw = $('#camera-url').value.trim();
+  if (!raw){ toast('Informe a URL do snapshot', 'err'); return; }
+  const url = urlHttpSegura(raw);
+  if (!url){ toast('URL inválida: use apenas http:// ou https://', 'err'); return; }
   localStorage.setItem('hub_camera_url', url);
   const img = $('#camera-img');
   img.hidden = false;
@@ -2648,8 +3445,10 @@ setInterval(() => {
 /* ---------- PR8: vida e organização (itens 31–40) ---------- */
 $('#agenda-ics').value = localStorage.getItem('hub_agenda_ics') || '';
 $('#btn-agenda').addEventListener('click', async () => {
-  const url = $('#agenda-ics').value.trim();
-  if (!url){ toast('Cole a URL iCal secreta do Google Agenda', 'err'); return; }
+  const raw = $('#agenda-ics').value.trim();
+  if (!raw){ toast('Cole a URL iCal secreta do Google Agenda', 'err'); return; }
+  const url = urlHttpSegura(raw);
+  if (!url){ toast('URL inválida: use apenas http:// ou https://', 'err'); return; }
   localStorage.setItem('hub_agenda_ics', url);
   try {
     const r = await fetch(url);
@@ -2673,11 +3472,20 @@ $('#btn-agenda').addEventListener('click', async () => {
   }
 });
 $('#btn-aniversarios').addEventListener('click', async () => {
-  const nome = prompt('Aniversário de quem? (deixe vazio para ouvir os próximos)');
+  const nome = await hubPrompt('Informe o nome para cadastrar, ou deixe vazio e confirme para ouvir os próximos.', {
+    titulo: 'Aniversários', label: 'Nome', placeholder: 'Ex.: Ana (ou deixe vazio)', okTexto: 'Continuar'
+  });
+  if (nome === null) return;
   let lista = parseJSONSeguro(localStorage.getItem('hub_aniversarios'), []);
-  if (nome){
-    const data = prompt('Data (DD/MM) de ' + nome);
-    if (data){ lista.push({ nome, data }); localStorage.setItem('hub_aniversarios', JSON.stringify(lista)); }
+  if (nome.trim()){
+    const data = await hubPrompt('Informe a data de aniversário (DD/MM) de ' + nome.trim() + '.', {
+      titulo: 'Data do aniversário', label: 'Data (DD/MM)', placeholder: '15/08', okTexto: 'Salvar'
+    });
+    if (data && /^\d{1,2}\/\d{1,2}$/.test(data.trim())){
+      lista.push({ nome: nome.trim(), data: data.trim() });
+      localStorage.setItem('hub_aniversarios', JSON.stringify(lista));
+      toast('Aniversário de ' + nome.trim() + ' salvo', 'ok');
+    }
   }
   const hoje = new Date();
   const proximos = lista.map(a => {
@@ -2760,24 +3568,43 @@ $('#btn-qr-visita').addEventListener('click', () => {
     encodeURIComponent(location.href);
   falar('QR do hub na tela. A visita escaneia e abre o painel.');
 });
-$('#btn-modo-visita').addEventListener('click', () => {
-  const pin = prompt('PIN para sair do modo visita (4 dígitos)');
-  if (!pin || pin.length < 4) return;
-  sessionStorage.setItem('hub_visita_pin', pin);
-  document.body.classList.add('modo-visita');
-  falar('Modo visita ligado: só música e luzes. Para sair, aperte o botão de novo.');
-  $('#btn-modo-visita').onclick = () => {
-    if (prompt('PIN de saída') === sessionStorage.getItem('hub_visita_pin')){
+$('#btn-modo-visita').addEventListener('click', async e => {
+  const btn = e.currentTarget;
+  if (document.body.classList.contains('modo-visita')){
+    const tentativa = await hubPrompt('Digite o PIN para sair do modo visita.', {
+      titulo: 'Sair do modo visita', label: 'PIN de saída', tipo: 'password', okTexto: 'Desbloquear'
+    });
+    if (tentativa === null) return;
+    if (tentativa === sessionStorage.getItem('hub_visita_pin')){
       document.body.classList.remove('modo-visita');
       sessionStorage.removeItem('hub_visita_pin');
+      btn.setAttribute('aria-pressed', 'false');
+      btn.textContent = 'Modo visita';
+      toast('Modo visita desligado', 'ok');
       falar('Modo visita desligado.');
-    } else toast('PIN errado', 'err');
-  };
+    } else toast('PIN incorreto', 'err');
+    return;
+  }
+  const pin = await hubPrompt('Defina um PIN (mínimo 4 dígitos) para sair do modo visita depois.', {
+    titulo: 'Ativar modo visita', label: 'PIN de saída', tipo: 'password', placeholder: '4+ dígitos', okTexto: 'Ativar'
+  });
+  if (!pin || pin.length < 4){
+    if (pin !== null) toast('Informe pelo menos 4 dígitos para o PIN', 'err');
+    return;
+  }
+  sessionStorage.setItem('hub_visita_pin', pin);
+  document.body.classList.add('modo-visita');
+  btn.setAttribute('aria-pressed', 'true');
+  btn.textContent = 'Sair do modo visita';
+  toast('Modo visita ativado', 'ok');
+  falar('Modo visita ligado: só música e luzes. Para sair, aperte o botão de novo.');
 });
 
 /* ---------- PR9: plataforma (itens 41–50) ---------- */
 $('#btn-atualizar-hub').addEventListener('click', async () => {
-  if (!confirm('Atualizar o hub agora? Ele baixa a versão nova do GitHub.')) return;
+  if (!(await hubConfirm('Atualizar o hub agora? Ele baixa a versão nova do GitHub.', {
+    titulo: 'Atualizar hub', okTexto: 'Atualizar'
+  }))) return;
   falar('Atualizando o hub.');
   try {
     const d = await ponteFetch('/api/atualizar', { method: 'POST', body: {}, timeout: 70000 });
@@ -2809,21 +3636,24 @@ $('#btn-exportar-tudo').addEventListener('click', async () => {
   } catch (e){ toast('Exportar: ' + e.message, 'err'); }
 });
 function aplicarAcessibilidade(){
-  document.documentElement.style.fontSize =
-    localStorage.getItem('hub_fonte_grande') === '1' ? '20px' : '';
-  document.body.classList.toggle('alto-contraste',
-    localStorage.getItem('hub_contraste') === '1');
+  const fonteGrande = localStorage.getItem('hub_fonte_grande') === '1';
+  const contraste = localStorage.getItem('hub_contraste') === '1';
+  document.documentElement.style.fontSize = fonteGrande ? '20px' : '';
+  document.body.classList.toggle('alto-contraste', contraste);
+  const btnFonte = $('#btn-fonte-grande');
+  if (btnFonte) btnFonte.setAttribute('aria-pressed', String(fonteGrande));
+  const btnContraste = $('#btn-contraste');
+  if (btnContraste) btnContraste.setAttribute('aria-pressed', String(contraste));
+  if (ultimoGraficoDispositivos) desenharGraficoEnergia(ultimoGraficoDispositivos);
 }
-$('#btn-fonte-grande').addEventListener('click', e => {
+$('#btn-fonte-grande').addEventListener('click', () => {
   const ligado = localStorage.getItem('hub_fonte_grande') === '1';
   localStorage.setItem('hub_fonte_grande', ligado ? '0' : '1');
-  e.currentTarget.setAttribute('aria-pressed', String(!ligado));
   aplicarAcessibilidade();
 });
-$('#btn-contraste').addEventListener('click', e => {
+$('#btn-contraste').addEventListener('click', () => {
   const ligado = localStorage.getItem('hub_contraste') === '1';
   localStorage.setItem('hub_contraste', ligado ? '0' : '1');
-  e.currentTarget.setAttribute('aria-pressed', String(!ligado));
   aplicarAcessibilidade();
 });
 aplicarAcessibilidade();
@@ -2833,7 +3663,7 @@ let sse = null, sseTentativa = 0, sseTimer = null;
 function seloSSE(texto, classe){
   const el = $('#sse-status');
   el.textContent = 'ponte: ' + texto;
-  el.className = 'pill ' + (classe || '');
+  el.className = 'meta-status' + (classe ? ' ' + classe : '');
 }
 function pararSSE(){
   if (sseTimer){ clearTimeout(sseTimer); sseTimer = null; }
@@ -2911,7 +3741,7 @@ async function carregarIntegracoes(){
   if (!CFG.bridge){
     alvo.innerHTML = '<div class="empty">Ponte não configurada — saúde das integrações indisponível.</div>';
     $('#ai-engine-status').textContent = 'NLP local (sem ponte)';
-    $('#ai-engine-status').className = 'pill';
+    $('#ai-engine-status').className = 'meta-status';
     return;
   }
   try {
@@ -2935,16 +3765,16 @@ async function carregarIntegracoes(){
     }
     const gemini = lista.find(x => /gemini|assistente|ia/i.test(String(x.nome || x.id || '')));
     if (gemini && (gemini.ok === true || /online|ativo|ok/i.test(String(gemini.status || '')))){
-      $('#ai-engine-status').textContent = 'Gemini na ponte 🧠';
-      $('#ai-engine-status').className = 'pill live';
+      $('#ai-engine-status').textContent = 'Gemini na ponte';
+      $('#ai-engine-status').className = 'meta-status live';
     } else {
       $('#ai-engine-status').textContent = 'NLP local (Gemini não confirmado)';
-      $('#ai-engine-status').className = 'pill';
+      $('#ai-engine-status').className = 'meta-status';
     }
   } catch (e){
     alvo.innerHTML = '<div class="empty">Integrações indisponíveis: ' + esc(e.message) + '</div>';
     $('#ai-engine-status').textContent = 'NLP local (ponte sem resposta)';
-    $('#ai-engine-status').className = 'pill err';
+    $('#ai-engine-status').className = 'meta-status err';
   }
 }
 function numeroOuNull(v){
@@ -2958,11 +3788,13 @@ function numeroOuNull(v){
 async function atualizarEnergiaUI(){
   const selo = $('#energy-status');
   if (!CFG.bridge){
-    selo.textContent = 'sem ponte'; selo.className = 'pill';
+    selo.textContent = 'sem ponte'; selo.className = 'meta-status';
     $('#energy-medida').textContent = '—';
     $('#energy-estimada').textContent = '—';
     $('#energy-cost').textContent = '—';
     $('#energy-devices-list').innerHTML = '';
+    ultimoResumoEnergia = 'sem ponte';
+    atualizarResumoOperacional();
     return;
   }
   try {
@@ -2981,9 +3813,17 @@ async function atualizarEnergiaUI(){
       ? (d.custoReais ?? d.custoEstimadoReais) : null;
     $('#energy-cost').textContent = custo !== null
       ? 'R$ ' + custo.toFixed(2).replace('.', ',') : '—';
-    if (medida !== null){ selo.textContent = 'medindo'; selo.className = 'pill live'; }
-    else if (estimada !== null || legado !== null){ selo.textContent = 'só estimativa'; selo.className = 'pill'; }
-    else { selo.textContent = 'sem leitura'; selo.className = 'pill'; }
+    if (medida !== null){
+      selo.textContent = 'medindo'; selo.className = 'meta-status live';
+      ultimoResumoEnergia = medida.toFixed(2) + ' kWh';
+    } else if (estimada !== null || legado !== null){
+      selo.textContent = 'só estimativa'; selo.className = 'meta-status';
+      ultimoResumoEnergia = 'só estimativa';
+    } else {
+      selo.textContent = 'sem leitura'; selo.className = 'meta-status';
+      ultimoResumoEnergia = 'sem leitura';
+    }
+    atualizarResumoOperacional();
     const porDisp = d && d.energia && d.energia.dispositivos ? d.energia.dispositivos
       : (d && d.dispositivos ? d.dispositivos : null);
     const list = $('#energy-devices-list'); list.innerHTML = '';
@@ -2998,19 +3838,24 @@ async function atualizarEnergiaUI(){
       }
     }
   } catch (e){
-    selo.textContent = 'indisponível'; selo.className = 'pill err';
+    selo.textContent = 'indisponível'; selo.className = 'meta-status err';
     $('#energy-medida').textContent = '—';
     $('#energy-estimada').textContent = '—';
     $('#energy-cost').textContent = '—';
+    ultimoResumoEnergia = 'indisponível';
+    atualizarResumoOperacional();
   }
 }
 let presencaAtual = null;
 async function carregarPresenca(){
   const selo = $('#presenca-status'), lista = $('#presenca-list'), btn = $('#btn-presenca');
   if (!CFG.bridge){
-    selo.textContent = 'desconhecida'; selo.className = 'pill';
+    selo.textContent = 'desconhecida'; selo.className = 'meta-status';
     lista.innerHTML = '<div class="empty">Ponte não configurada.</div>';
-    btn.disabled = true; presencaAtual = null; return;
+    btn.disabled = true; presencaAtual = null;
+    ultimoResumoPresenca = 'sem ponte';
+    atualizarResumoOperacional();
+    return;
   }
   try {
     const d = await ponteFetch('/api/presenca');
@@ -3025,14 +3870,19 @@ async function carregarPresenca(){
       lista.innerHTML = '<div class="kv"><span>Casa</span><strong>' +
         (presencaAtual ? 'alguém em casa' : 'casa vazia') + '</strong></div>';
     } else lista.innerHTML = '<div class="empty">A ponte não tem registro de presença.</div>';
-    selo.textContent = presencaAtual === null ? 'desconhecida' : presencaAtual ? 'em casa' : 'fora';
-    selo.className = 'pill' + (presencaAtual ? ' live' : '');
+    const rotuloPresenca = presencaAtual === null ? 'desconhecida' : presencaAtual ? 'em casa' : 'fora';
+    selo.textContent = rotuloPresenca;
+    selo.className = 'meta-status' + (presencaAtual ? ' live' : '');
     btn.disabled = presencaAtual === null;
     btn.textContent = presencaAtual ? 'Marcar que saí' : 'Marcar que cheguei';
+    ultimoResumoPresenca = rotuloPresenca;
+    atualizarResumoOperacional();
   } catch (e){
-    selo.textContent = 'indisponível'; selo.className = 'pill err';
+    selo.textContent = 'indisponível'; selo.className = 'meta-status err';
     lista.innerHTML = '<div class="empty">Presença indisponível: ' + esc(e.message) + '</div>';
     btn.disabled = true; presencaAtual = null;
+    ultimoResumoPresenca = 'indisponível';
+    atualizarResumoOperacional();
   }
 }
 $('#btn-presenca').addEventListener('click', async () => {
@@ -3094,7 +3944,9 @@ $('#backup-file').addEventListener('change', async e => {
   let dados;
   try { dados = JSON.parse(await arquivo.text()); }
   catch { toast('Arquivo de backup inválido (não é JSON)', 'err'); return; }
-  if (!confirm('Restaurar este backup na ponte? A configuração atual da ponte será substituída.')) return;
+  if (!(await hubConfirm('Restaurar este backup na ponte? A configuração atual da ponte será substituída.', {
+    titulo: 'Restaurar backup', okTexto: 'Restaurar', perigoso: true
+  }))) return;
   try {
     await ponteFetch('/api/backup/restaurar', { method:'POST', body: dados });
     toast('Backup restaurado na ponte', 'ok');
@@ -3109,8 +3961,7 @@ function atualizarModoFeriasUI(ativo){
   const btn = $('#btn-toggle-ferias');
   btn.textContent = modoFeriasAtivo ? 'Desativar' : 'Ativar';
   btn.setAttribute('aria-pressed', String(modoFeriasAtivo));
-  btn.style.background = modoFeriasAtivo ? 'var(--iris)' : 'transparent';
-  btn.style.color = modoFeriasAtivo ? '#fff' : 'var(--iris)';
+  btn.classList.toggle('primary', modoFeriasAtivo);
 }
 $('#btn-toggle-ferias').addEventListener('click', async () => {
   try {
@@ -3119,6 +3970,9 @@ $('#btn-toggle-ferias').addEventListener('click', async () => {
     const listaSensores = $('#sensores-list');
     if (listaSensores){
       const entradas = d && d.sensores ? Object.entries(d.sensores) : [];
+      window.__sensores = entradas.map(([nome, s]) => ({ nome, valor: s && s.valor, unidade: s && s.unidade }));
+      ultimoResumoSensores = entradas.length ? entradas.length + ' ativos' : 'sem leitura';
+      atualizarResumoOperacional();
       listaSensores.innerHTML = entradas.length
         ? entradas.map(([nome, s]) => '<div><b>' + esc(nome) + '</b> · ' + esc(String(s.valor)) +
             (s.unidade ? ' ' + esc(s.unidade) : '') + '</div>').join('')
@@ -3192,9 +4046,15 @@ $('#modal-close').addEventListener('click', fecharConfig);
 $('#cfg-cancel').addEventListener('click', fecharConfig);
 $('#modal').addEventListener('click', e => { if (e.target === $('#modal')) fecharConfig(); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && $('#modal').classList.contains('open')) fecharConfig();
-  if (e.key === 'Tab' && $('#modal').classList.contains('open')){
-    const focaveis = $$('#modal button, #modal input, #modal select, #modal textarea, #modal [href]')
+  const dlgAberto = $('#hub-dialog') && $('#hub-dialog').classList.contains('open');
+  const modalAberto = $('#modal').classList.contains('open');
+  if (e.key === 'Escape'){
+    if (dlgAberto){ fecharHubDialog($('#hub-dialog-input-wrap').hidden ? false : null); return; }
+    if (modalAberto){ fecharConfig(); return; }
+  }
+  const raiz = dlgAberto ? '#hub-dialog' : (modalAberto ? '#modal' : null);
+  if (e.key === 'Tab' && raiz){
+    const focaveis = $$(raiz + ' button, ' + raiz + ' input, ' + raiz + ' select, ' + raiz + ' textarea, ' + raiz + ' [href]')
       .filter(el => !el.disabled && el.offsetParent !== null);
     if (!focaveis.length) return;
     const primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
@@ -3229,10 +4089,12 @@ $('#btn-descobrir-roku').addEventListener('click', async e => {
       toast('Roku encontrada em ' + achados[0], 'ok');
     } else toast('Nenhuma Roku respondeu. Verifique se a TV está ligada no Wi-Fi.', 'err');
   } catch (err){ toast('Busca falhou: ' + err.message, 'err'); }
-  finally { btn.disabled = false; btn.textContent = '🔍 Buscar Roku na rede local'; }
+  finally { btn.disabled = false; btn.textContent = 'Buscar Roku na rede local'; }
 });
-$('#btn-limpar-local').addEventListener('click', () => {
-  if (!confirm('Apagar configurações, tokens, lembretes e favoritos deste navegador?')) return;
+$('#btn-limpar-local').addEventListener('click', async () => {
+  if (!(await hubConfirm('Apagar configurações, tokens, lembretes e favoritos deste navegador?', {
+    titulo: 'Limpar dados locais', okTexto: 'Limpar tudo', perigoso: true
+  }))) return;
   pararSSE();
   for (const k of Object.keys(localStorage))
     if (k.startsWith('hub_') || k.startsWith('sp_')) localStorage.removeItem(k);
@@ -3349,14 +4211,17 @@ async function carregarEstadoRemoto(){
     if (d && Array.isArray(d.automacoes)){ automacoesAtivas = d.automacoes; automacoesCarregadas = true; }
     if (d && typeof d.modoFerias === 'boolean') atualizarModoFeriasUI(d.modoFerias);
     const listaSensores = $('#sensores-list');
+    const entradas = d && d.sensores ? Object.entries(d.sensores) : [];
+    window.__sensores = entradas.map(([nome, s]) => ({ nome, valor: s && s.valor, unidade: s && s.unidade }));
+    ultimoResumoSensores = entradas.length ? entradas.length + ' ativos' : 'sem leitura';
     if (listaSensores){
-      const entradas = d && d.sensores ? Object.entries(d.sensores) : [];
       listaSensores.innerHTML = entradas.length
         ? entradas.map(([nome, s]) => '<div><b>' + esc(nome) + '</b> · ' + esc(String(s.valor)) +
             (s.unidade ? ' ' + esc(s.unidade) : '') + '</div>').join('')
         : '<div class="empty">Sem leitura de sensor ainda.</div>';
     }
     desenharDispositivos(); desenharTimers(); desenharAutomacoes();
+    atualizarResumoOperacional();
   } catch { /* selo SSE e painéis mostram a indisponibilidade */ }
 }
 async function recarregarTudo(){
@@ -3375,6 +4240,7 @@ desenharDiasSelecionaveis(null);
 desenharAlvosAutomacao();
 desenharTimers();
 desenharAutomacoes();
+atualizarResumoOperacional();
 Spotify.iniciar();
 registrar('Hub iniciado — estados só aparecem após leitura real');
 recarregarTudo();

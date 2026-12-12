@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
+    "build": "npm run lint",
     "test": "node --test tests/*.test.js",
     "lint": "node --check server.js && node --check ponte.js && node --check google-home.js && for f in src/*.js src/integracoes/*.js tests/*.js; do node --check \"$f\" || exit 1; done"
   },

@@ -1,0 +1,139 @@
+/* =============================================================================
+   HUB DE CASA INTELIGENTE — DESIGN TOKENS (Architectural Precision System)
+   Extracted reusable CSS custom properties for Dark, Light, and High-Contrast
+   themes, typography scale, spatial rhythm, elevation, and motion budgets.
+   ========================================================================== */
+
+:root {
+  /* Palette — Dark Architectural Obsidian (60% canvas / 30% surfaces / 10% accent) */
+  --bg: #0b0d10;
+  --surface: #12151b;
+  --surface-2: #181c24;
+  --surface-3: #1f2530;
+  --input: #0e1116;
+
+  --line: rgba(241, 245, 249, 0.085);
+  --line-strong: rgba(241, 245, 249, 0.16);
+
+  --text: #f3f5f8;
+  --text-secondary: #c2cad8;
+  --muted: #8a95a8;
+
+  /* Intentional Accents — Calibrated for WCAG 2.2 AA Contrast */
+  --brand: #e5a93b;
+  --brand-ink: #171103;
+  --brand-soft: rgba(229, 169, 59, 0.14);
+
+  --cyan: #18c0ce;
+  --cyan-ink: #03191c;
+  --cyan-soft: rgba(24, 192, 206, 0.14);
+
+  --iris: #9b6bff;
+  --iris-ink: #120624;
+  --iris-soft: rgba(155, 107, 255, 0.15);
+
+  --pulse: #f2546a;
+  --pulse-ink: #24040a;
+  --pulse-soft: rgba(242, 84, 106, 0.14);
+
+  --ok: #26cc90;
+  --ok-ink: #031c13;
+  --ok-soft: rgba(38, 204, 144, 0.14);
+
+  /* Typography (2+1 Rule) */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Spatial & Radius Math (r_inner = r_outer - padding) */
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Single-Elevation Shadows */
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-elevated: 0 16px 40px -16px rgba(0, 0, 0, 0.65);
+
+  /* Motion Budget (routine feedback <= 200ms, compositor-only) */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 260ms;
+}
+
+html[data-theme="light"] {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --surface-3: #eceff4;
+  --input: #ffffff;
+
+  --line: rgba(15, 23, 42, 0.095);
+  --line-strong: rgba(15, 23, 42, 0.18);
+
+  --text: #101520;
+  --text-secondary: #344054;
+  --muted: #526075;
+
+  --brand: #9c6a09;
+  --brand-ink: #ffffff;
+  --brand-soft: rgba(156, 106, 9, 0.11);
+
+  --cyan: #0b7485;
+  --cyan-ink: #ffffff;
+  --cyan-soft: rgba(11, 116, 133, 0.11);
+
+  --iris: #6428d4;
+  --iris-ink: #ffffff;
+  --iris-soft: rgba(100, 40, 212, 0.11);
+
+  --pulse: #c41e3a;
+  --pulse-ink: #ffffff;
+  --pulse-soft: rgba(196, 30, 58, 0.10);
+
+  --ok: #0e7a54;
+  --ok-ink: #ffffff;
+  --ok-soft: rgba(14, 122, 84, 0.11);
+
+  --shadow-subtle: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-elevated: 0 18px 40px -16px rgba(15, 23, 42, 0.18);
+}
+
+/* High Contrast Mode (WCAG AAA override across all active tokens) */
+body.alto-contraste {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #141414;
+  --surface-3: #1f1f1f;
+  --input: #000000;
+  --line: #ffffff;
+  --line-strong: #ffffff;
+  --text: #ffffff;
+  --text-secondary: #ffffff;
+  --muted: #e2e8f0;
+  --brand: #ffd147;
+  --brand-ink: #000000;
+  --cyan: #4ef2ff;
+  --cyan-ink: #000000;
+  --iris: #d6b8ff;
+  --iris-ink: #000000;
+  --pulse: #ff7b8d;
+  --pulse-ink: #000000;
+  --ok: #5effc2;
+  --ok-ink: #000000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
