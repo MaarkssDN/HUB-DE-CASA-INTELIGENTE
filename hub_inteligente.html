@@ -131,6 +131,11 @@ button{cursor:pointer}
 .scene{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--surface);min-height:var(--alvo);
   border:1px solid var(--line-strong);border-radius:var(--radius);padding:0 var(--s3);font-weight:600;color:var(--text)}
 .scene:hover{border-color:var(--text)}
+.scene.armada{background:var(--alert-fill);border-color:var(--alert-fill);color:var(--on-alert)}
+.scene.rodando{opacity:.6;cursor:progress}
+.legenda{display:flex;align-items:baseline;gap:var(--s2);margin:var(--s2) var(--s4) 0;font-size:var(--t-sm);color:var(--text)}
+.legenda .ic{align-self:center;color:var(--muted)}
+.legenda .quando{font-size:var(--t-xs);color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
 
 /* ---------- área principal ---------- */
 .grid{display:grid;grid-template-columns:1fr;gap:var(--s4);padding:var(--s3) var(--s4) var(--s6)}
@@ -244,6 +249,7 @@ html:not([data-theme="light"]) .device.on .switch{border-color:var(--lamp)}
 .item .when{font-size:var(--t-xs);font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .item .del{background:none;border:0;color:var(--muted);width:var(--alvo);height:var(--alvo);font-size:1rem}
 .empty{color:var(--muted);font-size:var(--t-sm);padding:var(--s3) 0}
+.empty.curta{padding:var(--s2) 0}
 .add{display:flex;gap:var(--s2);flex:none;flex-wrap:wrap}
 .add input[type=text]{flex:1;min-width:140px}
 input[type=text],input[type=time],input[type=number],input[type=password],input[type=file],select,textarea{
@@ -280,6 +286,7 @@ input[type=range]{accent-color:var(--band-ink);min-height:var(--alvo)}
 .section-title{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);font-size:var(--t-sm);
   font-weight:700;color:var(--text);flex:none;text-transform:uppercase;letter-spacing:.04em}
 .hint{font-size:var(--t-xs);color:var(--muted);line-height:1.5}
+.bloco > .hint{margin:0}
 .hint code{background:var(--surface-2);padding:1px 5px;border-radius:3px;font-size:.92em;word-break:break-all}
 .pill{display:inline-flex;align-items:center;font-size:var(--t-xs);font-weight:600;padding:1px 8px;border-radius:var(--radius-sm);
   border:1px solid var(--line-strong);color:var(--muted);white-space:nowrap}
@@ -374,13 +381,18 @@ textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospac
 @media (min-width:1000px){
   body{height:100%;min-height:100vh}
   .grid{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);align-items:start;max-width:1400px;width:100%;margin:0 auto}
-  .ai-bar,.scenes{max-width:1400px;width:calc(100% - 2*var(--s4));margin-left:auto;margin-right:auto}
+  .ai-bar,.scenes,.legenda{max-width:1400px;width:calc(100% - 2*var(--s4));margin-left:auto;margin-right:auto}
   .scenes{padding-left:0;padding-right:0}
   .side{position:sticky;top:var(--s3);max-height:calc(100vh - 2*var(--s3))}
   .folha-num .n{font-size:7.5rem}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:none}
+body.modo-visita #btn-config,body.modo-visita #scenes,
+body.modo-visita .tab:not([data-pane="music"]):not([data-pane="tv"]),
+body.modo-visita .pane:not(#pane-music):not(#pane-tv),
+body.modo-visita #navbar [data-ir="voz"],body.modo-visita #navbar [data-ir="ai"],
+body.modo-visita .device-tools .timer{display:none!important}
+body.modo-visita .navbar{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
@@ -460,6 +472,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
     <div class="band-acts">
       <button class="icon-btn" id="btn-theme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro ou escuro"><svg class="ic"><use href="#i-tema"/></svg></button>
       <button class="icon-btn" id="btn-full" title="Tela cheia" aria-label="Tela cheia"><svg class="ic"><use href="#i-tela"/></svg></button>
+      <button class="icon-btn" id="btn-sair-visita" title="Sair do modo visita" aria-label="Sair do modo visita (pede PIN)" hidden><svg class="ic"><use href="#i-trava"/></svg></button>
       <button class="icon-btn" id="btn-config" title="Configurações" aria-label="Configurações"><svg class="ic"><use href="#i-config"/></svg></button>
       <button class="icon-btn mic" id="btn-mic" title="Falar com o Hub" aria-label="Falar com o Hub"><svg class="ic"><use href="#i-mic"/></svg></button>
     </div>
@@ -482,6 +495,8 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
   <input type="text" id="ai-input" class="ai-input" placeholder="Diga ou escreva: desligue a luz da sala" aria-label="Comando inteligente">
   <button class="ai-send" id="ai-send" title="Executar comando" aria-label="Enviar comando"><svg class="ic"><use href="#i-enviar"/></svg></button>
 </div>
+
+<p class="legenda" id="legenda" role="status" hidden></p>
 
 <nav class="scenes" id="scenes" aria-label="Cenas"></nav>
 
@@ -551,7 +566,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
           <button class="btn" id="radio-parar" disabled>Parar</button>
         </div>
         <div id="radio-lista" class="log" style="max-height:220px"><div class="empty">Busque uma rádio para ouvir de verdade, pelo diretório público radio-browser.</div></div>
-        <p class="hint" style="margin:0" id="radio-agora">Nenhuma rádio tocando.</p>
+        <p class="hint" id="radio-agora">Nenhuma rádio tocando.</p>
         <div class="linha">
           <button class="btn small" id="radio-ant"><svg class="ic" aria-hidden="true"><use href="#i-anterior"/></svg>Rádio anterior</button>
           <button class="btn small" id="radio-prox"><svg class="ic" aria-hidden="true"><use href="#i-proxima"/></svg>Próxima rádio</button>
@@ -571,7 +586,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
           <button class="btn primary" id="am-abrir">Buscar e ouvir</button>
           <button class="btn" id="am-biblioteca">Minha biblioteca</button>
         </div>
-        <p class="hint" style="margin:0">A Amazon não tem API pública de reprodução. O hub abre o Amazon Music já na sua busca, na sua conta, e a música toca lá.</p>
+        <p class="hint">A Amazon não tem API pública de reprodução. O hub abre o Amazon Music já na sua busca, na sua conta, e a música toca lá.</p>
       </section>
 
       <section class="bloco" aria-labelledby="h-pod">
@@ -615,7 +630,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
       <section class="bloco" aria-labelledby="h-ouvir">
         <h2 class="section-title" id="h-ouvir"><span>Como o hub ouve</span><span class="pill" id="ai-engine-status">verificando…</span></h2>
         <button class="btn" id="btn-escuta" aria-pressed="false">Escuta contínua: desligada</button>
-        <p class="hint" style="margin:0">Com a escuta contínua, diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho enquanto ela estiver ligada.</p>
+        <p class="hint">Com a escuta contínua, diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho enquanto ela estiver ligada.</p>
         <div class="two">
           <label class="hint rotulo-col">Palavra de ativação
             <input type="text" id="wake-word" aria-label="Palavra de ativação"></label>
@@ -716,7 +731,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
       <section class="bloco" aria-labelledby="h-timers">
         <h2 class="section-title" id="h-timers"><span>Timers de desligar</span><span class="pill" id="timers-count">—</span></h2>
         <div id="timers-list" class="pilha">
-          <div class="empty" style="padding:6px 0">Carregando da ponte…</div>
+          <div class="empty curta">Carregando da ponte…</div>
         </div>
       </section>
 
@@ -746,7 +761,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
         <div class="kv"><span>Custo sobre o valor acima</span><strong id="energy-cost">—</strong></div>
         <div id="energy-devices-list" class="pilha fina"></div>
         <canvas id="energia-grafico" width="640" height="160" style="width:100%;max-width:640px" aria-label="Gráfico de energia medida por dispositivo"></canvas>
-        <p class="hint" style="margin:0">O gráfico mostra só energia <strong>medida</strong> hoje. Sem medidor, fica vazio. Estimativa só aparece com esse nome, quando a ponte a declara.</p>
+        <p class="hint">O gráfico mostra só energia <strong>medida</strong> hoje. Sem medidor, fica vazio. Estimativa só aparece com esse nome, quando a ponte a declara.</p>
         <div class="linha">
           <button class="btn small" id="btn-conta-luz">Conta de luz do mês</button>
           <label class="hint rotulo">Meta R$ <input type="number" id="meta-luz" style="width:90px" min="0"></label>
@@ -756,7 +771,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
 
       <section class="bloco" aria-labelledby="h-ferias">
         <h2 class="section-title" id="h-ferias"><span>Modo férias</span><button class="btn ghost small" id="btn-toggle-ferias" aria-pressed="false">Ativar</button></h2>
-        <p class="hint" style="margin:0">Alterna luzes à noite para parecer que há gente em casa. É um recurso declarado, não leitura de presença.</p>
+        <p class="hint">Alterna luzes à noite para parecer que há gente em casa. É um recurso declarado, não leitura de presença.</p>
       </section>
 
       <section class="bloco" aria-labelledby="h-hist">
@@ -776,13 +791,13 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
         <h2 class="section-title" id="h-presenca"><span>Presença</span><span class="pill" id="presenca-status">desconhecida</span></h2>
         <div id="presenca-list" class="log" style="max-height:none"></div>
         <button class="btn small" id="btn-presenca" type="button" disabled>Alternar minha presença</button>
-        <p class="hint" style="margin:0">A presença só muda com confirmação da ponte. Sem sensor ou registro, fica “desconhecida”.</p>
+        <p class="hint">A presença só muda com confirmação da ponte. Sem sensor ou registro, fica “desconhecida”.</p>
       </section>
 
       <section class="bloco" aria-labelledby="h-sensores">
         <h2 class="section-title" id="h-sensores"><span>Sensores</span></h2>
         <div id="sensores-list" class="log" style="max-height:none"><div class="empty">Sem leitura de sensor ainda.</div></div>
-        <p class="hint" style="margin:0">Leituras reais via Home Assistant ou ESPHome (configure <code>sensores</code> na ponte).</p>
+        <p class="hint">Leituras reais via Home Assistant ou ESPHome (configure <code>sensores</code> na ponte).</p>
       </section>
 
       <section class="bloco" aria-labelledby="h-casa-extra">
@@ -822,7 +837,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
           <input type="file" id="backup-file" accept="application/json,.json" hidden>
           <button class="btn small" id="btn-exportar-tudo">Exportar tudo</button>
         </div>
-        <p class="hint" style="margin:0" id="backup-hint">Backup e restauração passam pela ponte, com confirmação antes de restaurar.</p>
+        <p class="hint" id="backup-hint">Backup e restauração passam pela ponte, com confirmação antes de restaurar.</p>
       </section>
 
       <section class="bloco" aria-labelledby="h-logs">
@@ -849,7 +864,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
           </select>
           <button class="btn primary" id="add-reminder">Adicionar</button>
         </div>
-        <p class="hint" style="margin:0">Com horário, o hub <strong>fala o lembrete antes</strong> e de novo na hora, com notificação e som. Por voz: “lembrar de tomar o remédio às 15:30”.</p>
+        <p class="hint">Com horário, o hub <strong>fala o lembrete antes</strong> e de novo na hora, com notificação e som. Por voz: “lembrar de tomar o remédio às 15:30”.</p>
       </section>
 
       <section class="bloco" aria-labelledby="h-compras">
@@ -862,7 +877,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-pane="system"]{display:n
           </select>
           <button class="btn primary" id="add-nota">Adicionar</button>
         </div>
-        <p class="hint" style="margin:0">Fica salvo na ponte, igual em todos os aparelhos. Por voz: “adicionar leite na lista de compras”.</p>
+        <p class="hint">Fica salvo na ponte, igual em todos os aparelhos. Por voz: “adicionar leite na lista de compras”.</p>
       </section>
 
       <section class="bloco" aria-labelledby="h-vida">
@@ -1047,8 +1062,18 @@ function registrar(msg){
   }
 }
 let ultimaFala = '';
+let legendaTimer = null;
+function legendar(texto){
+  const el = $('#legenda'); if (!el || !texto) return;
+  const hora = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  el.innerHTML = icone('i-voz') + '<span class="quando">' + hora + '</span><span>' + esc(texto) + '</span>';
+  el.hidden = false;
+  clearTimeout(legendaTimer);
+  legendaTimer = setTimeout(() => { el.hidden = true; }, 20000);
+}
 function falar(texto){
   ultimaFala = texto;
+  legendar(texto);
   if (!CFG.voz || !window.speechSynthesis) return;
   const f = new SpeechSynthesisUtterance(texto);
   f.lang = 'pt-BR';
@@ -1098,7 +1123,8 @@ function relogio(){
   const saudacao = hora >= 5 && hora < 12 ? 'Bom dia' : hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite';
   $('#greeting').textContent = CFG.pessoa ? saudacao + ', ' + CFG.pessoa : saudacao;
 }
-setInterval(relogio, 1000); relogio();
+/* Aba escondida: relógio, contagens e Spotify param de gastar CPU e rede; alarmes e lembretes continuam. */
+setInterval(() => { if (!document.hidden) relogio(); }, 1000); relogio();
 
 if (navigator.getBattery){
   navigator.getBattery().then(bat => {
@@ -1317,7 +1343,7 @@ function linhaDispositivo(dev){
     '</div>';
   card.querySelector('.device-main').addEventListener('click', () => {
     if (estadoDe(dev.nome).ligado === null){
-      toast(dev.nome + ': estado desconhecido — use Ligar ou Desligar para comandar sem presumir.', 'err');
+      toast(dev.nome + ': estado desconhecido. Use Ligar ou Desligar para não presumir.', 'err');
       return;
     }
     alternar(i).catch(() => {});
@@ -1333,7 +1359,25 @@ function linhaDispositivo(dev){
   return card;
 }
 
+/* Redesenhar a lista não pode jogar o foco do teclado para o topo da página:
+   guarda qual controle de qual aparelho estava focado e devolve depois. */
 function desenharDispositivos(){
+  const foco = document.activeElement;
+  const linha = foco && foco.closest ? foco.closest('#devices .device') : null;
+  let seletor = null;
+  if (linha){
+    if (foco.classList.contains('device-main')) seletor = '.device-main';
+    else if (foco.classList.contains('fav')) seletor = '.fav';
+    else if (foco.classList.contains('timer')) seletor = '.timer';
+    else if (foco.dataset.explicit) seletor = '[data-explicit="' + foco.dataset.explicit + '"]';
+  }
+  montarDispositivos();
+  if (linha && seletor){
+    const volta = $('.device[data-i="' + linha.dataset.i + '"] ' + seletor);
+    if (volta) volta.focus({ preventScroll: true });
+  }
+}
+function montarDispositivos(){
   const alvo = $('#devices'); alvo.innerHTML = '';
   atualizarFolha();
   if (!CFG.devices.length){
@@ -1478,11 +1522,11 @@ function desenharTimers(){
   $('#timers-count').textContent = CFG.bridge ? String(timersAtivos.length) : '—';
   const alvo = $('#timers-list');
   if (!CFG.bridge){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Timers rodam na ponte. Configure a ponte para usar.</div>';
+    alvo.innerHTML = '<div class="empty curta">Timers rodam na ponte. Configure a ponte para usar.</div>';
     return;
   }
   if (!timersAtivos.length){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Nenhum temporizador em andamento.</div>';
+    alvo.innerHTML = '<div class="empty curta">Nenhum temporizador em andamento.</div>';
     return;
   }
   alvo.innerHTML = '';
@@ -1504,6 +1548,7 @@ function desenharTimers(){
 }
 /* Contagem regressiva sem redesenhar a grade (não rouba foco). */
 setInterval(() => {
+  if (document.hidden) return;
   $$('[data-timer-alvo]').forEach(el => { el.textContent = restante(el.dataset.timerAlvo); });
 }, 1000);
 
@@ -1546,15 +1591,15 @@ function desenharAutomacoes(){
   $('#auto-count').textContent = automacoesCarregadas ? String(automacoesAtivas.length) : '—';
   const alvo = $('#auto-list'); alvo.innerHTML = '';
   if (!CFG.bridge){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Automações rodam na ponte. Configure a ponte para criar.</div>';
+    alvo.innerHTML = '<div class="empty curta">Automações rodam na ponte. Configure a ponte para criar.</div>';
     return;
   }
   if (!automacoesCarregadas){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Carregando da ponte…</div>';
+    alvo.innerHTML = '<div class="empty curta">Carregando da ponte…</div>';
     return;
   }
   if (!automacoesAtivas.length){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Nenhuma automação. Crie a primeira abaixo.</div>';
+    alvo.innerHTML = '<div class="empty curta">Nenhuma automação. Crie a primeira abaixo.</div>';
     return;
   }
   automacoesAtivas.forEach((a, idx) => {
@@ -1676,55 +1721,96 @@ async function comandarVarios(indices, ligar){
 const tudo = ligar => comandarVarios(CFG.devices.map((_, i) => i), ligar);
 const ligarPorLocal = (local, ligar) => comandarVarios(
   CFG.devices.map((d, i) => semAcento(d.local) === semAcento(local) ? i : -1).filter(i => i >= 0), ligar);
-function relatarCena(nome, resultados){
+function relatarCena(nome, resultados, tipo = 'Cena'){
   const ok = resultados.flatMap(r => r.ok || []);
   const falhas = resultados.flatMap(r => r.falhas || []);
+  const rotulo = tipo ? tipo + ' ' + nome : nome;
   if (!CFG.devices.length){
-    toast('Cena ' + nome + ': nenhum dispositivo configurado', 'err');
+    toast(rotulo + ': nenhum dispositivo configurado', 'err');
     return 'Nenhum dispositivo configurado.';
   }
-  let msg = 'Cena ' + nome + ': ' + (ok.length ? ok.join(', ') : 'nada comandado');
+  /* Nada comandado não é sucesso: diz que não havia o que fazer. */
+  if (!ok.length && !falhas.length){
+    const msg = rotulo + ': nenhum aparelho para comandar';
+    toast(msg); registrar(msg); falar(msg + '.');
+    return msg;
+  }
+  const semConfirmacao = ok.filter(x => x.endsWith('(sem confirmação)')).length;
+  let msg = rotulo + ': ' + (ok.length ? ok.join(', ') : 'nada comandado');
   if (falhas.length) msg += ' · Falhou: ' + falhas.join('; ');
   toast(msg, falhas.length ? 'err' : 'ok');
   registrar(msg);
-  falar(falhas.length ? 'Cena ' + nome + ' com falhas. Veja o painel.' : 'Cena ' + nome + ' aplicada.');
+  falar(falhas.length
+    ? rotulo + ': ' + falhas.length + (falhas.length > 1 ? ' falhas' : ' falha') + '. Veja o painel.'
+    : semConfirmacao
+      ? rotulo + ': comando enviado, ' + semConfirmacao + ' sem confirmação do aparelho.'
+      : rotulo + ': pronto.');
   return msg;
+}
+/* Spotify entra no relatório da cena: pausar só se estiver tocando. */
+async function spotifyNaCena(acao){
+  if (!Spotify.token || (acao === 'pausar' && !Spotify.tocando)) return { ok:[], falhas:[] };
+  try {
+    await Spotify[acao]();
+    return { ok:['Spotify ' + (acao === 'tocar' ? 'tocando' : 'pausado')], falhas:[] };
+  } catch (e){ return { ok:[], falhas:['Spotify: ' + e.message] }; }
 }
 const CENAS = [
   { nome:'Bom dia', icone:'i-amanhecer', fazer: async () => {
       const r = [await ligarPorLocal('Sala', true), await ligarPorLocal('Cozinha', true)];
-      if (Spotify.token) await Spotify.tocar().catch(() => {});
+      r.push(await spotifyNaCena('tocar'));
       return relatarCena('Bom dia', r);
   }},
   { nome:'Modo cinema', icone:'i-filme', fazer: async () => {
       const r = [await ligarPorLocal('Sala', false)];
       try { await Adaptadores.roku('PowerOn'); r.push({ ok:['Roku PowerOn'], falhas:[] }); }
       catch (e){ r.push({ ok:[], falhas:['Roku: ' + e.message] }); }
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+      r.push(await spotifyNaCena('pausar'));
       return relatarCena('Modo cinema', r);
   }},
-  { nome:'Boa noite', icone:'i-lua', fazer: async () => {
-      const r = [await tudo(false)];
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+  { nome:'Boa noite', icone:'i-lua', amplo:true, fazer: async () => {
+      const r = [await tudo(false), await spotifyNaCena('pausar')];
       return relatarCena('Boa noite', r);
   }},
-  { nome:'Sair', icone:'i-porta', fazer: async () => {
-      const r = [await tudo(false)];
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+  { nome:'Sair', icone:'i-porta', amplo:true, fazer: async () => {
+      const r = [await tudo(false), await spotifyNaCena('pausar')];
       return relatarCena('Sair', r);
   }},
-  { nome:'Tudo ligado', icone:'i-raio', fazer: async () => relatarCena('Tudo ligado', [await tudo(true)]) }
+  { nome:'Tudo ligado', icone:'i-raio', amplo:true, liga:true, fazer: async () => relatarCena('Tudo ligado', [await tudo(true)]) }
 ];
+/* Cenas que mexem na casa toda pedem um segundo toque em até 4 s:
+   o primeiro só mostra quantos aparelhos vão mudar. Voz e timers não passam
+   por aqui (a fala já é a intenção explícita). */
+function armarCena(b, c){
+  b.classList.add('armada');
+  b.innerHTML = icone('i-alerta') + 'Toque de novo: ' + (c.liga ? 'liga ' : 'desliga ') +
+    CFG.devices.length + (CFG.devices.length === 1 ? ' aparelho' : ' aparelhos');
+  clearTimeout(b._desarmar);
+  b._desarmar = setTimeout(() => desarmarCena(b, c), 4000);
+}
+function desarmarCena(b, c){
+  clearTimeout(b._desarmar);
+  b.classList.remove('armada');
+  b.innerHTML = icone(c.icone) + esc(c.nome);
+}
+async function rodarCena(b, c){
+  if (c.amplo && CFG.devices.length && !b.classList.contains('armada')){ armarCena(b, c); return; }
+  desarmarCena(b, c);
+  b.disabled = true; b.classList.add('rodando'); b.setAttribute('aria-busy', 'true');
+  registrar('cena · ' + c.nome);
+  try { await c.fazer(); } catch (e){ toast(e.message, 'err'); }
+  finally { b.disabled = false; b.classList.remove('rodando'); b.removeAttribute('aria-busy'); }
+}
 function desenharCenas(){
   const alvo = $('#scenes'); alvo.innerHTML = '';
   for (const c of CENAS){
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'scene';
+    b.dataset.cena = c.nome;
     b.innerHTML = icone(c.icone) + esc(c.nome);
-    b.addEventListener('click', async () => {
-      registrar('cena · ' + c.nome);
-      try { await c.fazer(); } catch (e){ toast(e.message, 'err'); }
-    });
+    b.addEventListener('click', () => rodarCena(b, c));
+    b.addEventListener('blur', () => { if (b.classList.contains('armada')) desarmarCena(b, c); });
     alvo.append(b);
   }
 }
@@ -1895,7 +1981,7 @@ const Spotify = {
     $('#sp-status').textContent = 'conectado';
     $('#sp-status').className = 'pill live';
     this.atualizar();
-    if (!this.timer) this.timer = setInterval(() => this.atualizar(), 3000);
+    if (!this.timer) this.timer = setInterval(() => { if (!document.hidden) this.atualizar(); }, 3000);
   },
   desconectado(motivo){
     this.tocando = null; this.volumeAtual = null;
@@ -2563,7 +2649,7 @@ document.querySelectorAll('[data-modo]').forEach(btn => {
       Radio.parar();
       if (Spotify.token) await Spotify.tocar().catch(() => {});
       falar('Modo foco.');
-    } else falar('Modo cinema.');
+    }
   });
 });
 async function marcarPresenca(presente){
@@ -2962,16 +3048,15 @@ $('#btn-conta-luz').addEventListener('click', async () => {
 $('#btn-desligar-tudo').addEventListener('click', async () => {
   const excecoes = $('#excecoes-desligar').value.toLowerCase()
     .split(',').map(x => x.trim()).filter(Boolean);
-  const alvos = CFG.devices.filter(d =>
-    !excecoes.some(e => d.nome.toLowerCase().includes(e)));
-  if (!confirm('Desligar ' + alvos.length + ' dispositivos? Exceções: ' +
+  const indices = CFG.devices.map((d, i) => i).filter(i =>
+    !excecoes.some(e => CFG.devices[i].nome.toLowerCase().includes(e)));
+  if (!indices.length){ toast('Nenhum aparelho para desligar com essas exceções'); return; }
+  if (!confirm('Desligar ' + indices.length + ' dispositivos? Exceções: ' +
     (excecoes.join(', ') || 'nenhuma'))) return;
-  let ok = 0, falhou = 0;
-  for (const d of alvos){
-    try { await executarComandoIA('desligar ' + d.nome); ok++; }
-    catch { falhou++; }
-  }
-  falar('Desliguei ' + ok + ' dispositivos' + (falhou ? ', ' + falhou + ' falharam' : '') + '.');
+  const btn = $('#btn-desligar-tudo'); btn.disabled = true;
+  /* Cada aparelho conta como feito só com a resposta da integração. */
+  try { relatarCena('Desligar tudo', [await comandarVarios(indices, false)], ''); }
+  finally { btn.disabled = false; }
 });
 $('#camera-url').value = localStorage.getItem('hub_camera_url') || '';
 $('#btn-camera').addEventListener('click', () => {
@@ -3126,24 +3211,37 @@ $('#btn-cofre').addEventListener('click', async () => {
 $('#btn-qr-visita').addEventListener('click', () => {
   const img = $('#qr-visita');
   img.hidden = false;
+  img.onerror = () => { img.hidden = true; toast('Não consegui gerar o QR agora: o serviço de QR não respondeu', 'err'); };
   img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' +
     encodeURIComponent(location.href);
   falar('QR do hub na tela. A visita escaneia e abre o painel.');
 });
+/* Modo visita: só música, TV e os aparelhos. Sai pelo cadeado da faixa, com PIN.
+   O PIN fica na sessão desta aba, então recarregar a página não tira o modo. */
+function aplicarModoVisita(ligado){
+  document.body.classList.toggle('modo-visita', ligado);
+  $('#btn-sair-visita').hidden = !ligado;
+  const aba = $('.tab[aria-selected="true"]');
+  if (ligado && aba && !['music', 'tv'].includes(aba.dataset.pane)) ativarAba('music');
+}
 $('#btn-modo-visita').addEventListener('click', () => {
-  const pin = prompt('PIN para sair do modo visita (4 dígitos)');
-  if (!pin || pin.length < 4) return;
-  sessionStorage.setItem('hub_visita_pin', pin);
-  document.body.classList.add('modo-visita');
-  falar('Modo visita ligado: só música e luzes. Para sair, aperte o botão de novo.');
-  $('#btn-modo-visita').onclick = () => {
-    if (prompt('PIN de saída') === sessionStorage.getItem('hub_visita_pin')){
-      document.body.classList.remove('modo-visita');
-      sessionStorage.removeItem('hub_visita_pin');
-      falar('Modo visita desligado.');
-    } else toast('PIN errado', 'err');
-  };
+  const pin = prompt('Crie um PIN de pelo menos 4 dígitos para sair do modo visita');
+  if (pin === null) return;
+  if (pin.trim().length < 4){ toast('O PIN precisa ter pelo menos 4 dígitos', 'err'); return; }
+  sessionStorage.setItem('hub_visita_pin', pin.trim());
+  aplicarModoVisita(true);
+  falar('Modo visita ligado: só música, TV e aparelhos. Para sair, toque no cadeado no topo.');
 });
+$('#btn-sair-visita').addEventListener('click', () => {
+  const pin = prompt('PIN para sair do modo visita');
+  if (pin === null) return;
+  if (pin.trim() === sessionStorage.getItem('hub_visita_pin')){
+    sessionStorage.removeItem('hub_visita_pin');
+    aplicarModoVisita(false);
+    falar('Modo visita desligado.');
+  } else toast('PIN errado', 'err');
+});
+if (sessionStorage.getItem('hub_visita_pin')) aplicarModoVisita(true);
 
 /* ---------- PR9: plataforma (itens 41–50) ---------- */
 $('#btn-atualizar-hub').addEventListener('click', async () => {
@@ -3479,8 +3577,6 @@ function atualizarModoFeriasUI(ativo){
   const btn = $('#btn-toggle-ferias');
   btn.textContent = modoFeriasAtivo ? 'Desativar' : 'Ativar';
   btn.setAttribute('aria-pressed', String(modoFeriasAtivo));
-  btn.style.background = modoFeriasAtivo ? 'var(--iris)' : 'transparent';
-  btn.style.color = modoFeriasAtivo ? '#fff' : 'var(--iris)';
 }
 $('#btn-toggle-ferias').addEventListener('click', async () => {
   try {
@@ -3514,7 +3610,9 @@ $('#global-search').addEventListener('input', e => {
   });
   for (const c of CENAS)
     if (semAcento(c.nome).includes(q))
-      resultados.push({ rotulo:'Cena: ' + c.nome, acao: () => c.fazer() });
+      resultados.push({ rotulo:'Cena: ' + c.nome, acao: () => {
+        const b = $('.scene[data-cena="' + c.nome + '"]');
+        if (b){ b.focus(); rodarCena(b, c); } else c.fazer(); } });
   automacoesAtivas.forEach(a => {
     if (semAcento(a.nome + ' ' + (a.alvo || '')).includes(q))
       resultados.push({ rotulo:'Automação: ' + a.nome + (a.hora ? ' às ' + a.hora : ''),
@@ -3665,9 +3763,12 @@ function ativarAba(nome){
   if ($('#navbar [aria-current="true"]:not([data-ir="casa"])')) marcarAtalho(nome);
   if (nome === 'system'){ carregarIntegracoes(); carregarPresenca(); carregarLogs(); atualizarEnergiaUI(); }
 }
-$$('.tab').forEach((tab, idx, todas) => {
+$$('.tab').forEach(tab => {
   tab.addEventListener('click', () => ativarAba(tab.dataset.pane));
   tab.addEventListener('keydown', e => {
+    /* Só as abas visíveis: no modo visita as escondidas não entram no giro. */
+    const todas = $$('.tab').filter(t => getComputedStyle(t).display !== 'none');
+    const idx = todas.indexOf(tab);
     let alvo = null;
     if (e.key === 'ArrowRight') alvo = todas[(idx + 1) % todas.length];
     else if (e.key === 'ArrowLeft') alvo = todas[(idx - 1 + todas.length) % todas.length];
@@ -3710,7 +3811,10 @@ document.addEventListener('fullscreenchange', () => {
   else if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && document.fullscreenElement) manterAcesa();
+  if (document.hidden) return;
+  if (document.fullscreenElement) manterAcesa();
+  relogio();
+  if (Spotify.timer) Spotify.atualizar().catch(() => {});
 });
 $('#btn-full').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
