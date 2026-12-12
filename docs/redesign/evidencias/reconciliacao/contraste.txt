@@ -1,0 +1,12 @@
+escuro          cena armada               5.70:1 AA
+escuro          legenda texto            16.74:1 AA
+escuro          legenda hora              6.05:1 AA
+escuro          OK do controle (hover)    8.17:1 AA
+claro           cena armada               5.84:1 AA
+claro           legenda texto            18.26:1 AA
+claro           legenda hora              6.39:1 AA
+claro           OK do controle (hover)    5.45:1 AA
+alto contraste  cena armada               8.47:1 AA
+alto contraste  legenda texto            19.80:1 AA
+alto contraste  legenda hora             16.06:1 AA
+alto contraste  OK do controle (hover)   15.47:1 AA
