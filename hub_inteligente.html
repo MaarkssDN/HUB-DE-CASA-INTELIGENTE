@@ -26,7 +26,7 @@
   color-scheme:dark;
   /* noite: chão de tinta, letra de papel */
   --bg:#121419;--surface:#1b1e25;--surface-2:#242832;--input:#15181e;
-  --line:#2f343e;--line-strong:#5b616d;--text:#eef0f3;--muted:#a6acb7;
+  --line:#2f343e;--line-strong:#6b717d;--text:#eef0f3;--muted:#a6acb7;
   --band:#1d3fbf;--on-band:#ffffff;--band-ink:#9fb2ff;
   --lamp:#f5c518;--on-lamp:#16181d;--lamp-wash:rgba(245,197,24,.12);
   --alert:#ff6b73;--alert-fill:#c8242f;--on-alert:#ffffff;
@@ -85,7 +85,7 @@ button{cursor:pointer}
   border-radius:var(--radius);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-md);
   transition:background var(--rapido) var(--ease)}
 .icon-btn:hover{background:rgba(255,255,255,.14)}
-.band .icon-btn:focus-visible{outline-color:var(--on-band)}
+.band .icon-btn:focus-visible,.sheet header .icon-btn:focus-visible{outline-color:var(--on-band)}
 .mic{background:var(--on-band);color:var(--band);width:48px;height:48px;border-radius:50%}
 .mic:hover{background:var(--on-band)}
 .mic.listening{background:var(--lamp);color:var(--on-lamp)}
@@ -682,7 +682,7 @@ body.modo-visita .navbar{grid-template-columns:repeat(3,1fr)}
 
     <!-- ===== TV ===== -->
     <div class="pane" id="pane-tv" role="tabpanel" aria-labelledby="tab-tv">
-      <h2 class="section-title"><span>Roku</span><span class="pill" id="roku-status">não verificado</span></h2>
+      <h2 class="section-title"><span>Roku</span><span class="pill" id="roku-status">não verificada</span></h2>
       <div class="rk-row">
         <button class="rk" data-key="PowerOff" title="Desligar" aria-label="Desligar TV"><svg class="ic" aria-hidden="true"><use href="#i-desligar"/></svg></button>
         <button class="rk" data-key="Back" title="Voltar" aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg></button>
@@ -728,7 +728,7 @@ body.modo-visita .navbar{grid-template-columns:repeat(3,1fr)}
         </div>
         <div class="linha">
           <button class="btn" id="btn-desligar-tudo"><svg class="ic" aria-hidden="true"><use href="#i-desligar"/></svg>Desligar tudo</button>
-          <input type="text" id="excecoes-desligar" placeholder="Menos: geladeira, roteador" aria-label="Exceções ao desligar tudo" class="cresce">
+          <input type="text" id="excecoes-desligar" placeholder="Nunca desligar: geladeira, roteador" aria-label="Aparelhos que nunca desligam em Desligar tudo, Boa noite e Sair" class="cresce">
         </div>
       </section>
 
@@ -837,7 +837,7 @@ body.modo-visita .navbar{grid-template-columns:repeat(3,1fr)}
         <h2 class="section-title" id="h-backup"><span>Backup</span></h2>
         <div class="linha">
           <button class="btn small" id="btn-backup" type="button">Baixar backup da configuração</button>
-          <label class="btn small" for="backup-file" style="cursor:pointer">Restaurar backup…</label>
+          <button class="btn small" id="btn-restaurar" type="button">Restaurar backup…</button>
           <input type="file" id="backup-file" accept="application/json,.json" hidden>
           <button class="btn small" id="btn-exportar-tudo">Exportar tudo</button>
         </div>
@@ -948,7 +948,7 @@ body.modo-visita .navbar{grid-template-columns:repeat(3,1fr)}
         <button class="btn" id="btn-geo" type="button">Usar minha localização</button>
       </fieldset>
       <fieldset><legend>Inteligência Artificial</legend>
-        <p class="hint" style="margin:0">A chave do Gemini <strong>não</strong> fica no navegador: ela é configurada somente no servidor da ponte (variável de ambiente). Sem chave no servidor, o hub usa o interpretador local de comandos e diz isso no selo “Cérebro da Casa”.</p>
+        <p class="hint" style="margin:0">A chave do Gemini <strong>não</strong> fica no navegador: ela é configurada somente no servidor da ponte (variável de ambiente). Sem chave no servidor, o hub usa o interpretador local de comandos e diz isso no selo de “Como o hub ouve”, na aba Voz.</p>
       </fieldset>
       <fieldset><legend>Ponte e Acesso Remoto</legend>
         <div class="field"><label for="cfg-bridge">Endereço da ponte</label>
@@ -973,7 +973,7 @@ body.modo-visita .navbar{grid-template-columns:repeat(3,1fr)}
       <fieldset><legend>Dispositivos da Casa</legend>
         <div class="field"><label for="cfg-devices">Configuração em JSON (lista vazia = nenhum dispositivo)</label>
           <textarea id="cfg-devices" spellcheck="false"></textarea></div>
-        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","icone":"💡","cor":"brand","via":"ifttt","on":"evento_on","off":"evento_off"}</code>. Vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, homeassistant, mqtt, hue, tapo, kasa, webhook. Via desconhecida gera erro visível, nunca sucesso fingido.</p>
+        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","via":"ifttt","on":"evento_on","off":"evento_off"}</code>. Vias aceitas: <span id="vias-aceitas"></span>. Via desconhecida gera erro visível, nunca sucesso fingido.</p>
         <button class="btn" id="btn-modelo-devices" type="button">Inserir modelo de um dispositivo</button>
       </fieldset>
       <fieldset><legend>Dados locais</legend>
@@ -1011,6 +1011,10 @@ function parseJSONSeguro(texto, padrao){
 
 const VIAS_CONHECIDAS = ['ifttt','ewelink','roku','tuya','url','shelly',
   'home-assistant','mqtt','zigbee2mqtt','hue','kasa','esphome'];
+/* Nomes que as pessoas escrevem de outro jeito para a mesma via. */
+const APELIDOS_VIA = { 'homeassistant':'home-assistant', 'home assistant':'home-assistant',
+  'webhook':'url', 'zigbee':'zigbee2mqtt' };
+const normalizarVia = v => { const x = String(v || '').trim().toLowerCase(); return APELIDOS_VIA[x] || x; };
 const PADRAO = {
   nome:'Casa', pessoa:'', voz:true, tema:'dark', lat:'', lon:'',
   roku:'', rokuApps:'', bridge:'', bridgeToken:'',
@@ -1022,8 +1026,25 @@ let timersAtivos = [];
 let automacoesAtivas = [];
 let automacoesCarregadas = false;
 let editandoAutomacao = -1;
-/* estados: nome -> { ligado: true|false|null, confirmado: true|false } */
+/* estados: nome -> { ligado: true|false|null, confirmado: true|false, antigo?: true } */
 let estados = {};
+/* Quando a ponte para de responder, o último estado lido vira leitura antiga:
+   continua visível, mas sem selo de confirmado, com a hora em que a ponte sumiu. */
+let ponteForaDesde = null;
+const horaCurta = d => d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+function marcarPonteFora(){
+  if (ponteForaDesde) return;
+  ponteForaDesde = new Date();
+  for (const nome of Object.keys(estados))
+    estados[nome] = Object.assign({}, estados[nome], { confirmado:false, antigo:true });
+  if (typeof desenharDispositivos === 'function' && $('#devices')) desenharDispositivos();
+}
+/* Última lista de aparelhos lida da ponte: aparece enquanto a ponte não responde. */
+const CHAVE_APARELHOS_PONTE = 'hub_aparelhos_ponte';
+if (CFG.bridge && !CFG.devices.length){
+  const cache = parseJSONSeguro(localStorage.getItem(CHAVE_APARELHOS_PONTE), []);
+  if (Array.isArray(cache)) CFG.devices = cache.filter(d => d && typeof d === 'object' && d.nome);
+}
 let favoritos = new Set(parseJSONSeguro(localStorage.getItem('hub_favoritos'), []));
 
 function carregarConfig(){
@@ -1206,14 +1227,14 @@ const Adaptadores = {
 };
 
 async function acionar(dev, ligar){
-  const via = String(dev.via || '').toLowerCase();
+  const via = normalizarVia(dev.via);
   if (!VIAS_CONHECIDAS.includes(via))
     throw new Error('Via desconhecida: “' + (dev.via || '(vazia)') + '”. Corrija em Configurações.');
   if (CFG.bridge)
     return Adaptadores.ponteComando({ dispositivo: dev.nome, acao: ligar ? 'on' : 'off' });
   switch (via){
     case 'roku': return Adaptadores.rokuDireto(ligar ? (dev.on || 'PowerOn') : (dev.off || 'PowerOff'));
-    case 'url': case 'webhook': return Adaptadores.urlDireta(ligar ? dev.on : dev.off);
+    case 'url': return Adaptadores.urlDireta(ligar ? dev.on : dev.off);
     default:
       throw new Error('“' + via + '” exige a ponte (a chave fica no servidor). Configure a ponte em Configurações.');
   }
@@ -1227,6 +1248,7 @@ function rotuloEstado(dev){
   const e = estadoDe(dev.nome);
   if (e.ligado === null) return 'Estado desconhecido';
   const base = e.ligado ? 'Ligado' : 'Desligado';
+  if (e.antigo && ponteForaDesde) return base + ' · leitura de ' + horaCurta(ponteForaDesde) + ', ponte sem resposta';
   return e.confirmado ? base + ' · confirmado' : base + ' · não confirmado';
 }
 function normalizarEstadoBruto(bruto){
@@ -1257,8 +1279,8 @@ function desenharComodos(){
   }
 }
 
-/* Ícone pelo tipo do aparelho (nome/cômodo); o "icone" do JSON só entra
-   quando nada é reconhecido, para manter um único conjunto de traços. */
+/* Ícone pelo tipo do aparelho (nome/via). O campo "icone" do JSON fica guardado
+   mas não é desenhado: emoji quebraria o conjunto único de traços. */
 const TIPOS_ICONE = [
   [/luz|lampada|abajur|led|lustre|spot|fita/, 'i-luz'],
   [/\btv\b|televis|roku|chromecast|fire ?stick/, 'i-tv'],
@@ -1272,7 +1294,6 @@ const TIPOS_ICONE = [
 function iconeDispositivo(dev){
   const alvo = semAcento(dev.nome + ' ' + (dev.via || ''));
   for (const [re, id] of TIPOS_ICONE) if (re.test(alvo)) return icone(id);
-  if (dev.icone && String(dev.icone).trim()) return '<span aria-hidden="true">' + esc(dev.icone) + '</span>';
   return icone('i-tomada');
 }
 function classeEstado(e){
@@ -1297,7 +1318,8 @@ function atualizarFolha(){
   const pend = est.filter(e => e.ligado !== null && !e.confirmado).length;
   const desc = total - conhecidos;
   let numero, rotulo;
-  if (!total){ numero = '–'; rotulo = 'nenhum aparelho cadastrado'; }
+  if (!total && CFG.bridge){ numero = '–'; rotulo = ponteForaDesde ? 'ponte sem resposta' : 'lendo aparelhos da ponte…'; }
+  else if (!total){ numero = '–'; rotulo = 'nenhum aparelho cadastrado'; }
   else if (!conhecidos){ numero = '–'; rotulo = 'estado ainda desconhecido'; }
   else { numero = String(ligados); rotulo = ligados === 1 ? 'ligado agora' : 'ligados agora'; }
   n.textContent = numero;
@@ -1307,8 +1329,9 @@ function atualizarFolha(){
   if (total && conhecidos) marcas.push('<span class="marca">' + (conhecidos - ligados) + ' desligado' + (conhecidos - ligados === 1 ? '' : 's') + '</span>');
   if (pend) marcas.push('<span class="marca pend">' + icone('i-relogio') + pend + ' sem confirmação do aparelho</span>');
   if (desc && conhecidos) marcas.push('<span class="marca unk">' + icone('i-pergunta') + desc + ' desconhecido' + (desc === 1 ? '' : 's') + '</span>');
+  if (ponteForaDesde && CFG.bridge) marcas.push('<span class="marca unk">' + icone('i-pergunta') + 'ponte sem resposta desde ' + horaCurta(ponteForaDesde) + '</span>');
   notas.innerHTML = marcas.join('');
-  const assinatura = numero + '|' + pend;
+  const assinatura = numero + '|' + pend + '|' + (ponteForaDesde ? 'fora' : '');
   if (folhaAnterior !== null && folhaAnterior !== assinatura){
     const f = $('#folha'); f.classList.remove('virou'); void f.offsetWidth; f.classList.add('virou');
   }
@@ -1333,7 +1356,7 @@ function linhaDispositivo(dev){
       '<span class="ico">' + iconeDispositivo(dev) + '</span>' +
       '<span class="txt"><span class="name">' + esc(dev.nome) + '</span>' +
         seloEstado(dev) +
-        (timer ? '<span class="device-timer-badge">' + icone('i-timer') + 'desliga em <span data-timer-alvo="' +
+        (timer ? '<span class="device-timer-badge">' + icone('i-timer') + (timer.acao === 'on' ? 'liga' : 'desliga') + ' em <span data-timer-alvo="' +
           esc(timer.alvo) + '">' + esc(restante(timer.alvo)) + '</span></span>' : '') +
       '</span>' +
       '<span class="switch" aria-hidden="true"></span>' +
@@ -1393,6 +1416,17 @@ function desenharDispositivos(){
 function montarDispositivos(){
   const alvo = $('#devices'); alvo.innerHTML = '';
   atualizarFolha();
+  if (!CFG.devices.length && CFG.bridge){
+    const vazio = document.createElement('div');
+    vazio.className = 'empty-state';
+    vazio.innerHTML = ponteForaDesde
+      ? '<strong style="color:var(--text);font-size:1.05rem">A ponte não respondeu</strong>' +
+        '<span>Sem a ponte o hub não sabe quais aparelhos existem. Confira se o computador da ponte ' +
+        'está ligado; a lista volta sozinha quando ela responder.</span>'
+      : '<strong style="color:var(--text);font-size:1.05rem">Lendo aparelhos da ponte…</strong>' +
+        '<span>A lista vem da ponte configurada em Configurações.</span>';
+    alvo.append(vazio); return;
+  }
   if (!CFG.devices.length){
     const vazio = document.createElement('div');
     vazio.className = 'empty-state';
@@ -1738,7 +1772,19 @@ async function comandarVarios(indices, ligar){
   }
   return { ok, falhas };
 }
-const tudo = ligar => comandarVarios(CFG.devices.map((_, i) => i), ligar);
+/* Aparelhos que nunca desligam (geladeira, roteador): valem para Desligar tudo,
+   Boa noite, Sair, o comando de voz e o timer de dormir. Ficam guardados no aparelho. */
+const CHAVE_EXCECOES = 'hub_excecoes_desligar';
+function excecoesDesligar(){
+  const campo = $('#excecoes-desligar');
+  const texto = campo ? campo.value : (localStorage.getItem(CHAVE_EXCECOES) || '');
+  return texto.split(',').map(x => semAcento(x).trim()).filter(Boolean);
+}
+function indicesParaDesligar(){
+  const fora = excecoesDesligar();
+  return CFG.devices.map((_, i) => i).filter(i => !fora.some(e => semAcento(CFG.devices[i].nome).includes(e)));
+}
+const tudo = ligar => comandarVarios(ligar ? CFG.devices.map((_, i) => i) : indicesParaDesligar(), ligar);
 const ligarPorLocal = (local, ligar) => comandarVarios(
   CFG.devices.map((d, i) => semAcento(d.local) === semAcento(local) ? i : -1).filter(i => i >= 0), ligar);
 function relatarCena(nome, resultados, tipo = 'Cena'){
@@ -1803,8 +1849,14 @@ const CENAS = [
    por aqui (a fala já é a intenção explícita). */
 function armarCena(b, c){
   b.classList.add('armada');
-  b.innerHTML = icone('i-alerta') + 'Toque de novo: ' + (c.liga ? 'liga ' : 'desliga ') +
-    CFG.devices.length + (CFG.devices.length === 1 ? ' aparelho' : ' aparelhos');
+  /* Conta só o que vai mudar: aparelho já confirmado no estado pedido fica de fora. */
+  const alvos = c.liga ? CFG.devices.map((_, i) => i) : indicesParaDesligar();
+  const n = alvos.filter(i => { const e = estadoDe(CFG.devices[i].nome); return !(e.ligado === !!c.liga && e.confirmado); }).length;
+  const poupados = CFG.devices.length - alvos.length;
+  b.innerHTML = icone('i-alerta') + 'Toque de novo: ' +
+    (n ? (c.liga ? 'liga ' : 'desliga ') + n + (n === 1 ? ' aparelho' : ' aparelhos')
+       : (c.liga ? 'nada a ligar' : 'nada a desligar')) +
+    (poupados ? ', menos ' + poupados : '');
   clearTimeout(b._desarmar);
   b._desarmar = setTimeout(() => desarmarCena(b, c), 4000);
 }
@@ -1844,7 +1896,7 @@ function desenharRoku(){
   } else if (rokuVerificada){
     selo.textContent = 'conectada' + (CFG.roku ? ' · ' + CFG.roku : ''); selo.className = 'pill live';
   } else {
-    selo.textContent = 'não verificado'; selo.className = 'pill';
+    selo.textContent = 'não verificada'; selo.className = 'pill';
   }
   $('#roku-hint').textContent = CFG.roku || CFG.bridge
     ? 'Use “Testar conexão” para verificar de verdade. Comandos diretos (sem ponte) são enviados sem confirmação de leitura.'
@@ -3065,11 +3117,11 @@ $('#btn-conta-luz').addEventListener('click', async () => {
     falar(texto);
   } catch (e){ box.textContent = 'Energia indisponível: ' + e.message; }
 });
+$('#excecoes-desligar').value = localStorage.getItem(CHAVE_EXCECOES) || '';
+$('#excecoes-desligar').addEventListener('change', e => localStorage.setItem(CHAVE_EXCECOES, e.target.value.trim()));
 $('#btn-desligar-tudo').addEventListener('click', async () => {
-  const excecoes = $('#excecoes-desligar').value.toLowerCase()
-    .split(',').map(x => x.trim()).filter(Boolean);
-  const indices = CFG.devices.map((d, i) => i).filter(i =>
-    !excecoes.some(e => CFG.devices[i].nome.toLowerCase().includes(e)));
+  const excecoes = excecoesDesligar();
+  const indices = indicesParaDesligar();
   if (!indices.length){ toast('Nenhum aparelho para desligar com essas exceções'); return; }
   if (!confirm('Desligar ' + indices.length + ' dispositivos? Exceções: ' +
     (excecoes.join(', ') || 'nenhuma'))) return;
@@ -3106,11 +3158,15 @@ $('#btn-irrigacao').addEventListener('click', async () => {
   await executarComandoIA('ligar irrigação');
 });
 $('#btn-manutencao-ar').addEventListener('click', () => {
-  const horas = Number(localStorage.getItem('hub_ar_horas')) || 0;
+  /* As horas vêm só do que este painel viu ligado enquanto estava aberto: diz isso,
+     em vez de afirmar que o filtro está bom. */
+  const temAr = CFG.devices.some(d => /ar.condicionado|ar split/i.test(d.nome));
+  if (!temAr){ falar('Nenhum ar-condicionado cadastrado, então não há horas de uso para contar.'); return; }
+  const horas = Math.round(Number(localStorage.getItem('hub_ar_horas')) || 0);
   const limite = 500;
   falar(horas >= limite
-    ? 'Hora de limpar o filtro do ar-condicionado: ' + horas + ' horas de uso registradas.'
-    : 'Filtro do ar ok: ' + horas + ' de ' + limite + ' horas até a limpeza.');
+    ? 'Hora de limpar o filtro do ar-condicionado: ' + horas + ' horas de uso contadas por este painel.'
+    : 'Ar-condicionado com ' + horas + ' horas de uso contadas por este painel, só enquanto ele fica aberto. A limpeza é sugerida a cada ' + limite + ' horas.');
 });
 setInterval(() => {
   const ar = CFG.devices.find(d => /ar.condicionado|ar split/i.test(d.nome));
@@ -3301,6 +3357,9 @@ function aplicarAcessibilidade(){
     localStorage.getItem('hub_fonte_grande') === '1' ? '20px' : '';
   document.body.classList.toggle('alto-contraste',
     localStorage.getItem('hub_contraste') === '1');
+  /* O botão diz a verdade também depois de recarregar a página. */
+  $('#btn-fonte-grande').setAttribute('aria-pressed', String(localStorage.getItem('hub_fonte_grande') === '1'));
+  $('#btn-contraste').setAttribute('aria-pressed', String(localStorage.getItem('hub_contraste') === '1'));
 }
 $('#btn-fonte-grande').addEventListener('click', e => {
   const ligado = localStorage.getItem('hub_fonte_grande') === '1';
@@ -3337,22 +3396,27 @@ async function iniciarSSE(){
     ticket = d && (d.ticket || d.token);
     if (!ticket) throw new Error('ponte não emitiu ticket');
   } catch (e){
-    seloSSE('desconectado', 'err');
+    seloSSE('desconectada', 'err');
+    marcarPonteFora();
     agendarReconectarSSE();
     return;
   }
   const ev = new EventSource(ponteBase() + '/api/stream?ticket=' + encodeURIComponent(ticket));
   sse = ev;
-  ev.onopen = () => { sseTentativa = 0; seloSSE('conectado', 'live'); };
+  ev.onopen = () => {
+    sseTentativa = 0; seloSSE('conectada', 'live');
+    if (ponteForaDesde) carregarEstadoRemoto();   // relê tudo ao voltar
+  };
   ev.onerror = () => {
-    seloSSE('desconectado', 'err');
+    seloSSE('desconectada', 'err');
+    marcarPonteFora();
     ev.close(); if (sse === ev) sse = null;
     agendarReconectarSSE();
   };
   const aoReceber = fn => e => { try { fn(parseJSONSeguro(e.data, null)); } catch {} };
   ev.addEventListener('conectado', aoReceber(d => {
     if (!d) return;
-    if (d.estado) estados = normalizarEstadoBruto(d.estado);
+    if (d.estado){ estados = normalizarEstadoBruto(d.estado); ponteForaDesde = null; }
     if (Array.isArray(d.timers)) timersAtivos = d.timers;
     if (Array.isArray(d.automacoes)){ automacoesAtivas = d.automacoes; automacoesCarregadas = true; }
     if (typeof d.modoFerias === 'boolean') atualizarModoFeriasUI(d.modoFerias);
@@ -3575,6 +3639,7 @@ $('#btn-backup').addEventListener('click', async () => {
     toast('Backup baixado da ponte', 'ok');
   } catch (e){ toast('Backup indisponível: ' + e.message, 'err'); }
 });
+$('#btn-restaurar').addEventListener('click', () => $('#backup-file').click());
 $('#backup-file').addEventListener('change', async e => {
   const arquivo = e.target.files[0];
   e.target.value = '';
@@ -3692,7 +3757,7 @@ document.addEventListener('keydown', e => {
 });
 $('#btn-modelo-devices').addEventListener('click', () => {
   $('#cfg-devices').value = JSON.stringify([
-    { nome:'Nome do dispositivo', local:'Cômodo', icone:'💡', cor:'brand',
+    { nome:'Nome do dispositivo', local:'Cômodo',
       via:'ifttt', on:'evento_para_ligar', off:'evento_para_desligar' }
   ], null, 2);
   toast('Modelo inserido — troque pelos dados reais do seu aparelho');
@@ -3768,6 +3833,17 @@ $('#cfg-save').addEventListener('click', async () => {
   }
   const semNome = devs.findIndex(d => !d || !d.nome);
   if (semNome !== -1){ marcarErro('O item ' + (semNome + 1) + ' da lista não tem "nome". Todo dispositivo precisa de um.'); return; }
+  /* O nome é a chave do estado e dos comandos: dois iguais se confundem. */
+  const vistos = new Set();
+  const repetido = devs.find(d => { const k = semAcento(d.nome).trim(); if (vistos.has(k)) return true; vistos.add(k); return false; });
+  if (repetido){ marcarErro('O nome "' + repetido.nome + '" aparece duas vezes. Cada dispositivo precisa de um nome só dele.'); return; }
+  for (const d of devs) if (d.via) d.via = normalizarVia(d.via);
+  const viaRuim = devs.findIndex(d => !VIAS_CONHECIDAS.includes(normalizarVia(d.via)));
+  if (viaRuim !== -1){
+    marcarErro('O item ' + (viaRuim + 1) + ' ("' + devs[viaRuim].nome + '") usa a via "' + (devs[viaRuim].via || '(vazia)') +
+      '", que o hub não conhece. Vias aceitas: ' + VIAS_CONHECIDAS.join(', ') + '.');
+    return;
+  }
   campoDevs.removeAttribute('aria-invalid');
   Object.assign(CFG, {
     nome: $('#cfg-nome').value.trim() || 'Casa',
@@ -3871,8 +3947,10 @@ async function carregarEstadoRemoto(){
       /* A ponte é a fonte da verdade dos dispositivos quando configurada */
       const locais = new Map(CFG.devices.map(x => [x.nome, x]));
       CFG.devices = d.dispositivos.map(x => Object.assign({}, locais.get(x.nome) || {}, x));
+      try { localStorage.setItem(CHAVE_APARELHOS_PONTE, JSON.stringify(CFG.devices)); } catch {}
       desenharComodos();
     }
+    if (d && (d.estado || Array.isArray(d.dispositivos))) ponteForaDesde = null;
     if (d && d.estado) estados = normalizarEstadoBruto(d.estado);
     else if (d && Array.isArray(d.dispositivos)){
       estados = {};
@@ -3892,7 +3970,7 @@ async function carregarEstadoRemoto(){
         : '<div class="empty">Sem leitura de sensor ainda.</div>';
     }
     desenharDispositivos(); desenharTimers(); desenharAutomacoes();
-  } catch { /* selo SSE e painéis mostram a indisponibilidade */ }
+  } catch { marcarPonteFora(); /* selo SSE e painéis mostram a indisponibilidade */ }
 }
 async function recarregarTudo(){
   iniciarSSE();
@@ -3901,6 +3979,7 @@ async function recarregarTudo(){
 }
 document.title = 'Hub · ' + CFG.nome;
 if (location.protocol === 'file:') $('#banner-file').style.display = 'flex';
+$('#vias-aceitas').textContent = VIAS_CONHECIDAS.join(', ') + ' (webhook vale como url)';
 desenharCenas();
 desenharComodos();
 desenharDispositivos();
