@@ -3,638 +3,932 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0b10">
+<meta name="theme-color" content="#1d3fbf">
 <title>Hub de Casa Inteligente</title>
 <meta name="description" content="Painel de controle para casa inteligente com automações e integração com Roku, eWeLink, Tuya, IFTTT e Google Home. Sem dados inventados: o que não foi lido de um aparelho real aparece como desconhecido.">
 <link rel="icon" href="icone.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/sofia-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Hub de Casa Inteligente — mundo "Folhinha": papel de jornal, tinta,
+   faixa do patrocinador em cobalto, vermelho de domingo só para alerta e
+   amarelo de lâmpada para "ligado". Sofia Sans servida pela própria ponte. */
+@font-face{font-family:'Sofia Sans';src:url('assets/fonts/sofia-sans-latin.woff2') format('woff2');
+  font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Sofia Sans';src:url('assets/fonts/sofia-sans-latin-ext.woff2') format('woff2');
+  font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sofia Sans Extra Condensed';src:url('assets/fonts/sofia-sans-extra-condensed-latin.woff2') format('woff2');
+  font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Sofia Sans Extra Condensed';src:url('assets/fonts/sofia-sans-extra-condensed-latin-ext.woff2') format('woff2');
+  font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
 :root{
-  --bg:#0a0b10;--surface:rgba(23,25,34,.55);--surface-2:rgba(31,34,48,.7);
-  --line:rgba(255,255,255,.08);--brand:#e0ad38;--iris:#8a43f2;--cyan:#00c0d8;
-  --pulse:#fb475e;--ok:#35d39a;--text:#f2f4f8;--muted:#9aa3b8;--input:#0a0b10;
-  --radius:24px;--radius-sm:14px;
+  color-scheme:dark;
+  /* noite: chão de tinta, letra de papel */
+  --bg:#121419;--surface:#1b1e25;--surface-2:#242832;--input:#15181e;
+  --line:#2f343e;--line-strong:#6b717d;--text:#eef0f3;--muted:#a6acb7;
+  --band:#1d3fbf;--on-band:#ffffff;--band-ink:#9fb2ff;
+  --lamp:#f5c518;--on-lamp:#16181d;--lamp-wash:rgba(245,197,24,.12);
+  --alert:#ff6b73;--alert-fill:#c8242f;--on-alert:#ffffff;
+  --ok:#5ad39a;--focus:#9fb2ff;
+  --hatch:rgba(166,172,183,.28);
+  /* nomes antigos ainda lidos pelo JS e por estilos inline */
+  --brand:var(--lamp);--cyan:var(--band-ink);--iris:var(--band-ink);--pulse:var(--alert);
+  --radius:6px;--radius-sm:4px;
+  --font:'Sofia Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-num:'Sofia Sans Extra Condensed','Sofia Sans',system-ui,sans-serif;
+  --t-xs:.8125rem;--t-sm:.875rem;--t-base:1rem;--t-md:1.125rem;--t-lg:1.375rem;--t-xl:1.75rem;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+  --alvo:44px;--rapido:160ms;--ease:cubic-bezier(.2,.7,.2,1);
 }
 html[data-theme="light"]{
-  --bg:#eef1f6;--surface:rgba(255,255,255,.72);--surface-2:rgba(255,255,255,.9);
-  --line:rgba(15,23,42,.14);--text:#141824;--muted:#4c5568;--input:#ffffff;
-  --brand:#a87b12;--iris:#6d28d9;--cyan:#00798c;--pulse:#d81f3e;--ok:#0a7a55;
+  color-scheme:light;
+  /* dia: papel de jornal frio, tinta */
+  --bg:#f3f4f2;--surface:#ffffff;--surface-2:#e8eae6;--input:#ffffff;
+  --line:#d3d6d1;--line-strong:#7d828b;--text:#16181d;--muted:#4f5560;
+  --band:#1d3fbf;--on-band:#ffffff;--band-ink:#1d3fbf;
+  --lamp:#f5c518;--on-lamp:#16181d;--lamp-wash:#fdf3c8;
+  --alert:#b21f2a;--alert-fill:#c8242f;--on-alert:#ffffff;
+  --ok:#0f7a4f;--focus:#1d3fbf;
+  --hatch:rgba(79,85,96,.22);
 }
+body.alto-contraste{--bg:#000;--surface:#000;--surface-2:#000;--input:#000;--line:#fff;--line-strong:#fff;
+  --text:#fff;--muted:#fff;--band:#000;--on-band:#fff;--band-ink:#fff;--focus:#ffd400;--alert:#ff8a8f;--hatch:rgba(255,255,255,.5)}
+html[data-theme="light"] body.alto-contraste{--bg:#fff;--surface:#fff;--surface-2:#fff;--input:#fff;--line:#000;--line-strong:#000;
+  --text:#000;--muted:#000;--band:#000;--on-band:#fff;--band-ink:#000;--focus:#000;--alert:#8f0010;--hatch:rgba(0,0,0,.45)}
+body.alto-contraste .band{border-bottom:2px solid var(--text)}
+
 *{box-sizing:border-box}
-html,body{height:100%}
-body{margin:0;background-color:var(--bg);
-  background-image:radial-gradient(circle at 10% 20%,rgba(138,67,242,.09),transparent 30%),
-    radial-gradient(circle at 90% 80%,rgba(0,192,216,.09),transparent 30%),
-    radial-gradient(circle at 50% 100%,rgba(224,173,56,.05),transparent 40%);
-  color:var(--text);font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-  font-size:16px;line-height:1.45;padding:18px;display:flex;flex-direction:column;gap:16px;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+  font-size:var(--t-base);line-height:1.45;display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
-::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-thumb{background:rgba(128,140,160,.4);border-radius:8px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.clock{display:flex;flex-direction:column;line-height:1}
-.clock .hh{font-size:clamp(3rem,9vw,5.5rem);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.clock .hh small{font-size:.35em;font-weight:400;color:var(--cyan);margin-left:.15em}
-.clock .dd{font-size:1.05rem;color:var(--muted);margin-top:8px}
-.greeting{font-size:1.35rem;color:var(--cyan);font-weight:600;margin-bottom:-4px}
-.top-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
-.weather{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--radius);padding:12px 16px;min-width:170px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.weather .ico{font-size:2rem;line-height:1}
-.weather .t{font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
-.weather .desc{font-size:.85rem;color:var(--muted)}
-.icon-btn{background:var(--surface);border:1px solid var(--line);color:var(--text);width:52px;height:52px;
-  border-radius:50%;font-size:1.25rem;display:flex;align-items:center;justify-content:center;transition:all .3s;backdrop-filter:blur(12px)}
-.icon-btn:hover{border-color:var(--cyan);transform:scale(1.05)}
-.mic{width:66px;height:66px;font-size:1.6rem;border:2px solid var(--iris);color:var(--iris)}
-.mic:hover{background:var(--iris);color:#fff}
-.mic.listening{background:var(--iris);color:#fff;animation:mic 1.4s infinite}
-@keyframes mic{0%{box-shadow:0 0 0 0 rgba(138,67,242,.6)}70%{box-shadow:0 0 0 16px rgba(138,67,242,0)}100%{box-shadow:0 0 0 0 rgba(138,67,242,0)}}
-.ai-bar{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(138,67,242,.12),rgba(0,192,216,.12));
-  border:1px solid rgba(0,192,216,.25);border-radius:var(--radius);padding:8px 14px;backdrop-filter:blur(14px)}
-.ai-bar:focus-within{border-color:var(--cyan);box-shadow:0 0 20px rgba(0,192,216,.25)}
-.ai-badge{display:inline-flex;align-items:center;gap:4px;background:var(--iris);color:#fff;font-size:.78rem;
-  font-weight:700;padding:4px 10px;border-radius:999px;flex:none}
-.ai-input{flex:1;background:transparent;border:0;outline:none;color:var(--text);font-size:1.02rem;padding:6px 0;min-width:0}
-.ai-input::placeholder{color:var(--muted);opacity:.85}
-.ai-send{background:var(--cyan);color:#03171a;border:0;width:38px;height:38px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;font-size:1.15rem;font-weight:700;flex:none}
-.ai-send:disabled{opacity:.4}
-.scenes{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
-.scene{display:flex;align-items:center;gap:8px;white-space:nowrap;background:var(--surface);
-  border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:500;transition:all .2s;color:var(--text)}
-.scene:hover{border-color:var(--brand)}
-.room-bar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px}
-.room-chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;
-  font-size:.85rem;color:var(--muted);white-space:nowrap}
-.room-chip:hover{border-color:var(--cyan);color:var(--text)}
-.room-chip.active{background:var(--cyan);border-color:var(--cyan);color:#03171a;font-weight:600}
-.search-bar{display:flex;gap:8px;align-items:center}
-.search-results{display:flex;flex-direction:column;gap:6px}
-.search-results button{text-align:left;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--radius-sm);padding:9px 13px;color:var(--text)}
-.search-results button:hover{border-color:var(--cyan)}
-.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:16px;flex:1;min-height:0}
-.devices-container{display:flex;flex-direction:column;gap:10px;min-height:0}
-.devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-content:start;overflow-y:auto;padding-right:4px}
-.device{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;
-  display:flex;flex-direction:column;gap:10px;min-height:150px;backdrop-filter:blur(12px);transition:all .3s;position:relative}
-.device:hover{transform:translateY(-3px);box-shadow:0 8px 24px -8px rgba(0,0,0,.5)}
-.device-main{background:transparent;border:0;padding:0;text-align:left;color:inherit;display:flex;flex-direction:column;gap:10px;flex:1;width:100%}
-.device .row{display:flex;justify-content:space-between;align-items:flex-start;width:100%}
-.device .ico{font-size:1.75rem;line-height:1}
-.device .name{font-weight:600}
-.device .meta{font-size:.82rem;color:var(--muted)}
-.device .state{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:6px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none;opacity:.5}
-.device.on .dot{background:currentColor;box-shadow:0 0 8px currentColor;opacity:1}
-.device .body{margin-top:auto}
-.device-tools{display:flex;align-items:center;gap:6px}
-.tool-btn{background:rgba(128,140,160,.12);border:1px solid var(--line);border-radius:50%;width:30px;height:30px;
-  display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--muted)}
-.tool-btn:hover{color:var(--cyan);border-color:var(--cyan)}
-.tool-btn[aria-pressed="true"]{color:var(--brand);border-color:var(--brand)}
-.device-explicit{display:flex;gap:8px}
-.device-explicit button{flex:1;background:rgba(128,140,160,.1);border:1px solid var(--line);border-radius:10px;
-  padding:7px 4px;font-size:.82rem;color:inherit}
-.device-explicit button:hover{border-color:var(--cyan)}
-.device-timer-badge{font-size:.72rem;background:rgba(0,192,216,.18);border:1px solid var(--cyan);color:var(--cyan);
-  border-radius:999px;padding:2px 8px;display:inline-flex;gap:4px;margin-top:4px;font-variant-numeric:tabular-nums}
-.device.on.c-brand{background:#e0ad38;border-color:#e0ad38;color:#14150f}
-.device.on.c-cyan{background:#00c0d8;border-color:#00c0d8;color:#03171a}
-.device.on.c-iris{background:#8a43f2;border-color:#8a43f2;color:#fff}
-.device.on.c-pulse{background:#fb475e;border-color:#fb475e;color:#fff}
-.device.on.c-ok{background:#35d39a;border-color:#35d39a;color:#052018}
-.device.on .meta,.device.on .state{color:inherit;opacity:.8}
-.device.on .tool-btn,.device.on .device-explicit button{background:rgba(0,0,0,.18);color:inherit;border-color:rgba(0,0,0,.25)}
-.device.busy{opacity:.55}
-.empty-state{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);
-  padding:28px;text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;
+  stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- topo: faixa do patrocinador + folha do dia ---------- */
+.top{display:flex;flex-direction:column}
+.band{background:var(--band);color:var(--on-band);display:flex;align-items:center;justify-content:space-between;
+  gap:var(--s3);padding:calc(var(--s2) + env(safe-area-inset-top)) var(--s4) var(--s2)}
+.band-id{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.greeting{font-weight:700;font-size:var(--t-md);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .pill{border-color:rgba(255,255,255,.55);color:var(--on-band);align-self:flex-start;margin-top:2px}
+.band .pill.live{background:var(--on-band);color:var(--band);border-color:var(--on-band)}
+.band .pill.err{background:var(--alert-fill);border-color:var(--alert-fill);color:var(--on-alert)}
+.band-acts{display:flex;align-items:center;gap:var(--s1);flex:none}
+.icon-btn{background:transparent;border:1px solid transparent;color:inherit;width:var(--alvo);height:var(--alvo);
+  border-radius:var(--radius);display:inline-flex;align-items:center;justify-content:center;font-size:var(--t-md);
+  transition:background var(--rapido) var(--ease)}
+.icon-btn:hover{background:rgba(255,255,255,.14)}
+.band .icon-btn:focus-visible,.sheet header .icon-btn:focus-visible{outline-color:var(--on-band)}
+.mic{background:var(--on-band);color:var(--band);width:48px;height:48px;border-radius:50%}
+.mic:hover{background:var(--on-band)}
+.mic.listening{background:var(--lamp);color:var(--on-lamp)}
+@keyframes ouvindo{0%{box-shadow:0 0 0 0 rgba(245,197,24,.55)}100%{box-shadow:0 0 0 12px rgba(245,197,24,0)}}
+.mic.listening{animation:ouvindo 1.2s ease-out infinite}
+
+.folha{background:var(--surface);border-bottom:1px solid var(--line);padding:var(--s3) var(--s4) var(--s3);
+  display:grid;grid-template-columns:auto 1fr;grid-template-areas:"num notas" "rodape rodape";column-gap:var(--s4);row-gap:var(--s2);
+  transform-origin:top center}
+.folha-num{grid-area:num;display:flex;flex-direction:column;line-height:.85}
+.folha-num .n{font-family:var(--font-num);font-weight:800;font-size:6rem;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;color:var(--text)}
+.folha-num .n.desconhecido{color:var(--muted)}
+.folha-num .n-label{font-size:var(--t-sm);font-weight:600;color:var(--muted);margin-top:var(--s1)}
+.folha-notas{grid-area:notas;align-self:end;display:flex;flex-direction:column;gap:var(--s1);font-size:var(--t-sm);min-width:0}
+.folha-notas .marca{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.folha-notas .marca.pend{color:var(--text)}
+.folha-notas .marca.unk{color:var(--muted)}
+.folha-notas .marca.alerta{color:var(--alert)}
+.folha-rodape{grid-area:rodape;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s3);
+  border-top:1px solid var(--line);padding-top:var(--s3);font-size:var(--t-sm);color:var(--muted)}
+.folha-rodape .hh{font-family:var(--font-num);font-weight:700;font-size:var(--t-md);color:var(--text);font-variant-numeric:tabular-nums}
+.folha-rodape .dd{color:var(--text)}
+.folha-rodape .item-rodape{display:inline-flex;align-items:center;gap:4px}
+.weather .t{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+@keyframes virar{from{transform:rotateX(-14deg);opacity:.4}to{transform:none;opacity:1}}
+.folha.virou{animation:virar 260ms var(--ease)}
+
+/* ---------- barra de comando ---------- */
+.ai-bar{display:flex;align-items:center;gap:var(--s2);background:var(--input);border:1px solid var(--line-strong);
+  border-radius:var(--radius);padding:2px 2px 2px var(--s3);margin:var(--s3) var(--s4) 0}
+.ai-bar:focus-within{border-color:var(--focus)}
+.ai-badge{display:inline-flex;align-items:center;gap:4px;color:var(--band-ink);font-size:var(--t-xs);font-weight:700;flex:none}
+.ai-input{flex:1;background:transparent;border:0;outline:none;color:var(--text);font-size:var(--t-base);padding:10px 0;min-width:0}
+.ai-input::placeholder{color:var(--muted)}
+.ai-send{background:var(--band);color:var(--on-band);border:0;width:var(--alvo);height:var(--alvo);border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.ai-send:disabled{opacity:.45}
+
+/* ---------- cenas ---------- */
+.scenes{display:flex;gap:var(--s2);overflow-x:auto;padding:var(--s3) var(--s4) 2px;scrollbar-width:none}
+.scenes::-webkit-scrollbar{display:none}
+.scene{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--surface);min-height:var(--alvo);
+  border:1px solid var(--line-strong);border-radius:var(--radius);padding:0 var(--s3);font-weight:600;color:var(--text)}
+.scene:hover{border-color:var(--text)}
+.scene.armada{background:var(--alert-fill);border-color:var(--alert-fill);color:var(--on-alert)}
+.scene.rodando{opacity:.6;cursor:progress}
+.legenda{display:flex;align-items:baseline;gap:var(--s2);margin:var(--s2) var(--s4) 0;font-size:var(--t-sm);color:var(--text)}
+.legenda .ic{align-self:center;color:var(--muted)}
+.legenda .quando{font-size:var(--t-xs);color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+
+/* ---------- área principal ---------- */
+.grid{display:grid;grid-template-columns:1fr;gap:var(--s4);padding:var(--s3) var(--s4) var(--s6)}
+.devices-container{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.search-bar{display:flex;gap:var(--s2);align-items:center}
+.search-results{display:flex;flex-direction:column;gap:var(--s1)}
+.search-results button{text-align:left;background:var(--surface);border:1px solid var(--line);min-height:var(--alvo);
+  border-radius:var(--radius-sm);padding:var(--s2) var(--s3);color:var(--text)}
+.search-results button:hover{border-color:var(--text)}
+.room-bar{display:flex;gap:var(--s1);overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.room-bar::-webkit-scrollbar{display:none}
+.room-chip{background:transparent;border:0;border-bottom:2px solid transparent;min-height:var(--alvo);padding:0 var(--s2);
+  font-size:var(--t-sm);font-weight:600;color:var(--muted);white-space:nowrap}
+.room-chip:hover{color:var(--text)}
+.room-chip.active{color:var(--text);border-bottom-color:var(--text)}
+
+.devices{display:flex;flex-direction:column;gap:0}
+.comodo{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);margin:var(--s4) 0 var(--s1);
+  padding-bottom:var(--s1);border-bottom:2px solid var(--text)}
+.comodo:first-child{margin-top:var(--s1)}
+.comodo h2{margin:0;font-family:var(--font-num);font-weight:800;font-size:var(--t-xl);line-height:1;letter-spacing:.01em;text-transform:uppercase}
+.comodo span{font-size:var(--t-xs);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.device{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:var(--s2);
+  border-bottom:1px solid var(--line);padding:var(--s1) 0;position:relative;transition:background var(--rapido) var(--ease)}
+.device.on{background:var(--lamp-wash)}
+.device-main{grid-column:1/-1;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:var(--s3);
+  background:transparent;border:0;padding:var(--s2) var(--s1);text-align:left;color:inherit;min-height:56px;width:100%}
+.device .ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);
+  border:1px solid var(--line-strong);font-size:var(--t-lg);color:var(--text)}
+.device.on .ico{background:var(--lamp);border-color:var(--lamp);color:var(--on-lamp)}
+.device .txt{display:flex;flex-direction:column;min-width:0;gap:2px}
+.device .name{font-weight:700;font-size:var(--t-base);line-height:1.2;overflow-wrap:anywhere}
+.device .meta{font-size:var(--t-xs);color:var(--muted)}
+.state{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-xs);font-weight:700;
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:2px 6px;white-space:nowrap;width:max-content;max-width:100%}
+.state.st-on{background:var(--lamp);border-color:var(--lamp);color:var(--on-lamp)}
+.state.st-off{color:var(--text)}
+.state.st-pend{border-style:dashed;border-color:var(--text);color:var(--text)}
+.state.st-on.st-pend{background:var(--lamp-wash);border-color:var(--text)}
+.state.st-unk{color:var(--muted);border-color:var(--line-strong);
+  background:repeating-linear-gradient(135deg,var(--hatch) 0 2px,transparent 2px 6px)}
+.switch{width:46px;height:28px;border-radius:999px;border:2px solid var(--line-strong);position:relative;flex:none;
+  background:var(--surface-2);transition:background var(--rapido) var(--ease),border-color var(--rapido) var(--ease)}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:var(--muted);transition:transform var(--rapido) var(--ease),background var(--rapido) var(--ease)}
+.device.on .switch{background:var(--lamp);border-color:var(--on-lamp)}
+html:not([data-theme="light"]) .device.on .switch{border-color:var(--lamp)}
+.device.on .switch::after{transform:translateX(18px);background:var(--on-lamp)}
+.device.unk .switch{border-style:dashed;background:repeating-linear-gradient(135deg,var(--hatch) 0 2px,transparent 2px 6px)}
+.device.unk .switch::after{left:11px;opacity:.5}
+.device-tools{grid-column:1/-1;display:flex;align-items:center;gap:var(--s1);padding:0 var(--s1) var(--s1) 56px}
+.tool-btn{background:transparent;border:1px solid transparent;border-radius:var(--radius-sm);width:var(--alvo);height:var(--alvo);
+  display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:var(--t-md)}
+.tool-btn:hover{color:var(--text);border-color:var(--line-strong)}
+.tool-btn[aria-pressed="true"]{color:var(--text)}
+.tool-btn[aria-pressed="true"] .ic{fill:var(--lamp);stroke:var(--text)}
+.device-explicit{display:flex;gap:var(--s1);margin-left:auto}
+.device-explicit button{background:transparent;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  min-height:var(--alvo);min-width:var(--alvo);padding:0 var(--s3);font-size:var(--t-sm);font-weight:600;color:inherit}
+.device-explicit button:hover{border-color:var(--text)}
+.device-tools .via{font-size:var(--t-xs);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.device-timer-badge{display:inline-flex;align-items:center;gap:4px;font-size:var(--t-xs);font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--text)}
+.device.busy{opacity:.6}
+.device.busy .switch::after{animation:pisca .8s ease-in-out infinite alternate}
+@keyframes pisca{to{opacity:.3}}
+.empty-state{border:1px dashed var(--line-strong);border-radius:var(--radius);padding:var(--s5) var(--s4);
+  text-align:center;color:var(--muted);display:flex;flex-direction:column;gap:var(--s3);align-items:center;margin-top:var(--s2)}
+
+/* ---------- painel lateral (abas) ---------- */
 .side{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;
-  flex-direction:column;min-height:0;overflow:hidden;backdrop-filter:blur(12px);box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.tabs{display:flex;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
-.tab{flex:1;background:transparent;border:0;padding:14px 6px;color:var(--muted);font-weight:500;
-  border-bottom:2px solid transparent;white-space:nowrap;font-size:.9rem}
+  flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:0;
+  min-height:48px;padding:0 var(--s3);color:var(--muted);font-weight:600;border-bottom:3px solid transparent;
+  white-space:nowrap;font-size:var(--t-sm)}
 .tab:hover{color:var(--text)}
-.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--cyan)}
-.pane{display:none;padding:16px;overflow-y:auto;flex:1;min-height:0}
-.pane.active{display:flex;flex-direction:column;gap:14px;animation:fade-in .3s ease}
-@keyframes fade-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-.np{display:flex;gap:14px;align-items:center}
-.np img{width:72px;height:72px;border-radius:var(--radius-sm);background:var(--surface-2);object-fit:cover;flex:none}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--band-ink)}
+.pane{display:none;padding:var(--s4);overflow-y:auto;flex:1;min-height:0}
+.pane.active{display:flex;flex-direction:column;gap:var(--s3)}
+.np{display:flex;gap:var(--s3);align-items:center}
+.np img{width:64px;height:64px;border-radius:var(--radius-sm);background:var(--surface-2);object-fit:cover;flex:none}
 .np .txt{min-width:0}
-.np .title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.np .artist{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:4px;background:var(--surface-2);border-radius:4px;overflow:hidden}
-.bar span{display:block;height:100%;background:var(--ok);width:0;transition:width .9s linear}
-.player{display:flex;align-items:center;justify-content:center;gap:10px}
-.player button{background:var(--surface-2);border:1px solid var(--line);border-radius:50%;width:46px;height:46px;
-  display:flex;align-items:center;justify-content:center;font-size:1.05rem;color:var(--text)}
-.player button.main{width:58px;height:58px;background:var(--ok);border-color:var(--ok);color:#052018;font-size:1.3rem}
-.vol{display:flex;align-items:center;gap:10px}
-.vol input{flex:1;accent-color:var(--ok)}
-.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:230px;margin:0 auto}
-.dpad button,.rk{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
-  padding:14px 6px;display:flex;align-items:center;justify-content:center;color:var(--text)}
-.dpad button:hover,.rk:hover{border-color:var(--pulse)}
-.dpad .ok{background:var(--pulse);border-color:var(--pulse);color:#fff;font-weight:600}
-.rk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.app{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:12px;
-  display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--text)}
+.np .title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np .artist{color:var(--muted);font-size:var(--t-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:4px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--text);width:0;transition:width .9s linear}
+.player{display:flex;align-items:center;justify-content:center;gap:var(--s3)}
+.player button{background:transparent;border:1px solid var(--line-strong);border-radius:50%;width:var(--alvo);height:var(--alvo);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--text)}
+.player button.main{width:56px;height:56px;background:var(--band);border-color:var(--band);color:var(--on-band);font-size:var(--t-lg)}
+.vol{display:flex;align-items:center;gap:var(--s2)}
+.vol input{flex:1;accent-color:var(--band-ink)}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);max-width:240px;margin:0 auto}
+.dpad button,.rk{background:transparent;border:1px solid var(--line-strong);border-radius:var(--radius-sm);min-height:52px;
+  padding:var(--s2) 6px;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:var(--t-md)}
+.dpad button:hover,.rk:hover{border-color:var(--text)}
+.dpad .ok{background:var(--band);border-color:var(--band);color:var(--on-band);font-weight:800}
+.rk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
+.apps{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}
+.app{background:transparent;border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:var(--s3);min-height:var(--alvo);
+  display:flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);color:var(--text)}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--line);min-height:var(--alvo)}
 .item:last-child{border-bottom:0}
-.item input[type=checkbox]{width:20px;height:20px;accent-color:var(--cyan);flex:none}
+.item input[type=checkbox]{width:24px;height:24px;accent-color:var(--band-ink);flex:none}
 .item .lb{flex:1;min-width:0}
 .item .lb.done{text-decoration:line-through;color:var(--muted)}
-.item .when{font-size:.78rem;color:var(--cyan);font-variant-numeric:tabular-nums}
-.item .del{background:none;border:0;color:var(--muted);font-size:1rem;padding:4px}
-.empty{color:var(--muted);font-size:.9rem;padding:14px 0}
-.add{display:flex;gap:8px;flex:none;flex-wrap:wrap}
+.item .when{font-size:var(--t-xs);font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.item .del{background:none;border:0;color:var(--muted);width:var(--alvo);height:var(--alvo);font-size:1rem}
+.empty{color:var(--muted);font-size:var(--t-sm);padding:var(--s3) 0}
+.empty.curta{padding:var(--s2) 0}
+.add{display:flex;gap:var(--s2);flex:none;flex-wrap:wrap}
 .add input[type=text]{flex:1;min-width:140px}
-input[type=text],input[type=time],input[type=password],input[type=file],select,textarea{
-  background:var(--input);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 13px;width:100%;color:var(--text)}
-input:focus,textarea:focus,select:focus{border-color:var(--cyan);outline:none}
-.btn{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);padding:11px 16px;font-weight:500;color:var(--text)}
-.btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#03171a;font-weight:600}
-.btn.ghost{background:transparent}
-.btn.danger{border-color:var(--pulse);color:var(--pulse)}
-.btn.small{padding:6px 12px;font-size:.85rem}
-.ai-card{background:rgba(128,140,160,.06);border:1px solid var(--line);border-radius:var(--radius-sm);
-  padding:14px;display:flex;flex-direction:column;gap:10px}
-.timer-item{display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:rgba(0,192,216,.06);border:1px solid rgba(0,192,216,.2);border-radius:var(--radius-sm);padding:10px 14px}
-.timer-item .t-info{display:flex;flex-direction:column}
-.timer-item .t-name{font-weight:600;font-size:.92rem}
-.timer-item .t-time{font-size:.8rem;color:var(--cyan);font-variant-numeric:tabular-nums}
-.log{font-size:.8rem;color:var(--muted);display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
-.log b{color:var(--text);font-weight:500}
-.kv{display:flex;justify-content:space-between;gap:12px;font-size:.88rem}
+input[type=text],input[type=time],input[type=number],input[type=password],input[type=file],select,textarea{
+  background:var(--input);border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:10px 12px;min-height:var(--alvo);
+  width:100%;color:var(--text)}
+input:focus-visible,textarea:focus-visible,select:focus-visible{border-color:var(--focus);outline:2px solid var(--focus);outline-offset:0}
+[aria-invalid="true"]{border-color:var(--alert);border-width:2px}
+input[type=range]{accent-color:var(--band-ink);min-height:var(--alvo)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);min-height:var(--alvo);padding:0 var(--s4);font-weight:600;color:var(--text);
+  transition:border-color var(--rapido) var(--ease),background var(--rapido) var(--ease)}
+.btn:hover{border-color:var(--text)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--band);border-color:var(--band);color:var(--on-band)}
+.btn.primary:hover{border-color:var(--text)}
+.btn.ghost{border-color:transparent}
+.btn.ghost:hover{border-color:var(--line-strong)}
+.btn.danger{background:var(--alert-fill);border-color:var(--alert-fill);color:var(--on-alert)}
+.btn.small{min-height:var(--alvo);padding:0 var(--s3);font-size:var(--t-sm)}
+.btn[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ai-card{border-top:1px solid var(--line);padding:var(--s3) 0 0;display:flex;flex-direction:column;gap:var(--s3)}
+.timer-item{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);
+  border:1px solid var(--line);border-radius:var(--radius-sm);padding:var(--s2) var(--s3)}
+/* nome + detalhe em duas linhas: timers e automações */
+.t-info{display:flex;flex-direction:column;min-width:0}
+.t-name{font-weight:700;font-size:var(--t-sm)}
+.t-time{font-size:var(--t-xs);color:var(--muted);font-variant-numeric:tabular-nums}
+.log{font-size:var(--t-xs);color:var(--muted);display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+.log b{color:var(--text);font-weight:600}
+.kv{display:flex;justify-content:space-between;gap:var(--s3);font-size:var(--t-sm)}
 .kv span:first-child{color:var(--muted)}
-.dias{display:flex;gap:6px;flex-wrap:wrap}
-.dias label{display:flex;align-items:center;gap:4px;font-size:.82rem;color:var(--muted);
-  border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
-.dias input{accent-color:var(--cyan)}
-.modal{position:fixed;inset:0;background:rgba(6,7,11,.78);backdrop-filter:blur(6px);display:none;
-  align-items:center;justify-content:center;padding:18px;z-index:50}
-.modal.open{display:flex}
-.sheet{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius);
-  width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;color:var(--text)}
-.sheet header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
-.sheet h2{margin:0;font-size:1.2rem}
-.sheet .content{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:22px}
-.sheet footer{padding:16px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-fieldset{border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px;margin:0}
-legend{padding:0 8px;color:var(--brand);font-weight:600}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.field:last-child{margin-bottom:0}
-.field label{font-size:.88rem;color:var(--muted)}
-.hint{font-size:.8rem;color:var(--muted);line-height:1.5}
-.hint code{background:var(--surface-2);padding:1px 5px;border-radius:4px;font-size:.92em;word-break:break-all}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;line-height:1.5}
-.timer-popover{position:fixed;background:var(--surface-2);border:1px solid var(--cyan);border-radius:var(--radius-sm);
-  padding:10px;z-index:70;box-shadow:0 12px 36px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:6px;min-width:180px}
-.timer-popover button{background:transparent;border:0;text-align:left;padding:8px 10px;border-radius:8px;color:var(--text);font-size:.86rem}
-.timer-popover button:hover{background:rgba(0,192,216,.15)}
-#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;display:flex;flex-direction:column;
-  gap:8px;z-index:80;align-items:center;pointer-events:none;max-width:92vw}
-.toast{background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:11px 20px;
-  font-size:.9rem;box-shadow:0 12px 30px -12px #000;animation:toast-pop .25s ease;text-align:center;color:var(--text)}
-@keyframes toast-pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.toast.err{border-color:var(--pulse);color:var(--pulse)}
-.toast.ok{border-color:var(--ok)}
-.toast.ai{border-color:var(--iris)}
-.pill{font-size:.75rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dias{display:flex;gap:var(--s1);flex-wrap:wrap}
+.dias label{display:flex;align-items:center;gap:4px;font-size:var(--t-xs);font-weight:600;color:var(--text);min-height:var(--alvo);
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);padding:0 var(--s2);cursor:pointer}
+.dias input{accent-color:var(--band-ink)}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);font-size:var(--t-sm);
+  font-weight:700;color:var(--text);flex:none;text-transform:uppercase;letter-spacing:.04em}
+.hint{font-size:var(--t-xs);color:var(--muted);line-height:1.5}
+.bloco > .hint{margin:0}
+.hint code{background:var(--surface-2);padding:1px 5px;border-radius:var(--radius-sm);font-size:.92em;word-break:break-all}
+.pill{display:inline-flex;align-items:center;font-size:var(--t-xs);font-weight:600;padding:1px 8px;border-radius:var(--radius-sm);
+  border:1px solid var(--line-strong);color:var(--muted);white-space:nowrap}
 .pill.live{border-color:var(--ok);color:var(--ok)}
-.pill.err{border-color:var(--pulse);color:var(--pulse)}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;color:var(--muted);flex:none}
-.banner{display:none;background:rgba(251,71,94,.14);border:1px solid var(--pulse);border-radius:var(--radius-sm);
-  padding:12px 18px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.banner a{background:var(--cyan);color:#03171a;padding:8px 16px;border-radius:8px;font-weight:700;text-decoration:none;font-size:.85rem}
-@media (max-width:900px){
-  body{padding:14px;height:auto;min-height:100%}
-  .grid{grid-template-columns:1fr;flex:none}
-  .side{min-height:440px}
-  .devices{overflow:visible}
-  .weather{min-width:0;padding:9px 12px}
-  .weather .ico{font-size:1.4rem}
-  .weather .t{font-size:1.15rem}
-  .two{grid-template-columns:1fr}
+.pill.err{border-color:var(--alert);color:var(--alert)}
+
+/* ---------- blocos do painel (Onda 03) ---------- */
+.bloco{display:flex;flex-direction:column;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--line)}
+.bloco:first-child{border-top:0;padding-top:0}
+h2.section-title{margin:0;min-height:var(--alvo)}
+.linha{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.linha>.cresce,.add>.cresce{flex:1 1 160px;min-width:0;width:auto}
+.rotulo{display:inline-flex;align-items:center;gap:var(--s2)}
+.rotulo input[type=range]{width:120px}
+.rotulo-col{display:flex;flex-direction:column;gap:4px;font-weight:600}
+.pilha{display:flex;flex-direction:column;gap:var(--s2)}
+.pilha.fina{gap:4px;font-size:var(--t-xs);color:var(--muted)}
+.form-auto{display:flex;flex-direction:column;gap:var(--s2);border-top:1px dashed var(--line-strong);padding-top:var(--s3)}
+.form-auto strong{font-size:var(--t-sm)}
+textarea.curto{min-height:72px;font-family:var(--font);font-size:var(--t-sm)}
+.np .small-meta{font-size:var(--t-xs)}
+#pane-music .bar{margin:var(--s2) 0}
+.player button .ic{width:1.1em;height:1.1em}
+.player button.main .ic{width:1.35em;height:1.35em}
+.room-chip{display:inline-flex;align-items:center;gap:4px}
+.tag{display:inline-block;font-size:var(--t-xs);font-weight:700;border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  padding:0 5px;margin-right:6px;color:var(--muted);vertical-align:1px}
+.item .lb .when{margin-right:6px}
+.ponto{display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--muted);margin-right:8px;vertical-align:1px}
+.ponto.ok{background:var(--ok);border-color:var(--ok)}
+.item .del .ic,.timer-item .del .ic{width:1.1em;height:1.1em}
+@keyframes entrar{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pane.active{animation:entrar 180ms var(--ease)}
+
+/* ---------- atalhos fixos no celular ---------- */
+.navbar{display:none}
+@media (max-width:999px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .navbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--line-strong);padding-bottom:env(safe-area-inset-bottom)}
+  .navbar button{background:transparent;border:0;border-top:3px solid transparent;min-height:60px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:var(--t-xs);font-weight:600;
+    transition:color var(--rapido) var(--ease),border-color var(--rapido) var(--ease)}
+  .navbar button .ic{width:1.4em;height:1.4em}
+  .navbar button[aria-current="true"]{color:var(--text);border-top-color:var(--band-ink)}
+  #toasts{bottom:calc(76px + env(safe-area-inset-bottom))}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-body.alto-contraste{--bg:#000;--card:#111;--text:#fff;--muted:#ddd;--border:#fff}
-body.modo-visita #btn-config,body.modo-visita .tab[data-tab="sistema"]{display:none}
+
+/* ---------- configurações ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,11,14,.72);display:none;
+  align-items:flex-end;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius) var(--radius) 0 0;
+  width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;color:var(--text)}
+.sheet header{display:flex;justify-content:space-between;align-items:center;padding:var(--s2) var(--s2) var(--s2) var(--s4);
+  background:var(--band);color:var(--on-band)}
+.sheet h2{margin:0;font-size:var(--t-md)}
+.sheet .content{padding:var(--s4);overflow-y:auto;display:flex;flex-direction:column;gap:var(--s5)}
+.sheet footer{padding:var(--s3) var(--s4);border-top:1px solid var(--line);display:flex;gap:var(--s2);justify-content:flex-end;flex-wrap:wrap}
+fieldset{border:0;border-top:2px solid var(--text);padding:var(--s3) 0 0;margin:0}
+legend{padding:0 var(--s2) 0 0;font-family:var(--font-num);font-weight:800;font-size:var(--t-lg);text-transform:uppercase}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:var(--s3)}
+.field:last-child{margin-bottom:0}
+.field label{font-size:var(--t-sm);font-weight:600;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr;gap:var(--s3)}
+textarea{min-height:170px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--t-xs);line-height:1.5}
+.timer-popover{position:fixed;background:var(--surface);border:1px solid var(--text);border-radius:var(--radius-sm);
+  padding:var(--s1);z-index:70;display:flex;flex-direction:column;min-width:190px}
+.timer-popover button{background:transparent;border:0;text-align:left;min-height:var(--alvo);padding:0 var(--s3);
+  border-radius:var(--radius-sm);color:var(--text);font-size:var(--t-sm)}
+.timer-popover button:hover{background:var(--surface-2)}
+.timer-popover .titulo{font-size:var(--t-xs);font-weight:700;color:var(--muted);padding:var(--s1) var(--s2)}
+.timer-popover button.perigo{color:var(--alert)}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;
+  gap:var(--s2);z-index:80;align-items:center;pointer-events:none;width:min(520px,92vw)}
+.toast{background:var(--text);color:var(--bg);border-radius:var(--radius);padding:var(--s3) var(--s4);
+  font-size:var(--t-sm);font-weight:600;animation:toast-pop 200ms var(--ease);text-align:left;width:100%}
+@keyframes toast-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.toast.err{background:var(--alert-fill);color:var(--on-alert)}
+.toast.ok{background:var(--text);color:var(--bg)}
+.banner{display:none;background:var(--alert-fill);color:var(--on-alert);padding:var(--s3) var(--s4);
+  align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;font-size:var(--t-sm)}
+.banner code{border:1px solid var(--on-alert);padding:0 4px;border-radius:var(--radius-sm)}
+.banner a{background:var(--on-alert);color:var(--alert-fill);padding:var(--s2) var(--s4);border-radius:var(--radius-sm);
+  font-weight:700;text-decoration:none;min-height:var(--alvo);display:inline-flex;align-items:center}
+
+@media (min-width:600px){
+  .two{grid-template-columns:1fr 1fr}
+  .modal{align-items:center;padding:var(--s4)}
+  .sheet{border-radius:var(--radius)}
+  .folha{grid-template-columns:auto 1fr auto;grid-template-areas:"num notas rodape"}
+  .folha-rodape{border-top:0;padding-top:0;align-self:end;flex-direction:column;align-items:flex-end;text-align:right}
+}
+@media (min-width:1000px){
+  body{height:100%;min-height:100vh}
+  .grid{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);align-items:start;max-width:1400px;width:100%;margin:0 auto}
+  .ai-bar,.scenes,.legenda{max-width:1400px;width:calc(100% - 2*var(--s4));margin-left:auto;margin-right:auto}
+  .scenes{padding-left:0;padding-right:0}
+  .side{position:sticky;top:var(--s3);max-height:calc(100vh - 2*var(--s3))}
+  .folha-num .n{font-size:7.5rem}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.modo-visita #btn-config,body.modo-visita #scenes,
+body.modo-visita .tab:not([data-pane="music"]):not([data-pane="tv"]),
+body.modo-visita .pane:not(#pane-music):not(#pane-tv),
+body.modo-visita #navbar [data-ir="voz"],body.modo-visita #navbar [data-ir="ai"],
+body.modo-visita .device-tools .timer{display:none!important}
+body.modo-visita .navbar{grid-template-columns:repeat(3,1fr)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-tema" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol>
+  <symbol id="i-tela" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-config" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-voz" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></symbol>
+  <symbol id="i-luz" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-ar" viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5"/></symbol>
+  <symbol id="i-tomada" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></symbol>
+  <symbol id="i-ventilador" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.8"/><path d="M12 10.2c-1-3.4.2-6.7 2.6-6.7 2.6 0 2.4 4.3-2.6 6.7zM13.6 12.8c3.4.8 5.5 3.5 4.3 5.6-1.3 2.2-4.9 0-4.3-5.6zM10.4 12.8c-2.4 2.6-5.8 3.1-7 1-1.3-2.2 2.5-4.2 7-1z"/></symbol>
+  <symbol id="i-trava" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-som" viewBox="0 0 24 24"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M10 2.5h4M18.5 6l1.5-1.5"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-pergunta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.5M12 17h.01"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3.5L21 19.5H3z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
+  <symbol id="i-nuvem" viewBox="0 0 24 24"><path d="M7 18.5h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 10a4.3 4.3 0 0 0 0 8.5z"/></symbol>
+  <symbol id="i-chuva" viewBox="0 0 24 24"><path d="M7 14.5h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 6a4.3 4.3 0 0 0 0 8.5zM8.5 17.5l-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5"/></symbol>
+  <symbol id="i-tempestade" viewBox="0 0 24 24"><path d="M7 14.5h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 7 6a4.3 4.3 0 0 0 0 8.5zM12.5 14.5l-2 3.5h3l-2 3.5"/></symbol>
+  <symbol id="i-neblina" viewBox="0 0 24 24"><path d="M4 9h16M3 13h18M5 17h14"/></symbol>
+  <symbol id="i-bateria" viewBox="0 0 24 24"><rect x="2.5" y="7.5" width="17" height="9" rx="1.5"/><path d="M22 10.5v3"/></symbol>
+  <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></symbol>
+  <symbol id="i-amanhecer" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4.5V8M4.6 10.6l1.8 1.3M19.4 10.6l-1.8 1.3M5 21h14"/></symbol>
+  <symbol id="i-porta" viewBox="0 0 24 24"><path d="M14 3.5H6v17h8M10 12h10M17 9l3 3-3 3"/></symbol>
+  <symbol id="i-filme" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/></symbol>
+  <symbol id="i-casa" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20"/></symbol>
+  <symbol id="i-musica" viewBox="0 0 24 24"><path d="M9 17.5V5l10-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+  <symbol id="i-rotina" viewBox="0 0 24 24"><path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3"/></symbol>
+  <symbol id="i-sistema" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+  <symbol id="i-notas" viewBox="0 0 24 24"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 14.5h6M9 18h4"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-desligar" viewBox="0 0 24 24"><path d="M12 3v8M7.1 6.3a7.5 7.5 0 1 0 9.8 0"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></symbol>
+  <symbol id="i-anterior" viewBox="0 0 24 24"><path d="M6.5 5.5v13M18 5.5v13l-9-6.5z"/></symbol>
+  <symbol id="i-proxima" viewBox="0 0 24 24"><path d="M17.5 5.5v13M6 5.5v13l9-6.5z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+  <symbol id="i-volmenos" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 12h5"/></symbol>
+  <symbol id="i-volmais" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 12h5M18 9.5v5"/></symbol>
+  <symbol id="i-mudo" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-gravar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></symbol>
+  <symbol id="i-parar" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4L15.5 5.5l3 3-10 10z"/><path d="M13.5 7.5l3 3"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16"/><path d="M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-2"/></symbol>
+  <symbol id="i-repetir" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4.5v4h4"/></symbol>
+  <symbol id="i-retroceder" viewBox="0 0 24 24"><path d="M11.5 6.5v11L4.5 12zM19.5 6.5v11l-7-5.5z"/></symbol>
+  <symbol id="i-avancar" viewBox="0 0 24 24"><path d="M12.5 6.5v11l7-5.5zM4.5 6.5v11l7-5.5z"/></symbol>
+  <symbol id="i-opcoes" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></symbol>
+  <symbol id="i-cima" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+</svg>
 <div id="banner-file" class="banner">
-  <span style="font-size:.9rem">⚠️ <strong>Servidor local necessário:</strong> você abriu o arquivo direto (<code>file://</code>). Spotify e ponte exigem o servidor ativo. Inicie com <strong>iniciar.bat</strong> ou acesse:</span>
-  <a href="http://127.0.0.1:8099">Abrir em 127.0.0.1:8099 ↗</a>
+  <span><strong>Servidor local necessário:</strong> você abriu o arquivo direto (<code>file://</code>). Spotify e ponte exigem o servidor ativo. Inicie com <strong>iniciar.bat</strong> ou acesse:</span>
+  <a href="http://127.0.0.1:8099">Abrir em 127.0.0.1:8099</a>
 </div>
 
 <header class="top">
-  <div class="clock">
-    <div class="greeting" id="greeting">Olá</div>
-    <div class="hh" id="time">--:--</div>
-    <div class="dd" id="date">Carregando…</div>
-  </div>
-  <div class="top-right">
-    <span class="pill" id="sse-status" title="Conexão em tempo real com a ponte">ponte: não conectado</span>
-    <div class="weather" id="battery-widget" style="min-width:auto;padding:12px;display:none">
-      <span id="bat-ico" style="font-size:1.3rem">🔋</span>
-      <span id="bat-pct" style="font-weight:600;margin-left:6px">—</span>
+  <h1 class="sr">Hub de casa inteligente</h1>
+  <div class="band">
+    <div class="band-id">
+      <span class="greeting" id="greeting">Olá</span>
+      <span class="pill" id="sse-status" title="Conexão em tempo real com a ponte">ponte: não conectado</span>
     </div>
-    <div class="weather" id="weather" hidden>
-      <div class="ico" id="w-ico">·</div>
-      <div><div class="t" id="w-temp">—</div><div class="desc" id="w-desc">—</div></div>
+    <div class="band-acts">
+      <button class="icon-btn" id="btn-theme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro ou escuro"><svg class="ic"><use href="#i-tema"/></svg></button>
+      <button class="icon-btn" id="btn-full" title="Tela cheia" aria-label="Tela cheia"><svg class="ic"><use href="#i-tela"/></svg></button>
+      <button class="icon-btn" id="btn-sair-visita" title="Sair do modo visita" aria-label="Sair do modo visita (pede PIN)" hidden><svg class="ic"><use href="#i-trava"/></svg></button>
+      <button class="icon-btn" id="btn-config" title="Configurações" aria-label="Configurações"><svg class="ic"><use href="#i-config"/></svg></button>
+      <button class="icon-btn mic" id="btn-mic" title="Falar com o Hub" aria-label="Falar com o Hub"><svg class="ic"><use href="#i-mic"/></svg></button>
     </div>
-    <button class="icon-btn" id="btn-theme" title="Alternar tema claro/escuro" aria-label="Alternar tema claro ou escuro">◐</button>
-    <button class="icon-btn" id="btn-full" title="Tela cheia" aria-label="Tela cheia">⛶</button>
-    <button class="icon-btn" id="btn-config" title="Configurações" aria-label="Configurações">⚙️</button>
-    <button class="icon-btn mic" id="btn-mic" title="Falar com o Hub" aria-label="Falar com o Hub">🎙️</button>
   </div>
+  <section class="folha" id="folha" aria-label="Folha do dia: o que está ligado agora">
+    <div class="folha-num"><span class="n desconhecido" id="ligados-n">–</span><span class="n-label" id="ligados-label">carregando estado…</span></div>
+    <div class="folha-notas" id="ligados-notas" aria-live="polite"></div>
+    <div class="folha-rodape">
+      <span class="dd" id="date">Carregando…</span>
+      <span class="hh" id="time">--:--</span>
+      <span class="item-rodape weather" id="weather" hidden><span id="w-ico" aria-hidden="true"></span><span class="t" id="w-temp">—</span><span id="w-desc">—</span></span>
+      <span class="item-rodape" id="battery-widget" style="display:none"><span id="bat-ico" aria-hidden="true"></span><span id="bat-pct">—</span></span>
+      <span class="item-rodape" id="proximo-lembrete" hidden></span>
+    </div>
+  </section>
 </header>
 
 <div class="ai-bar" role="search">
-  <span class="ai-badge">✨ IA</span>
-  <input type="text" id="ai-input" class="ai-input" placeholder="Peça qualquer coisa (ex: 'desligue a luz da sala', 'apague a cozinha')... (Ctrl+K)" aria-label="Comando inteligente">
-  <button class="ai-send" id="ai-send" title="Executar comando" aria-label="Enviar comando">↵</button>
+  <span class="ai-badge"><svg class="ic"><use href="#i-voz"/></svg><span class="sr">Comando</span></span>
+  <input type="text" id="ai-input" class="ai-input" placeholder="Diga ou escreva: desligue a luz da sala" aria-label="Comando inteligente">
+  <button class="ai-send" id="ai-send" title="Executar comando" aria-label="Enviar comando"><svg class="ic"><use href="#i-enviar"/></svg></button>
 </div>
+
+<p class="legenda" id="legenda" role="status" hidden></p>
 
 <nav class="scenes" id="scenes" aria-label="Cenas"></nav>
 
 <main class="grid">
   <div class="devices-container">
     <div class="search-bar">
-      <input type="text" id="global-search" placeholder="🔎 Buscar dispositivo, cena ou automação…" aria-label="Busca global">
+      <input type="text" id="global-search" placeholder="Buscar dispositivo, cena ou automação" aria-label="Busca global">
     </div>
     <div class="search-results" id="search-results" hidden></div>
     <div class="room-bar" id="room-bar" role="toolbar" aria-label="Filtro de cômodos"></div>
     <section class="devices" id="devices" aria-label="Dispositivos"></section>
   </div>
 
-  <aside class="side">
+  <aside class="side" id="painel" aria-label="Painel de música, voz, TV, rotinas, sistema e notas">
     <div class="tabs" role="tablist" aria-label="Painéis">
-      <button class="tab" role="tab" id="tab-music" aria-controls="pane-music" aria-selected="true" data-pane="music">🎵 Música</button>
-      <button class="tab" role="tab" id="tab-tv" aria-controls="pane-tv" aria-selected="false" tabindex="-1" data-pane="tv">📺 TV</button>
-      <button class="tab" role="tab" id="tab-ai" aria-controls="pane-ai" aria-selected="false" tabindex="-1" data-pane="ai">🧠 IA &amp; Rotinas</button>
-      <button class="tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-pane="system">🩺 Sistema</button>
-      <button class="tab" role="tab" id="tab-notes" aria-controls="pane-notes" aria-selected="false" tabindex="-1" data-pane="notes">📝 Notas</button>
+      <button class="tab" role="tab" id="tab-music" aria-controls="pane-music" aria-selected="true" data-pane="music"><svg class="ic" aria-hidden="true"><use href="#i-musica"/></svg>Música</button>
+      <button class="tab" role="tab" id="tab-voz" aria-controls="pane-voz" aria-selected="false" tabindex="-1" data-pane="voz"><svg class="ic" aria-hidden="true"><use href="#i-voz"/></svg>Voz</button>
+      <button class="tab" role="tab" id="tab-tv" aria-controls="pane-tv" aria-selected="false" tabindex="-1" data-pane="tv"><svg class="ic" aria-hidden="true"><use href="#i-tv"/></svg>TV</button>
+      <button class="tab" role="tab" id="tab-ai" aria-controls="pane-ai" aria-selected="false" tabindex="-1" data-pane="ai"><svg class="ic" aria-hidden="true"><use href="#i-rotina"/></svg>Rotinas</button>
+      <button class="tab" role="tab" id="tab-system" aria-controls="pane-system" aria-selected="false" tabindex="-1" data-pane="system"><svg class="ic" aria-hidden="true"><use href="#i-sistema"/></svg>Sistema</button>
+      <button class="tab" role="tab" id="tab-notes" aria-controls="pane-notes" aria-selected="false" tabindex="-1" data-pane="notes"><svg class="ic" aria-hidden="true"><use href="#i-notas"/></svg>Notas</button>
     </div>
 
+    <!-- ===== MÚSICA ===== -->
     <div class="pane active" id="pane-music" role="tabpanel" aria-labelledby="tab-music">
-      <div class="section-title"><span>Spotify</span><span class="pill" id="sp-status">desconectado</span></div>
-      <div id="sp-connected" hidden>
-        <div class="np">
-          <img id="sp-art" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
-          <div class="txt">
-            <div class="title" id="sp-title">—</div>
-            <div class="artist" id="sp-artist">—</div>
-            <div class="artist" id="sp-device" style="font-size:.78rem"></div>
+      <section class="bloco" aria-labelledby="h-spotify">
+        <h2 class="section-title" id="h-spotify"><span>Spotify</span><span class="pill" id="sp-status">desconectado</span></h2>
+        <div id="sp-connected" hidden>
+          <div class="np">
+            <img id="sp-art" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+            <div class="txt">
+              <div class="title" id="sp-title">Nada tocando</div>
+              <div class="artist" id="sp-artist"></div>
+              <div class="artist small-meta" id="sp-device"></div>
+            </div>
           </div>
+          <div class="bar"><span id="sp-bar"></span></div>
+          <div class="player">
+            <button id="sp-prev" title="Anterior" aria-label="Faixa anterior"><svg class="ic" aria-hidden="true"><use href="#i-anterior"/></svg></button>
+            <button id="sp-play" class="main" title="Tocar ou pausar" aria-label="Tocar ou pausar"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+            <button id="sp-next" title="Próxima" aria-label="Próxima faixa"><svg class="ic" aria-hidden="true"><use href="#i-proxima"/></svg></button>
+          </div>
+          <div class="vol">
+            <svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg>
+            <input type="range" id="sp-vol" min="0" max="100" value="0" disabled aria-label="Volume do Spotify">
+            <span id="sp-vol-n" class="pill">—</span>
+          </div>
+          <button class="btn small" id="btn-letra">Letra da música</button>
+          <div id="letra-box" class="log" style="max-height:180px" hidden></div>
         </div>
-        <div class="bar" style="margin:14px 0"><span id="sp-bar"></span></div>
-        <div class="player">
-          <button id="sp-prev" title="Anterior" aria-label="Faixa anterior">⏮</button>
-          <button id="sp-play" class="main" title="Tocar ou pausar" aria-label="Tocar ou pausar">▶</button>
-          <button id="sp-next" title="Próxima" aria-label="Próxima faixa">⏭</button>
+        <div id="sp-disconnected">
+          <p class="hint" style="margin-top:0">Conecte sua conta para ver o que toca de verdade e controlar a reprodução. Antes, informe o Client ID do seu app em Configurações.</p>
+          <button class="btn primary" id="sp-login" style="width:100%">Conectar Spotify</button>
         </div>
-        <div class="vol" style="margin-top:14px">
-          <span aria-hidden="true">🔈</span>
-          <input type="range" id="sp-vol" min="0" max="100" value="0" disabled aria-label="Volume do Spotify">
-          <span id="sp-vol-n" class="pill">—</span>
+        <div id="sp-embed-wrap" hidden>
+          <iframe id="sp-embed" title="Playlist do Spotify" style="border-radius:var(--radius-sm);border:0;width:100%;height:152px"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
         </div>
-      </div>
-      <div id="sp-disconnected">
-        <p class="hint" style="margin-top:0">Conecte sua conta para ver o que está tocando de verdade e controlar a reprodução. É preciso informar o Client ID do seu app em ⚙️ Configurações.</p>
-        <button class="btn primary" id="sp-login" style="width:100%">Conectar Spotify</button>
-      </div>
-      <div id="sp-embed-wrap" hidden>
-        <iframe id="sp-embed" title="Playlist do Spotify" style="border-radius:12px;border:0;width:100%;height:152px"
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-      </div>
-      <p class="hint" id="sp-embed-hint">Nenhuma playlist configurada. Informe o ID da playlist em ⚙️ Configurações para embutir o player aqui.</p>
+        <p class="hint" id="sp-embed-hint">Nenhuma playlist configurada. Informe o ID da playlist em Configurações para tocar aqui.</p>
+      </section>
 
-      <div class="section-title"><span>Amazon Music</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="am-busca" placeholder="Artista, álbum ou música" aria-label="Buscar no Amazon Music" style="flex:1;min-width:160px">
-          <button class="btn primary" id="am-abrir">Buscar e ouvir</button>
-          <button class="btn" id="am-biblioteca">Minha biblioteca</button>
-        </div>
-        <p class="hint" style="margin:0">A Amazon não oferece API pública de reprodução: o hub abre o Amazon Music já na sua busca, logado na sua conta, e a reprodução acontece lá. Nada é simulado aqui.</p>
-      </div>
-
-      <div class="section-title"><span>Rádio FM online</span><span class="pill" id="radio-status">parada</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="radio-busca" placeholder="Nome da rádio ou cidade (ex.: Ribeirão Preto)" aria-label="Buscar rádio" style="flex:1;min-width:160px">
+      <section class="bloco" aria-labelledby="h-radio">
+        <h2 class="section-title" id="h-radio"><span>Rádio FM online</span><span class="pill" id="radio-status">parada</span></h2>
+        <div class="linha">
+          <input type="text" id="radio-busca" placeholder="Rádio ou cidade, ex.: Ribeirão Preto" aria-label="Buscar rádio" class="cresce">
           <button class="btn primary" id="radio-procurar">Procurar</button>
           <button class="btn" id="radio-parar" disabled>Parar</button>
         </div>
-        <div id="radio-lista" class="log" style="max-height:220px"><div class="empty">Busque uma rádio para ouvir de verdade, via diretório público radio-browser.</div></div>
-        <p class="hint" style="margin:0" id="radio-agora">Nenhuma rádio tocando.</p>
+        <div id="radio-lista" class="log" style="max-height:220px"><div class="empty">Busque uma rádio para ouvir de verdade, pelo diretório público radio-browser.</div></div>
+        <p class="hint" id="radio-agora">Nenhuma rádio tocando.</p>
+        <div class="linha">
+          <button class="btn small" id="radio-ant"><svg class="ic" aria-hidden="true"><use href="#i-anterior"/></svg>Rádio anterior</button>
+          <button class="btn small" id="radio-prox"><svg class="ic" aria-hidden="true"><use href="#i-proxima"/></svg>Próxima rádio</button>
+          <button class="btn small" id="radio-gravar"><svg class="ic" aria-hidden="true"><use href="#i-gravar"/></svg><span>Gravar trecho</span></button>
+        </div>
+        <div class="linha">
+          <svg class="ic" aria-hidden="true"><use href="#i-volume"/></svg>
+          <input type="range" id="vol-geral" min="0" max="100" value="80" aria-label="Volume de rádio e podcast" class="cresce">
+        </div>
         <audio id="radio-player" preload="none"></audio>
-      </div>
+      </section>
 
-      <div class="section-title"><span>Podcasts e notícias</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input type="text" id="pod-busca" placeholder="Nome do podcast" aria-label="Buscar podcast" style="flex:1;min-width:140px">
-          <button class="btn primary" id="pod-procurar">Procurar</button>
-          <button class="btn" id="noticias-falar">🗞️ Notícias faladas</button>
-          <button class="btn" id="yt-abrir">YouTube Music</button>
+      <section class="bloco" aria-labelledby="h-amazon">
+        <h2 class="section-title" id="h-amazon"><span>Amazon Music</span></h2>
+        <div class="linha">
+          <input type="text" id="am-busca" placeholder="Artista, álbum ou música" aria-label="Buscar no Amazon Music" class="cresce">
+          <button class="btn primary" id="am-abrir">Buscar e ouvir</button>
+          <button class="btn" id="am-biblioteca">Minha biblioteca</button>
+        </div>
+        <p class="hint">A Amazon não tem API pública de reprodução. O hub abre o Amazon Music já na sua busca, na sua conta, e a música toca lá.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-pod">
+        <h2 class="section-title" id="h-pod"><span>Podcasts e outros serviços</span></h2>
+        <div class="linha">
+          <input type="text" id="pod-busca" placeholder="Podcast, filme ou série" aria-label="Buscar podcast, filme ou série" class="cresce">
+          <button class="btn primary" id="pod-procurar">Procurar podcast</button>
         </div>
         <div id="pod-lista" class="log" style="max-height:220px"></div>
         <audio id="pod-player" controls preload="none" style="width:100%"></audio>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="radio-ant">⏮ Rádio anterior</button>
-          <button class="btn" id="radio-prox">⏭ Próxima rádio</button>
-          <button class="btn" id="radio-gravar">⏺ Gravar trecho</button>
-          <button class="btn" id="btn-letra">🎤 Letra da música</button>
-          <button class="btn" id="btn-deezer">Deezer</button>
-          <button class="btn" id="btn-tidal">Tidal</button>
-          <button class="btn" id="btn-tv">📺 TV aberta online</button>
-          <button class="btn" id="btn-onde-assistir">🎬 Onde assistir</button>
-          <button class="btn" id="btn-audiolivro">📚 Audiolivro grátis</button>
+        <div class="linha">
+          <button class="btn small" id="noticias-falar">Notícias faladas</button>
+          <button class="btn small" id="btn-audiolivro">Audiolivro grátis</button>
+          <button class="btn small" id="btn-onde-assistir">Onde assistir</button>
+          <button class="btn small" id="btn-tv">TV aberta online</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <span class="hint">Sons para dormir:</span>
-          <button class="btn" data-som="chuva">🌧️ Chuva</button>
-          <button class="btn" data-som="mar">🌊 Mar</button>
-          <button class="btn" id="som-parar">Parar som</button>
-          <label class="hint">Graves <input type="range" id="eq-grave" min="-12" max="12" value="0"></label>
-          <label class="hint">Agudos <input type="range" id="eq-agudo" min="-12" max="12" value="0"></label>
+        <div class="linha">
+          <span class="hint">Abrir em:</span>
+          <button class="btn small" id="yt-abrir">YouTube Music</button>
+          <button class="btn small" id="btn-deezer">Deezer</button>
+          <button class="btn small" id="btn-tidal">Tidal</button>
         </div>
-        <div id="letra-box" class="log" style="max-height:180px" hidden></div>
-      </div>
+      </section>
 
-      <div class="section-title"><span>Voz e rotinas</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="btn-escuta" aria-pressed="false">🎙️ Escuta contínua: desligada</button>
-          <button class="btn" id="btn-briefing">☀️ Briefing falado</button>
-          <select id="sono-min" aria-label="Timer de dormir" style="width:130px">
+      <section class="bloco" aria-labelledby="h-sons">
+        <h2 class="section-title" id="h-sons"><span>Sons para dormir</span></h2>
+        <div class="linha">
+          <button class="btn small" data-som="chuva"><svg class="ic" aria-hidden="true"><use href="#i-chuva"/></svg>Chuva</button>
+          <button class="btn small" data-som="mar">Mar</button>
+          <button class="btn small" id="som-parar">Parar som</button>
+        </div>
+        <div class="linha">
+          <label class="hint rotulo">Graves <input type="range" id="eq-grave" min="-12" max="12" value="0"></label>
+          <label class="hint rotulo">Agudos <input type="range" id="eq-agudo" min="-12" max="12" value="0"></label>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===== VOZ ===== -->
+    <div class="pane" id="pane-voz" role="tabpanel" aria-labelledby="tab-voz">
+      <section class="bloco" aria-labelledby="h-ouvir">
+        <h2 class="section-title" id="h-ouvir"><span>Como o hub ouve</span><span class="pill" id="ai-engine-status">verificando…</span></h2>
+        <button class="btn" id="btn-escuta" aria-pressed="false">Escuta contínua: desligada</button>
+        <p class="hint">Com a escuta contínua, diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho enquanto ela estiver ligada.</p>
+        <div class="two">
+          <label class="hint rotulo-col">Palavra de ativação
+            <input type="text" id="wake-word" aria-label="Palavra de ativação"></label>
+          <label class="hint rotulo-col">Voz do hub
+            <select id="voz-select" aria-label="Voz do hub"></select></label>
+        </div>
+        <label class="hint rotulo">Velocidade da fala
+          <input type="range" id="fala-rate" min="70" max="130" value="100" aria-label="Velocidade da fala"></label>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-falar">
+        <h2 class="section-title" id="h-falar"><span>O hub fala</span></h2>
+        <div class="linha">
+          <button class="btn small" id="btn-briefing">Briefing falado</button>
+          <button class="btn small" id="btn-previsao">Previsão falada</button>
+          <label class="hint rotulo">Briefing todo dia às
+            <input type="time" id="briefing-hora" style="width:110px" aria-label="Hora do briefing automático"></label>
+        </div>
+        <div class="linha">
+          <button class="btn small" id="btn-ditar-nota"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Ditar nota</button>
+          <button class="btn small" id="btn-ler-texto">Ler texto</button>
+        </div>
+        <textarea id="texto-leitura" rows="2" placeholder="Cole um texto para o hub ler em voz alta" aria-label="Texto para leitura" class="curto"></textarea>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-alarmes">
+        <h2 class="section-title" id="h-alarmes"><span>Alarmes e hora de dormir</span></h2>
+        <div class="linha">
+          <input type="time" id="alarme-hora" aria-label="Hora do alarme" style="width:110px">
+          <input type="text" id="alarme-nome" placeholder="Nome do alarme" aria-label="Nome do alarme" class="cresce">
+        </div>
+        <span id="alarme-dias" class="dias" role="group" aria-label="Dias da semana"></span>
+        <button class="btn" id="btn-alarme">Criar alarme</button>
+        <ul class="list" id="alarmes-lista"></ul>
+        <div class="linha">
+          <select id="sono-min" aria-label="Timer de dormir" style="width:auto">
             <option value="15">dormir em 15 min</option>
             <option value="30" selected>dormir em 30 min</option>
             <option value="60">dormir em 1 h</option>
           </select>
-          <button class="btn" id="btn-sono">🌙 Timer de dormir</button>
+          <button class="btn" id="btn-sono"><svg class="ic" aria-hidden="true"><use href="#i-lua"/></svg>Timer de dormir</button>
         </div>
-        <p class="hint" style="margin:0">Escuta contínua: diga <strong>“Hub”</strong> e o comando. O microfone fica aberto neste aparelho — desligue quando não quiser.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <label class="hint">Palavra de ativação
-            <input type="text" id="wake-word" style="width:110px" aria-label="Palavra de ativação"></label>
-          <label class="hint">Voz do hub
-            <select id="voz-select" style="width:180px" aria-label="Voz do hub"></select></label>
-          <label class="hint">Velocidade
-            <input type="range" id="fala-rate" min="70" max="130" value="100" aria-label="Velocidade da fala"></label>
-          <button class="btn" id="btn-ditar-nota">🎤 Ditar nota</button>
-          <button class="btn" id="btn-ler-texto">📖 Ler texto</button>
-        </div>
-        <textarea id="texto-leitura" rows="2" placeholder="Cole um texto para o hub ler em voz alta" aria-label="Texto para leitura" style="width:100%"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="time" id="alarme-hora" aria-label="Hora do alarme" style="width:110px">
-          <input type="text" id="alarme-nome" placeholder="Nome do alarme" aria-label="Nome do alarme" style="width:150px">
-          <span id="alarme-dias" role="group" aria-label="Dias da semana"></span>
-          <button class="btn" id="btn-alarme">⏰ Criar alarme</button>
-        </div>
-        <ul class="list" id="alarmes-lista"></ul>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" data-modo="cinema">🎬 Modo cinema</button>
-          <button class="btn" data-modo="foco">🎧 Modo foco</button>
-          <button class="btn" data-modo="festa">🎉 Modo festa</button>
-          <button class="btn" id="btn-cheguei">🏠 Cheguei</button>
-          <button class="btn" id="btn-sai">🚪 Saí</button>
-        </div>
-        <canvas id="energia-grafico" width="640" height="160" style="width:100%;max-width:640px" aria-label="Gráfico de energia medida por dispositivo"></canvas>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <span aria-hidden="true">🔊</span>
-          <input type="range" id="vol-geral" min="0" max="100" value="80" aria-label="Volume de rádio e podcast">
-          <button class="btn" id="btn-previsao">🌦️ Previsão falada</button>
-          <label class="hint">Briefing automático às
-            <input type="time" id="briefing-hora" style="width:110px" aria-label="Hora do briefing automático"></label>
-        </div>
-        <p class="hint" style="margin:0">Gráfico: energia <strong>medida</strong> hoje por dispositivo (sem medidor, fica vazio — nada inventado).</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <button class="btn" id="btn-conta-luz">💡 Conta de luz do mês</button>
-          <label class="hint">Meta R$ <input type="number" id="meta-luz" style="width:90px" min="0"></label>
-          <button class="btn" id="btn-desligar-tudo">🔌 Desligar tudo</button>
-          <input type="text" id="excecoes-desligar" placeholder="Exceções: geladeira, roteador" aria-label="Exceções ao desligar tudo" style="width:200px">
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="camera-url" placeholder="URL do snapshot da câmera (HA/RTSP→JPEG)" aria-label="URL da câmera" style="flex:1;min-width:200px">
-          <button class="btn" id="btn-camera">📷 Ver câmera</button>
-          <button class="btn" id="btn-irrigacao">💧 Irrigação (pausa se chover)</button>
-          <button class="btn" id="btn-manutencao-ar">❄️ Manutenção do ar</button>
-        </div>
-        <img id="camera-img" alt="Snapshot da câmera" style="max-width:100%;border-radius:12px" hidden>
-        <div id="casa-info" class="log" style="max-height:160px"></div>
-      </div>
+      </section>
     </div>
 
+    <!-- ===== TV ===== -->
     <div class="pane" id="pane-tv" role="tabpanel" aria-labelledby="tab-tv">
-      <div class="section-title"><span>Roku</span><span class="pill" id="roku-status">não verificado</span></div>
+      <h2 class="section-title"><span>Roku</span><span class="pill" id="roku-status">não verificada</span></h2>
       <div class="rk-row">
-        <button class="rk" data-key="PowerOff" title="Desligar" aria-label="Desligar TV">⏻</button>
-        <button class="rk" data-key="Back" title="Voltar" aria-label="Voltar">↩</button>
-        <button class="rk" data-key="Home" title="Início" aria-label="Início">🏠</button>
-        <button class="rk" data-key="InstantReplay" title="Repetir" aria-label="Repetir cena">⟲</button>
+        <button class="rk" data-key="PowerOff" title="Desligar" aria-label="Desligar TV"><svg class="ic" aria-hidden="true"><use href="#i-desligar"/></svg></button>
+        <button class="rk" data-key="Back" title="Voltar" aria-label="Voltar"><svg class="ic" aria-hidden="true"><use href="#i-voltar"/></svg></button>
+        <button class="rk" data-key="Home" title="Início" aria-label="Início"><svg class="ic" aria-hidden="true"><use href="#i-casa"/></svg></button>
+        <button class="rk" data-key="InstantReplay" title="Repetir" aria-label="Repetir cena"><svg class="ic" aria-hidden="true"><use href="#i-repetir"/></svg></button>
       </div>
       <div class="dpad">
-        <span></span><button data-key="Up" aria-label="Cima">▲</button><span></span>
-        <button data-key="Left" aria-label="Esquerda">◀</button>
+        <span></span><button data-key="Up" aria-label="Cima"><svg class="ic" aria-hidden="true"><use href="#i-cima"/></svg></button><span></span>
+        <button data-key="Left" aria-label="Esquerda"><svg class="ic" aria-hidden="true"><use href="#i-esq"/></svg></button>
         <button data-key="Select" class="ok" aria-label="Selecionar">OK</button>
-        <button data-key="Right" aria-label="Direita">▶</button>
-        <span></span><button data-key="Down" aria-label="Baixo">▼</button><span></span>
+        <button data-key="Right" aria-label="Direita"><svg class="ic" aria-hidden="true"><use href="#i-dir"/></svg></button>
+        <span></span><button data-key="Down" aria-label="Baixo"><svg class="ic" aria-hidden="true"><use href="#i-baixo"/></svg></button><span></span>
       </div>
       <div class="rk-row">
-        <button class="rk" data-key="Rev" title="Retroceder" aria-label="Retroceder">⏪</button>
-        <button class="rk" data-key="Play" title="Tocar ou pausar" aria-label="Tocar ou pausar">⏯</button>
-        <button class="rk" data-key="Fwd" title="Avançar" aria-label="Avançar">⏩</button>
-        <button class="rk" data-key="VolumeMute" title="Mudo" aria-label="Mudo">🔇</button>
+        <button class="rk" data-key="Rev" title="Retroceder" aria-label="Retroceder"><svg class="ic" aria-hidden="true"><use href="#i-retroceder"/></svg></button>
+        <button class="rk" data-key="Play" title="Tocar ou pausar" aria-label="Tocar ou pausar"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button class="rk" data-key="Fwd" title="Avançar" aria-label="Avançar"><svg class="ic" aria-hidden="true"><use href="#i-avancar"/></svg></button>
+        <button class="rk" data-key="VolumeMute" title="Mudo" aria-label="Mudo"><svg class="ic" aria-hidden="true"><use href="#i-mudo"/></svg></button>
       </div>
       <div class="rk-row">
-        <button class="rk" data-key="VolumeDown" title="Menos volume" aria-label="Menos volume">🔉</button>
-        <button class="rk" data-key="VolumeUp" title="Mais volume" aria-label="Mais volume" style="grid-column:span 2">🔊</button>
-        <button class="rk" data-key="Info" title="Opções" aria-label="Opções">✳</button>
+        <button class="rk" data-key="VolumeDown" title="Menos volume" aria-label="Menos volume"><svg class="ic" aria-hidden="true"><use href="#i-volmenos"/></svg></button>
+        <button class="rk" data-key="VolumeUp" title="Mais volume" aria-label="Mais volume" style="grid-column:span 2"><svg class="ic" aria-hidden="true"><use href="#i-volmais"/></svg></button>
+        <button class="rk" data-key="Info" title="Opções" aria-label="Opções"><svg class="ic" aria-hidden="true"><use href="#i-opcoes"/></svg></button>
       </div>
       <button class="btn" id="btn-testar-roku" type="button">Testar conexão com a Roku</button>
-      <div class="section-title" style="margin-top:4px"><span>Abrir aplicativo</span></div>
+      <h2 class="section-title"><span>Abrir aplicativo</span></h2>
       <div class="apps" id="roku-apps"></div>
       <p class="hint" id="roku-hint"></p>
     </div>
 
+    <!-- ===== ROTINAS ===== -->
     <div class="pane" id="pane-ai" role="tabpanel" aria-labelledby="tab-ai">
-      <div class="section-title"><span>Cérebro da Casa</span><span class="pill" id="ai-engine-status">verificando…</span></div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">⏱️ Sleep Timers Ativos</span>
-          <span class="pill" id="timers-count">—</span>
+      <section class="bloco" aria-labelledby="h-casatoda">
+        <h2 class="section-title" id="h-casatoda"><span>Casa toda</span></h2>
+        <div class="linha">
+          <button class="btn small" data-modo="cinema"><svg class="ic" aria-hidden="true"><use href="#i-filme"/></svg>Modo cinema</button>
+          <button class="btn small" data-modo="foco">Modo foco</button>
+          <button class="btn small" data-modo="festa">Modo festa</button>
         </div>
-        <div id="timers-list" style="display:flex;flex-direction:column;gap:8px">
-          <div class="empty" style="padding:6px 0">Carregando da ponte…</div>
+        <div class="linha">
+          <button class="btn small" id="btn-cheguei"><svg class="ic" aria-hidden="true"><use href="#i-casa"/></svg>Cheguei</button>
+          <button class="btn small" id="btn-sai"><svg class="ic" aria-hidden="true"><use href="#i-porta"/></svg>Saí</button>
         </div>
-      </div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">⚡ Automações Programadas</span>
-          <span class="pill" id="auto-count">—</span>
+        <div class="linha">
+          <button class="btn" id="btn-desligar-tudo"><svg class="ic" aria-hidden="true"><use href="#i-desligar"/></svg>Desligar tudo</button>
+          <input type="text" id="excecoes-desligar" placeholder="Nunca desligar: geladeira, roteador" aria-label="Aparelhos que nunca desligam em Desligar tudo, Boa noite e Sair" class="cresce">
         </div>
-        <div id="auto-list" style="display:flex;flex-direction:column;gap:8px"></div>
-        <form id="auto-form" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px">
-          <strong id="auto-form-title" style="font-size:.9rem">Nova automação</strong>
-          <input type="text" id="auto-nome" placeholder="Nome (ex.: Luz da varanda à noite)" aria-label="Nome da automação" required>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-timers">
+        <h2 class="section-title" id="h-timers"><span>Timers de desligar</span><span class="pill" id="timers-count">—</span></h2>
+        <div id="timers-list" class="pilha">
+          <div class="empty curta">Carregando da ponte…</div>
+        </div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-auto">
+        <h2 class="section-title" id="h-auto"><span>Automações com horário</span><span class="pill" id="auto-count">—</span></h2>
+        <div id="auto-list" class="pilha"></div>
+        <form id="auto-form" class="form-auto">
+          <strong id="auto-form-title">Nova automação</strong>
+          <input type="text" id="auto-nome" placeholder="Nome, ex.: Luz da varanda à noite" aria-label="Nome da automação" required>
           <div class="two">
             <input type="time" id="auto-hora" aria-label="Horário" required>
             <select id="auto-acao" aria-label="Ação"><option value="on">Ligar</option><option value="off">Desligar</option></select>
           </div>
           <select id="auto-alvo" aria-label="Dispositivo alvo" required></select>
           <div class="dias" id="auto-dias" role="group" aria-label="Dias da semana"></div>
-          <div style="display:flex;gap:8px">
+          <div class="linha">
             <button class="btn primary small" type="submit" id="auto-salvar">Adicionar automação</button>
             <button class="btn ghost small" type="button" id="auto-cancelar" hidden>Cancelar edição</button>
           </div>
         </form>
-      </div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">📊 Energia</span>
-          <span class="pill" id="energy-status">sem leitura</span>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-energia">
+        <h2 class="section-title" id="h-energia"><span>Energia</span><span class="pill" id="energy-status">sem leitura</span></h2>
+        <div class="kv"><span>Medida de verdade</span><strong id="energy-medida">—</strong></div>
+        <div class="kv"><span>Estimativa declarada</span><strong id="energy-estimada">—</strong></div>
+        <div class="kv"><span>Custo sobre o valor acima</span><strong id="energy-cost">—</strong></div>
+        <div id="energy-devices-list" class="pilha fina"></div>
+        <canvas id="energia-grafico" width="640" height="160" style="width:100%;max-width:640px" aria-label="Gráfico de energia medida por dispositivo"></canvas>
+        <p class="hint">O gráfico mostra só energia <strong>medida</strong> hoje. Sem medidor, fica vazio. Estimativa só aparece com esse nome, quando a ponte a declara.</p>
+        <div class="linha">
+          <button class="btn small" id="btn-conta-luz">Conta de luz do mês</button>
+          <label class="hint rotulo">Meta R$ <input type="number" id="meta-luz" style="width:90px" min="0"></label>
         </div>
-        <div class="kv"><span>Medida de verdade:</span><strong id="energy-medida">—</strong></div>
-        <div class="kv"><span>Estimativa declarada:</span><strong id="energy-estimada">—</strong></div>
-        <div class="kv"><span>Custo (sobre o valor acima):</span><strong id="energy-cost">—</strong></div>
-        <div id="energy-devices-list" style="font-size:.78rem;color:var(--muted);display:flex;flex-direction:column;gap:4px"></div>
-        <p class="hint" style="margin:0">Sem medição real, o hub mostra “sem leitura” — nunca um número inventado. Estimativa só aparece rotulada como estimativa, quando a ponte a declara.</p>
-      </div>
-      <div class="ai-card" style="border-color:rgba(138,67,242,.35)">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">🛡️ Modo Férias / Sentinela</span>
-          <button class="btn ghost small" id="btn-toggle-ferias" aria-pressed="false">Ativar</button>
-        </div>
-        <p class="hint" style="margin:0;font-size:.78rem">Alterna luzes à noite para parecer que há gente em casa. É um recurso intencional e declarado — não é leitura de presença real.</p>
-      </div>
-      <div class="section-title" style="margin-top:4px">
-        <span>Histórico Recente</span>
-        <button class="btn ghost small" id="clear-history">limpar</button>
-      </div>
-      <div class="log" id="history-log"></div>
+        <div id="casa-info" class="log" style="max-height:160px"></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-ferias">
+        <h2 class="section-title" id="h-ferias"><span>Modo férias</span><button class="btn ghost small" id="btn-toggle-ferias" aria-pressed="false">Ativar</button></h2>
+        <p class="hint">Alterna luzes à noite para parecer que há gente em casa. É um recurso declarado, não leitura de presença.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-hist">
+        <h2 class="section-title" id="h-hist"><span>Histórico recente</span><button class="btn ghost small" id="clear-history">limpar</button></h2>
+        <div class="log" id="history-log"></div>
+      </section>
     </div>
 
+    <!-- ===== SISTEMA ===== -->
     <div class="pane" id="pane-system" role="tabpanel" aria-labelledby="tab-system">
-      <div class="section-title"><span>Integrações e saúde</span>
-        <button class="btn ghost small" id="btn-refresh-system">atualizar</button></div>
-      <div class="ai-card"><div id="integracoes-list" class="log" style="max-height:none">
-        <div class="empty">Carregando…</div></div></div>
-      <div class="ai-card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:600;font-size:.95rem">🏠 Presença</span>
-          <span class="pill" id="presenca-status">desconhecida</span>
-        </div>
+      <section class="bloco" aria-labelledby="h-integ">
+        <h2 class="section-title" id="h-integ"><span>Integrações</span><button class="btn ghost small" id="btn-refresh-system">atualizar</button></h2>
+        <div id="integracoes-list" class="log" style="max-height:none"><div class="empty">Carregando…</div></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-presenca">
+        <h2 class="section-title" id="h-presenca"><span>Presença</span><span class="pill" id="presenca-status">desconhecida</span></h2>
         <div id="presenca-list" class="log" style="max-height:none"></div>
         <button class="btn small" id="btn-presenca" type="button" disabled>Alternar minha presença</button>
-        <p class="hint" style="margin:0">Presença só muda com confirmação da ponte. Sem sensor/registro, fica “desconhecida”.</p>
-      </div>
-      <div class="ai-card">
-        <span style="font-weight:600;font-size:.95rem">🌡️ Sensores</span>
-        <div id="sensores-list" class="log" style="max-height:none"><div class="empty">Sem leitura de sensor ainda.</div></div>
-        <p class="hint" style="margin:0">Leituras reais via Home Assistant/ESPHome (configure <code>sensores</code> na ponte). Sem sensor, nada é inventado.</p>
-      </div>
-      <div class="ai-card">
-        <span style="font-weight:600;font-size:.95rem">💾 Backup da configuração</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn small" id="btn-backup" type="button">Baixar backup</button>
-          <label class="btn small" for="backup-file" style="cursor:pointer">Restaurar backup…</label>
-          <input type="file" id="backup-file" accept="application/json,.json" hidden>
-        </div>
-        <p class="hint" style="margin:0" id="backup-hint">Backup e restauração passam pela ponte, com confirmação antes de restaurar.</p>
-      </div>
-      <div class="section-title"><span>Auditoria / logs da ponte</span>
-        <button class="btn ghost small" id="btn-refresh-logs">atualizar</button></div>
-      <div class="log" id="logs-list"><div class="empty">Carregando…</div></div>
-    </div>
+        <p class="hint">A presença só muda com confirmação da ponte. Sem sensor ou registro, fica “desconhecida”.</p>
+      </section>
 
-    <div class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes">
-      <div class="section-title"><span>Lembretes</span><span class="pill" id="notes-count">0</span></div>
-      <div class="section-title"><span>Lista de compras e notas (sincronizadas na ponte)</span></div>
-      <ul class="list" id="notas-lista"></ul>
-      <div class="add">
-        <input type="text" id="nova-nota" placeholder="Ex.: leite, ovos, café" aria-label="Nova nota ou item de compra">
-        <select id="nova-nota-tipo" aria-label="Tipo" style="width:110px">
-          <option value="compra">compra</option><option value="nota">nota</option>
-        </select>
-        <button class="btn primary" id="add-nota">Adicionar</button>
-      </div>
-      <p class="hint">Por voz: “adicionar leite na lista de compras”. Fica salvo na ponte, igual em todos os aparelhos.</p>
-      <div class="section-title"><span>Vida: agenda, remédios, treino, visita</span></div>
-      <div class="ai-card">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="agenda-ics" placeholder="URL secreta do Google Agenda (iCal)" aria-label="URL iCal da agenda" style="flex:1;min-width:200px">
-          <button class="btn" id="btn-agenda">🗓️ Agenda de hoje</button>
-          <button class="btn" id="btn-aniversarios">🎂 Aniversários</button>
+      <section class="bloco" aria-labelledby="h-sensores">
+        <h2 class="section-title" id="h-sensores"><span>Sensores</span></h2>
+        <div id="sensores-list" class="log" style="max-height:none"><div class="empty">Sem leitura de sensor ainda.</div></div>
+        <p class="hint">Leituras reais via Home Assistant ou ESPHome (configure <code>sensores</code> na ponte).</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-casa-extra">
+        <h2 class="section-title" id="h-casa-extra"><span>Câmera, jardim e ar</span></h2>
+        <div class="linha">
+          <input type="text" id="camera-url" placeholder="URL do snapshot da câmera (JPEG)" aria-label="URL da câmera" class="cresce">
+          <button class="btn small" id="btn-camera"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Ver câmera</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="text" id="remedio-nome" placeholder="Remédio" aria-label="Nome do remédio" style="width:140px">
-          <input type="time" id="remedio-hora" aria-label="Hora do remédio" style="width:110px">
-          <button class="btn" id="btn-remedio">💊 Cadastrar remédio</button>
-          <button class="btn" id="btn-treino">🏋️ Treino guiado</button>
-          <button class="btn" id="btn-diario">📔 Diário falado</button>
+        <img id="camera-img" alt="Snapshot da câmera" style="max-width:100%;border-radius:var(--radius-sm)" hidden>
+        <div class="linha">
+          <button class="btn small" id="btn-irrigacao">Irrigação (pausa se chover)</button>
+          <button class="btn small" id="btn-manutencao-ar"><svg class="ic" aria-hidden="true"><use href="#i-ar"/></svg>Filtro do ar</button>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <textarea id="receita-passos" rows="2" placeholder="Cole a receita, um passo por linha" aria-label="Passos da receita" style="flex:1;min-width:200px"></textarea>
-          <button class="btn" id="btn-receita">👩‍🍳 Receita passo a passo</button>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input type="file" id="cofre-arquivo" aria-label="Arquivo para o cofre">
-          <button class="btn" id="btn-cofre">🔐 Guardar no cofre</button>
-          <button class="btn" id="btn-qr-visita">📱 QR para visita</button>
-          <button class="btn" id="btn-modo-visita">👋 Modo visita</button>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-aparelho">
+        <h2 class="section-title" id="h-aparelho"><span>Este aparelho</span></h2>
+        <div class="linha">
+          <button class="btn small" id="btn-fonte-grande" aria-pressed="false">Fonte grande</button>
+          <button class="btn small" id="btn-contraste" aria-pressed="false">Alto contraste</button>
+          <button class="btn small" id="btn-modo-visita">Modo visita</button>
+          <button class="btn small" id="btn-qr-visita">QR para visita</button>
         </div>
         <img id="qr-visita" alt="QR code do hub para visita" width="180" hidden>
-        <div id="vida-info" class="log" style="max-height:160px"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" id="btn-atualizar-hub">⬆️ Atualizar hub</button>
-          <button class="btn" id="btn-saude-hub">🩺 Saúde do hub</button>
-          <button class="btn" id="btn-exportar-tudo">📦 Exportar tudo</button>
-          <button class="btn" id="btn-fonte-grande" aria-pressed="false">🔎 Fonte grande</button>
-          <button class="btn" id="btn-contraste" aria-pressed="false">◐ Alto contraste</button>
+        <div class="linha">
+          <button class="btn small" id="btn-saude-hub">Saúde do hub</button>
+          <button class="btn small" id="btn-atualizar-hub">Atualizar hub</button>
         </div>
-      </div>
-      <ul class="list" id="reminders"></ul>
-      <div class="add" style="margin-top:auto">
-        <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
-        <input type="time" id="new-time" style="width:118px" aria-label="Horário do lembrete">
-        <select id="new-antecedencia" aria-label="Avisar antes" style="width:128px">
-          <option value="0">na hora</option>
-          <option value="5">5 min antes</option>
-          <option value="10" selected>10 min antes</option>
-          <option value="15">15 min antes</option>
-          <option value="30">30 min antes</option>
-          <option value="60">1 h antes</option>
-        </select>
-        <button class="btn primary" id="add-reminder">Adicionar</button>
-      </div>
-      <p class="hint">Com horário, o hub <strong>fala o lembrete antes</strong> (antecedência escolhida) e de novo na hora, com notificação e som. Por voz: “lembrar de tomar o remédio às 15:30”.</p>
-      <div class="section-title" style="margin-top:8px"><span>Atividade</span>
-        <button class="btn ghost small" id="clear-log">limpar</button></div>
-      <div class="log" id="log"></div>
+        <div id="sistema-info" class="log" style="max-height:160px" aria-live="polite"></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-backup">
+        <h2 class="section-title" id="h-backup"><span>Backup</span></h2>
+        <div class="linha">
+          <button class="btn small" id="btn-backup" type="button">Baixar backup da configuração</button>
+          <button class="btn small" id="btn-restaurar" type="button">Restaurar backup…</button>
+          <input type="file" id="backup-file" accept="application/json,.json" hidden>
+          <button class="btn small" id="btn-exportar-tudo">Exportar tudo</button>
+        </div>
+        <p class="hint" id="backup-hint">Backup e restauração passam pela ponte, com confirmação antes de restaurar.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-logs">
+        <h2 class="section-title" id="h-logs"><span>Registro da ponte</span><button class="btn ghost small" id="btn-refresh-logs">atualizar</button></h2>
+        <div class="log" id="logs-list"><div class="empty">Carregando…</div></div>
+      </section>
+    </div>
+
+    <!-- ===== NOTAS ===== -->
+    <div class="pane" id="pane-notes" role="tabpanel" aria-labelledby="tab-notes">
+      <section class="bloco" aria-labelledby="h-lembretes">
+        <h2 class="section-title" id="h-lembretes"><span>Lembretes</span><span class="pill" id="notes-count">0</span></h2>
+        <ul class="list" id="reminders"></ul>
+        <div class="add">
+          <input type="text" id="new-reminder" placeholder="O que não pode esquecer?" aria-label="Novo lembrete">
+          <input type="time" id="new-time" style="width:118px" aria-label="Horário do lembrete">
+          <select id="new-antecedencia" aria-label="Avisar antes" style="width:128px">
+            <option value="0">na hora</option>
+            <option value="5">5 min antes</option>
+            <option value="10" selected>10 min antes</option>
+            <option value="15">15 min antes</option>
+            <option value="30">30 min antes</option>
+            <option value="60">1 h antes</option>
+          </select>
+          <button class="btn primary" id="add-reminder">Adicionar</button>
+        </div>
+        <p class="hint">Com horário, o hub <strong>fala o lembrete antes</strong> e de novo na hora, com notificação e som. Por voz: “lembrar de tomar o remédio às 15:30”.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-compras">
+        <h2 class="section-title" id="h-compras"><span>Compras e notas</span></h2>
+        <ul class="list" id="notas-lista"></ul>
+        <div class="add">
+          <input type="text" id="nova-nota" placeholder="Ex.: leite, ovos, café" aria-label="Nova nota ou item de compra">
+          <select id="nova-nota-tipo" aria-label="Tipo" style="width:110px">
+            <option value="compra">compra</option><option value="nota">nota</option>
+          </select>
+          <button class="btn primary" id="add-nota">Adicionar</button>
+        </div>
+        <p class="hint">Fica salvo na ponte, igual em todos os aparelhos. Por voz: “adicionar leite na lista de compras”.</p>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-vida">
+        <h2 class="section-title" id="h-vida"><span>Agenda, remédios e treino</span></h2>
+        <div class="linha">
+          <input type="text" id="agenda-ics" placeholder="URL secreta do Google Agenda (iCal)" aria-label="URL iCal da agenda" class="cresce">
+          <button class="btn small" id="btn-agenda">Agenda de hoje</button>
+          <button class="btn small" id="btn-aniversarios">Aniversários</button>
+        </div>
+        <div class="linha">
+          <input type="text" id="remedio-nome" placeholder="Remédio" aria-label="Nome do remédio" class="cresce">
+          <input type="time" id="remedio-hora" aria-label="Hora do remédio" style="width:110px">
+          <button class="btn small" id="btn-remedio">Cadastrar remédio</button>
+        </div>
+        <div class="linha">
+          <button class="btn small" id="btn-treino">Treino guiado</button>
+          <button class="btn small" id="btn-diario">Diário falado</button>
+        </div>
+        <textarea id="receita-passos" rows="2" placeholder="Cole a receita, um passo por linha" aria-label="Passos da receita" class="curto"></textarea>
+        <button class="btn small" id="btn-receita">Receita passo a passo</button>
+        <div class="linha">
+          <input type="file" id="cofre-arquivo" aria-label="Arquivo para o cofre" class="cresce">
+          <button class="btn small" id="btn-cofre"><svg class="ic" aria-hidden="true"><use href="#i-trava"/></svg>Guardar no cofre</button>
+        </div>
+        <div id="vida-info" class="log" style="max-height:160px" aria-live="polite"></div>
+      </section>
+
+      <section class="bloco" aria-labelledby="h-atividade">
+        <h2 class="section-title" id="h-atividade"><span>Atividade</span><button class="btn ghost small" id="clear-log">limpar</button></h2>
+        <div class="log" id="log"></div>
+      </section>
     </div>
   </aside>
 </main>
 
+<nav class="navbar" id="navbar" aria-label="Atalhos">
+  <button type="button" data-ir="casa" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-casa"/></svg>Casa</button>
+  <button type="button" data-ir="music"><svg class="ic" aria-hidden="true"><use href="#i-musica"/></svg>Música</button>
+  <button type="button" data-ir="voz"><svg class="ic" aria-hidden="true"><use href="#i-voz"/></svg>Voz</button>
+  <button type="button" data-ir="ai"><svg class="ic" aria-hidden="true"><use href="#i-rotina"/></svg>Rotinas</button>
+  <button type="button" data-ir="tv"><svg class="ic" aria-hidden="true"><use href="#i-tv"/></svg>TV</button>
+</nav>
+
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="sheet">
     <header><h2 id="modal-title">Configurações do Hub</h2>
-      <button class="icon-btn" id="modal-close" aria-label="Fechar configurações">✕</button></header>
+      <button class="icon-btn" id="modal-close" aria-label="Fechar configurações"><svg class="ic"><use href="#i-fechar"/></svg></button></header>
     <div class="content">
       <fieldset><legend>Casa</legend>
         <div class="two">
@@ -654,21 +948,21 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-tab="sistema"]{display:n
         <button class="btn" id="btn-geo" type="button">Usar minha localização</button>
       </fieldset>
       <fieldset><legend>Inteligência Artificial</legend>
-        <p class="hint" style="margin:0">A chave do Gemini <strong>não</strong> fica no navegador: ela é configurada somente no servidor da ponte (variável de ambiente). Sem chave no servidor, o hub usa o interpretador local de comandos e diz isso no selo “Cérebro da Casa”.</p>
+        <p class="hint" style="margin:0">A chave do Gemini <strong>não</strong> fica no navegador: ela é configurada somente no servidor da ponte (variável de ambiente). Sem chave no servidor, o hub usa o interpretador local de comandos e diz isso no selo de “Como o hub ouve”, na aba Voz.</p>
       </fieldset>
       <fieldset><legend>Ponte e Acesso Remoto</legend>
         <div class="field"><label for="cfg-bridge">Endereço da ponte</label>
           <input type="text" id="cfg-bridge" placeholder="https://casa.seudominio.com"></div>
         <div class="field"><label for="cfg-bridge-token">Token da ponte</label>
           <input type="password" id="cfg-bridge-token" placeholder="Token de segurança" autocomplete="off"></div>
-        <p class="hint">A ponte roda em casa e executa comandos Tuya, Roku, eWeLink, IFTTT e IA. As chaves dessas integrações ficam no servidor — aqui só o token da ponte é guardado neste navegador, junto com os tokens do Spotify.</p>
+        <p class="hint">A ponte roda em casa e executa comandos Tuya, Roku, eWeLink, IFTTT e IA. As chaves dessas integrações ficam no servidor. Aqui só o token da ponte é guardado neste navegador, junto com os tokens do Spotify.</p>
       </fieldset>
       <fieldset><legend>Roku</legend>
         <div class="two">
           <div class="field"><label for="cfg-roku">IP da TV na rede local</label><input type="text" id="cfg-roku" placeholder="IP da sua Roku"></div>
           <div class="field"><label for="cfg-roku-apps">Apps (nome:ID, separados por vírgula)</label><input type="text" id="cfg-roku-apps" placeholder="Nome:ID, Outro:ID"></div>
         </div>
-        <button class="btn" id="btn-descobrir-roku" type="button">🔍 Buscar Roku na rede local</button>
+        <button class="btn" id="btn-descobrir-roku" type="button">Buscar Roku na rede local</button>
       </fieldset>
       <fieldset><legend>Spotify</legend>
         <div class="field"><label for="cfg-sp-id">Client ID do seu app</label><input type="text" id="cfg-sp-id" placeholder="developer.spotify.com"></div>
@@ -679,7 +973,7 @@ body.modo-visita #btn-config,body.modo-visita .tab[data-tab="sistema"]{display:n
       <fieldset><legend>Dispositivos da Casa</legend>
         <div class="field"><label for="cfg-devices">Configuração em JSON (lista vazia = nenhum dispositivo)</label>
           <textarea id="cfg-devices" spellcheck="false"></textarea></div>
-        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","icone":"💡","cor":"brand","via":"ifttt","on":"evento_on","off":"evento_off"}</code>. Vias aceitas: ifttt, ewelink, roku, tuya, url, shelly, homeassistant, mqtt, hue, tapo, kasa, webhook. Via desconhecida gera erro visível — nunca sucesso fingido.</p>
+        <p class="hint">Cada item: <code>{"nome":"Luz da sala","local":"Sala","via":"ifttt","on":"evento_on","off":"evento_off"}</code>. Vias aceitas: <span id="vias-aceitas"></span>. Via desconhecida gera erro visível, nunca sucesso fingido.</p>
         <button class="btn" id="btn-modelo-devices" type="button">Inserir modelo de um dispositivo</button>
       </fieldset>
       <fieldset><legend>Dados locais</legend>
@@ -709,6 +1003,7 @@ const $  = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
   ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const icone = (id, extra = '') => '<svg class="ic' + (extra ? ' ' + extra : '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
 const semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function parseJSONSeguro(texto, padrao){
   try { const v = JSON.parse(texto); return v == null ? padrao : v; } catch { return padrao; }
@@ -716,6 +1011,10 @@ function parseJSONSeguro(texto, padrao){
 
 const VIAS_CONHECIDAS = ['ifttt','ewelink','roku','tuya','url','shelly',
   'home-assistant','mqtt','zigbee2mqtt','hue','kasa','esphome'];
+/* Nomes que as pessoas escrevem de outro jeito para a mesma via. */
+const APELIDOS_VIA = { 'homeassistant':'home-assistant', 'home assistant':'home-assistant',
+  'webhook':'url', 'zigbee':'zigbee2mqtt' };
+const normalizarVia = v => { const x = String(v || '').trim().toLowerCase(); return APELIDOS_VIA[x] || x; };
 const PADRAO = {
   nome:'Casa', pessoa:'', voz:true, tema:'dark', lat:'', lon:'',
   roku:'', rokuApps:'', bridge:'', bridgeToken:'',
@@ -727,8 +1026,25 @@ let timersAtivos = [];
 let automacoesAtivas = [];
 let automacoesCarregadas = false;
 let editandoAutomacao = -1;
-/* estados: nome -> { ligado: true|false|null, confirmado: true|false } */
+/* estados: nome -> { ligado: true|false|null, confirmado: true|false, antigo?: true } */
 let estados = {};
+/* Quando a ponte para de responder, o último estado lido vira leitura antiga:
+   continua visível, mas sem selo de confirmado, com a hora em que a ponte sumiu. */
+let ponteForaDesde = null;
+const horaCurta = d => d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+function marcarPonteFora(){
+  if (ponteForaDesde) return;
+  ponteForaDesde = new Date();
+  for (const nome of Object.keys(estados))
+    estados[nome] = Object.assign({}, estados[nome], { confirmado:false, antigo:true });
+  if (typeof desenharDispositivos === 'function' && $('#devices')) desenharDispositivos();
+}
+/* Última lista de aparelhos lida da ponte: aparece enquanto a ponte não responde. */
+const CHAVE_APARELHOS_PONTE = 'hub_aparelhos_ponte';
+if (CFG.bridge && !CFG.devices.length){
+  const cache = parseJSONSeguro(localStorage.getItem(CHAVE_APARELHOS_PONTE), []);
+  if (Array.isArray(cache)) CFG.devices = cache.filter(d => d && typeof d === 'object' && d.nome);
+}
 let favoritos = new Set(parseJSONSeguro(localStorage.getItem('hub_favoritos'), []));
 
 function carregarConfig(){
@@ -771,8 +1087,18 @@ function registrar(msg){
   }
 }
 let ultimaFala = '';
+let legendaTimer = null;
+function legendar(texto){
+  const el = $('#legenda'); if (!el || !texto) return;
+  const hora = new Date().toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+  el.innerHTML = icone('i-voz') + '<span class="quando">' + hora + '</span><span>' + esc(texto) + '</span>';
+  el.hidden = false;
+  clearTimeout(legendaTimer);
+  legendaTimer = setTimeout(() => { el.hidden = true; }, 20000);
+}
 function falar(texto){
   ultimaFala = texto;
+  legendar(texto);
   if (!CFG.voz || !window.speechSynthesis) return;
   const f = new SpeechSynthesisUtterance(texto);
   f.lang = 'pt-BR';
@@ -785,7 +1111,7 @@ function falar(texto){
 /* ---------- PONTE (única via autenticada) ---------- */
 function ponteBase(){ return (CFG.bridge || '').replace(/\/$/, ''); }
 async function ponteFetch(caminho, opcoes = {}){
-  if (!CFG.bridge) throw new Error('Ponte não configurada (⚙️ Configurações)');
+  if (!CFG.bridge) throw new Error('Ponte não configurada. Abra Configurações.');
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), opcoes.timeout || 12000);
   try {
@@ -815,22 +1141,23 @@ async function ponteFetch(caminho, opcoes = {}){
 function relogio(){
   const agora = new Date();
   const [h, m] = agora.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }).split(':');
-  $('#time').innerHTML = esc(h) + ':' + esc(m) +
-    '<small>' + String(agora.getSeconds()).padStart(2, '0') + '</small>';
+  $('#time').textContent = h + ':' + m;
   const d = agora.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
   $('#date').textContent = d.charAt(0).toUpperCase() + d.slice(1);
   const hora = agora.getHours();
   const saudacao = hora >= 5 && hora < 12 ? 'Bom dia' : hora >= 12 && hora < 18 ? 'Boa tarde' : 'Boa noite';
   $('#greeting').textContent = CFG.pessoa ? saudacao + ', ' + CFG.pessoa : saudacao;
 }
-setInterval(relogio, 1000); relogio();
+/* Aba escondida: relógio, contagens e Spotify param de gastar CPU e rede; alarmes e lembretes continuam. */
+setInterval(() => { if (!document.hidden) relogio(); }, 1000); relogio();
 
 if (navigator.getBattery){
   navigator.getBattery().then(bat => {
     const upd = () => {
-      $('#battery-widget').style.display = 'flex';
-      $('#bat-pct').textContent = Math.round(bat.level * 100) + '%';
-      $('#bat-ico').textContent = bat.charging ? '⚡' : (bat.level < 0.2 ? '🪫' : '🔋');
+      $('#battery-widget').style.display = 'inline-flex';
+      $('#bat-pct').textContent = 'bateria ' + Math.round(bat.level * 100) + '%' +
+        (bat.charging ? ', carregando' : (bat.level < 0.2 ? ', fraca' : ''));
+      $('#bat-ico').innerHTML = icone(bat.charging ? 'i-raio' : 'i-bateria');
     };
     upd();
     bat.addEventListener('levelchange', upd);
@@ -838,11 +1165,11 @@ if (navigator.getBattery){
   }).catch(() => {});
 }
 
-const CLIMA = { 0:['☀️','Céu limpo'],1:['🌤️','Poucas nuvens'],2:['⛅','Parcialmente nublado'],
-  3:['☁️','Nublado'],45:['🌫️','Neblina'],48:['🌫️','Neblina'],51:['🌦️','Garoa'],53:['🌦️','Garoa'],
-  55:['🌦️','Garoa forte'],61:['🌧️','Chuva fraca'],63:['🌧️','Chuva'],65:['🌧️','Chuva forte'],
-  71:['🌨️','Neve'],73:['🌨️','Neve'],80:['🌦️','Pancadas'],81:['🌦️','Pancadas'],
-  82:['⛈️','Pancadas fortes'],95:['⛈️','Tempestade'] };
+const CLIMA = { 0:['i-sol','Céu limpo'],1:['i-sol','Poucas nuvens'],2:['i-nuvem','Parcialmente nublado'],
+  3:['i-nuvem','Nublado'],45:['i-neblina','Neblina'],48:['i-neblina','Neblina'],51:['i-chuva','Garoa'],53:['i-chuva','Garoa'],
+  55:['i-chuva','Garoa forte'],61:['i-chuva','Chuva fraca'],63:['i-chuva','Chuva'],65:['i-chuva','Chuva forte'],
+  71:['i-ar','Neve'],73:['i-ar','Neve'],80:['i-chuva','Pancadas'],81:['i-chuva','Pancadas'],
+  82:['i-tempestade','Pancadas fortes'],95:['i-tempestade','Tempestade'] };
 function latLonValidos(){
   const lat = Number(CFG.lat), lon = Number(CFG.lon);
   return CFG.lat !== '' && CFG.lon !== '' && Number.isFinite(lat) && Number.isFinite(lon) &&
@@ -858,8 +1185,8 @@ async function clima(){
     if (!r.ok) throw new Error('clima ' + r.status);
     const d = await r.json();
     if (!d.current || !Number.isFinite(d.current.temperature_2m)) throw new Error('clima sem dados');
-    const [ico, desc] = CLIMA[d.current.weather_code] || ['🌡️', 'Tempo'];
-    $('#w-ico').textContent = ico;
+    const [ico, desc] = CLIMA[d.current.weather_code] || ['i-sol', 'Tempo'];
+    $('#w-ico').innerHTML = icone(ico);
     $('#w-temp').textContent = Math.round(d.current.temperature_2m) + '°';
     $('#w-desc').textContent = desc;
     $('#weather').hidden = false;
@@ -878,7 +1205,7 @@ const Adaptadores = {
              ligado: d && typeof d.ligado === 'boolean' ? d.ligado : undefined };
   },
   async rokuDireto(tecla){
-    if (!CFG.roku) throw new Error('Informe o IP da Roku em ⚙️ Configurações');
+    if (!CFG.roku) throw new Error('Informe o IP da Roku em Configurações');
     const rota = /^\d+$/.test(String(tecla)) ? 'launch/' : 'keypress/';
     /* no-cors: o navegador não lê a resposta — enviado, NÃO confirmado */
     await fetch('http://' + CFG.roku + ':8060/' + rota + encodeURIComponent(tecla),
@@ -900,16 +1227,16 @@ const Adaptadores = {
 };
 
 async function acionar(dev, ligar){
-  const via = String(dev.via || '').toLowerCase();
+  const via = normalizarVia(dev.via);
   if (!VIAS_CONHECIDAS.includes(via))
-    throw new Error('Via desconhecida: “' + (dev.via || '(vazia)') + '”. Corrija em ⚙️ Configurações.');
+    throw new Error('Via desconhecida: “' + (dev.via || '(vazia)') + '”. Corrija em Configurações.');
   if (CFG.bridge)
     return Adaptadores.ponteComando({ dispositivo: dev.nome, acao: ligar ? 'on' : 'off' });
   switch (via){
     case 'roku': return Adaptadores.rokuDireto(ligar ? (dev.on || 'PowerOn') : (dev.off || 'PowerOff'));
-    case 'url': case 'webhook': return Adaptadores.urlDireta(ligar ? dev.on : dev.off);
+    case 'url': return Adaptadores.urlDireta(ligar ? dev.on : dev.off);
     default:
-      throw new Error('“' + via + '” exige a ponte (a chave fica no servidor). Configure a ponte em ⚙️.');
+      throw new Error('“' + via + '” exige a ponte (a chave fica no servidor). Configure a ponte em Configurações.');
   }
 }
 
@@ -921,6 +1248,7 @@ function rotuloEstado(dev){
   const e = estadoDe(dev.nome);
   if (e.ligado === null) return 'Estado desconhecido';
   const base = e.ligado ? 'Ligado' : 'Desligado';
+  if (e.antigo && ponteForaDesde) return base + ' · leitura de ' + horaCurta(ponteForaDesde) + ', ponte sem resposta';
   return e.confirmado ? base + ' · confirmado' : base + ' · não confirmado';
 }
 function normalizarEstadoBruto(bruto){
@@ -943,15 +1271,162 @@ function desenharComodos(){
   for (const comodo of comodos){
     const btn = document.createElement('button');
     btn.className = 'room-chip' + (comodo === comodoAtivo ? ' active' : '');
-    btn.textContent = comodo;
+    if (comodo === '★ Favoritos') btn.innerHTML = icone('i-estrela') + 'Favoritos';
+    else btn.textContent = comodo;
     btn.setAttribute('aria-pressed', String(comodo === comodoAtivo));
     btn.addEventListener('click', () => { comodoAtivo = comodo; desenharComodos(); desenharDispositivos(); });
     bar.append(btn);
   }
 }
 
+/* Ícone pelo tipo do aparelho (nome/via). O campo "icone" do JSON fica guardado
+   mas não é desenhado: emoji quebraria o conjunto único de traços. */
+const TIPOS_ICONE = [
+  [/luz|lampada|abajur|led|lustre|spot|fita/, 'i-luz'],
+  [/\btv\b|televis|roku|chromecast|fire ?stick/, 'i-tv'],
+  [/\bar\b|ar.condicionado|climatiz|split/, 'i-ar'],
+  [/ventilador|exaust/, 'i-ventilador'],
+  [/fechadura|trava|portao|porta/, 'i-trava'],
+  [/camera|campainha/, 'i-camera'],
+  [/som|caixa|alexa|echo|nest|speaker|radio/, 'i-som'],
+  [/tomada|plug|filtro|cafeteira|chaleira|aquecedor|bomba|irriga/, 'i-tomada']
+];
+function iconeDispositivo(dev){
+  const alvo = semAcento(dev.nome + ' ' + (dev.via || ''));
+  for (const [re, id] of TIPOS_ICONE) if (re.test(alvo)) return icone(id);
+  return icone('i-tomada');
+}
+function classeEstado(e){
+  if (e.ligado === null) return 'st-unk';
+  return (e.ligado ? 'st-on' : 'st-off') + (e.confirmado ? '' : ' st-pend');
+}
+function seloEstado(dev){
+  const e = estadoDe(dev.nome);
+  const ic = e.ligado === null ? 'i-pergunta' : e.confirmado ? 'i-check' : 'i-relogio';
+  return '<span class="state ' + classeEstado(e) + '">' + icone(ic) + esc(rotuloEstado(dev)) + '</span>';
+}
+/* A folha do dia: quantos aparelhos estão ligados AGORA, sem inventar.
+   Desconhecido não conta como desligado: aparece separado. */
+let folhaAnterior = null;
+function atualizarFolha(){
+  const n = $('#ligados-n'), lb = $('#ligados-label'), notas = $('#ligados-notas');
+  if (!n) return;
+  const total = CFG.devices.length;
+  const est = CFG.devices.map(d => estadoDe(d.nome));
+  const ligados = est.filter(e => e.ligado === true).length;
+  const conhecidos = est.filter(e => e.ligado !== null).length;
+  const pend = est.filter(e => e.ligado !== null && !e.confirmado).length;
+  const desc = total - conhecidos;
+  let numero, rotulo;
+  if (!total && CFG.bridge){ numero = '–'; rotulo = ponteForaDesde ? 'ponte sem resposta' : 'lendo aparelhos da ponte…'; }
+  else if (!total){ numero = '–'; rotulo = 'nenhum aparelho cadastrado'; }
+  else if (!conhecidos){ numero = '–'; rotulo = 'estado ainda desconhecido'; }
+  else { numero = String(ligados); rotulo = ligados === 1 ? 'ligado agora' : 'ligados agora'; }
+  n.textContent = numero;
+  n.classList.toggle('desconhecido', numero === '–');
+  lb.textContent = rotulo;
+  const marcas = [];
+  if (total && conhecidos) marcas.push('<span class="marca">' + (conhecidos - ligados) + ' desligado' + (conhecidos - ligados === 1 ? '' : 's') + '</span>');
+  if (pend) marcas.push('<span class="marca pend">' + icone('i-relogio') + pend + ' sem confirmação do aparelho</span>');
+  if (desc && conhecidos) marcas.push('<span class="marca unk">' + icone('i-pergunta') + desc + ' desconhecido' + (desc === 1 ? '' : 's') + '</span>');
+  if (ponteForaDesde && CFG.bridge) marcas.push('<span class="marca unk">' + icone('i-pergunta') + 'ponte sem resposta desde ' + horaCurta(ponteForaDesde) + '</span>');
+  notas.innerHTML = marcas.join('');
+  const assinatura = numero + '|' + pend + '|' + (ponteForaDesde ? 'fora' : '');
+  if (folhaAnterior !== null && folhaAnterior !== assinatura){
+    const f = $('#folha'); f.classList.remove('virou'); void f.offsetWidth; f.classList.add('virou');
+  }
+  folhaAnterior = assinatura;
+}
+
+function linhaDispositivo(dev){
+  const i = CFG.devices.indexOf(dev);
+  const e = estadoDe(dev.nome);
+  const card = document.createElement('article');
+  const cor = ['brand','cyan','iris','pulse','ok'].includes(dev.cor) ? dev.cor : 'brand';
+  card.className = 'device c-' + cor + (e.ligado === true ? ' on' : '') + (e.ligado === null ? ' unk' : '') +
+    (emAndamento.has(dev.nome) ? ' busy' : '');
+  card.dataset.i = i;
+  if (emAndamento.has(dev.nome)) card.setAttribute('aria-busy', 'true');
+  const timer = timersAtivos.find(t => t.dispositivo === dev.nome);
+  const fav = favoritos.has(dev.nome);
+  card.innerHTML =
+    '<button type="button" class="device-main" aria-pressed="' +
+      (e.ligado === null ? 'mixed' : String(e.ligado)) + '" aria-label="' +
+      esc(dev.nome) + ': ' + esc(rotuloEstado(dev)) + '. Alternar.">' +
+      '<span class="ico">' + iconeDispositivo(dev) + '</span>' +
+      '<span class="txt"><span class="name">' + esc(dev.nome) + '</span>' +
+        seloEstado(dev) +
+        (timer ? '<span class="device-timer-badge">' + icone('i-timer') + (timer.acao === 'on' ? 'liga' : 'desliga') + ' em <span data-timer-alvo="' +
+          esc(timer.alvo) + '">' + esc(restante(timer.alvo)) + '</span></span>' : '') +
+      '</span>' +
+      '<span class="switch" aria-hidden="true"></span>' +
+    '</button>' +
+    '<div class="device-tools">' +
+      '<button type="button" class="tool-btn fav" aria-pressed="' + fav + '" title="Favorito" aria-label="Favoritar ' + esc(dev.nome) + '">' + icone('i-estrela') + '</button>' +
+      '<button type="button" class="tool-btn timer" title="Programar desligamento" aria-label="Timer de ' + esc(dev.nome) + '">' + icone('i-timer') + '</button>' +
+      '<span class="via">' + esc((comodoAtivo === 'Todos' ? '' : (dev.local || 'Outros') + ' · ') + (dev.via || 'sem via')) + '</span>' +
+      '<div class="device-explicit">' +
+        '<button type="button" data-explicit="on" aria-label="Ligar ' + esc(dev.nome) + '">Ligar</button>' +
+        '<button type="button" data-explicit="off" aria-label="Desligar ' + esc(dev.nome) + '">Desligar</button>' +
+      '</div>' +
+    '</div>';
+  card.querySelector('.device-main').addEventListener('click', () => {
+    if (emAndamento.has(dev.nome)) return;
+    if (estadoDe(dev.nome).ligado === null){
+      /* Não é erro: o hub só não sabe o estado. Leva o foco ao "Ligar" para a escolha ser explícita. */
+      toast(dev.nome + ': estado desconhecido. Escolha Ligar ou Desligar.');
+      const ligarBtn = card.querySelector('[data-explicit="on"]');
+      if (ligarBtn) ligarBtn.focus();
+      return;
+    }
+    alternar(i).catch(() => {});
+  });
+  card.querySelector('.fav').addEventListener('click', () => {
+    fav ? favoritos.delete(dev.nome) : favoritos.add(dev.nome);
+    localStorage.setItem('hub_favoritos', JSON.stringify([...favoritos]));
+    desenharDispositivos();
+  });
+  card.querySelector('.timer').addEventListener('click', ev => abrirMenuTimer(dev, ev));
+  card.querySelectorAll('[data-explicit]').forEach(b =>
+    b.addEventListener('click', () => {
+      if (emAndamento.has(dev.nome)) return;
+      alternar(i, b.dataset.explicit === 'on').catch(() => {});
+    }));
+  return card;
+}
+
+/* Redesenhar a lista não pode jogar o foco do teclado para o topo da página:
+   guarda qual controle de qual aparelho estava focado e devolve depois. */
 function desenharDispositivos(){
+  const foco = document.activeElement;
+  const linha = foco && foco.closest ? foco.closest('#devices .device') : null;
+  let seletor = null;
+  if (linha){
+    if (foco.classList.contains('device-main')) seletor = '.device-main';
+    else if (foco.classList.contains('fav')) seletor = '.fav';
+    else if (foco.classList.contains('timer')) seletor = '.timer';
+    else if (foco.dataset.explicit) seletor = '[data-explicit="' + foco.dataset.explicit + '"]';
+  }
+  montarDispositivos();
+  if (linha && seletor){
+    const volta = $('.device[data-i="' + linha.dataset.i + '"] ' + seletor);
+    if (volta) volta.focus({ preventScroll: true });
+  }
+}
+function montarDispositivos(){
   const alvo = $('#devices'); alvo.innerHTML = '';
+  atualizarFolha();
+  if (!CFG.devices.length && CFG.bridge){
+    const vazio = document.createElement('div');
+    vazio.className = 'empty-state';
+    vazio.innerHTML = ponteForaDesde
+      ? '<strong style="color:var(--text);font-size:1.05rem">A ponte não respondeu</strong>' +
+        '<span>Sem a ponte o hub não sabe quais aparelhos existem. Confira se o computador da ponte ' +
+        'está ligado; a lista volta sozinha quando ela responder.</span>'
+      : '<strong style="color:var(--text);font-size:1.05rem">Lendo aparelhos da ponte…</strong>' +
+        '<span>A lista vem da ponte configurada em Configurações.</span>';
+    alvo.append(vazio); return;
+  }
   if (!CFG.devices.length){
     const vazio = document.createElement('div');
     vazio.className = 'empty-state';
@@ -959,7 +1434,7 @@ function desenharDispositivos(){
       '<span>O hub não inventa aparelhos. Cadastre os seus dispositivos reais em Configurações ' +
       '(nome, cômodo e via de integração) e configure a ponte para comandá-los.</span>';
     const b = document.createElement('button');
-    b.className = 'btn primary'; b.textContent = '⚙️ Abrir configurações';
+    b.className = 'btn primary'; b.innerHTML = icone('i-config') + 'Abrir configurações';
     b.addEventListener('click', abrirConfig);
     vazio.append(b); alvo.append(vazio); return;
   }
@@ -968,54 +1443,29 @@ function desenharDispositivos(){
     comodoAtivo === '★ Favoritos' ? favoritos.has(d.nome) :
     (d.local || 'Outros') === comodoAtivo);
   if (!filtrados.length){
-    alvo.innerHTML = '<div class="empty-state"><span>Nada aqui neste filtro.</span></div>';
+    alvo.innerHTML = '<div class="empty-state"><span>' + (comodoAtivo === '★ Favoritos'
+      ? 'Nenhum favorito ainda. Toque na estrela de um aparelho para ele aparecer aqui.'
+      : 'Nada aqui neste filtro.') + '</span></div>';
     return;
   }
+  if (comodoAtivo !== 'Todos'){ for (const dev of filtrados) alvo.append(linhaDispositivo(dev)); return; }
+  /* "Todos": agrupado por cômodo, como as seções da folhinha */
+  const grupos = new Map();
   for (const dev of filtrados){
-    const i = CFG.devices.indexOf(dev);
-    const e = estadoDe(dev.nome);
-    const card = document.createElement('article');
-    const cor = ['brand','cyan','iris','pulse','ok'].includes(dev.cor) ? dev.cor : 'brand';
-    card.className = 'device c-' + cor + (e.ligado === true ? ' on' : '');
-    card.dataset.i = i;
-    const timer = timersAtivos.find(t => t.dispositivo === dev.nome);
-    const fav = favoritos.has(dev.nome);
-    card.innerHTML =
-      '<button type="button" class="device-main" aria-pressed="' +
-        (e.ligado === null ? 'mixed' : String(e.ligado)) + '" aria-label="' +
-        esc(dev.nome) + ': ' + esc(rotuloEstado(dev)) + '. Alternar.">' +
-        '<span class="row"><span class="ico" aria-hidden="true">' + esc(dev.icone || '🔌') + '</span>' +
-        '<span class="meta">' + esc(dev.local || '') + '</span></span>' +
-        '<span class="body"><span class="name">' + esc(dev.nome) + '</span><br>' +
-        '<span class="state"><span class="dot"></span>' + esc(rotuloEstado(dev)) + '</span>' +
-        (timer ? '<br><span class="device-timer-badge">⏳ <span data-timer-alvo="' +
-          esc(timer.alvo) + '">' + esc(restante(timer.alvo)) + '</span></span>' : '') +
-        '</span></button>' +
-      '<div class="device-tools">' +
-        '<button type="button" class="tool-btn fav" aria-pressed="' + fav + '" title="Favorito" aria-label="Favoritar ' + esc(dev.nome) + '">' + (fav ? '★' : '☆') + '</button>' +
-        '<button type="button" class="tool-btn timer" title="Programar desligamento" aria-label="Timer de ' + esc(dev.nome) + '">⏱️</button>' +
-        '<span class="meta">' + esc(dev.via || 'sem via') + '</span>' +
-      '</div>' +
-      '<div class="device-explicit">' +
-        '<button type="button" data-explicit="on" aria-label="Ligar ' + esc(dev.nome) + '">Ligar</button>' +
-        '<button type="button" data-explicit="off" aria-label="Desligar ' + esc(dev.nome) + '">Desligar</button>' +
-      '</div>';
-    card.querySelector('.device-main').addEventListener('click', () => {
-      if (estadoDe(dev.nome).ligado === null){
-        toast(dev.nome + ': estado desconhecido — use Ligar ou Desligar para comandar sem presumir.', 'err');
-        return;
-      }
-      alternar(i);
-    });
-    card.querySelector('.fav').addEventListener('click', () => {
-      fav ? favoritos.delete(dev.nome) : favoritos.add(dev.nome);
-      localStorage.setItem('hub_favoritos', JSON.stringify([...favoritos]));
-      desenharDispositivos();
-    });
-    card.querySelector('.timer').addEventListener('click', ev => abrirMenuTimer(dev, ev));
-    card.querySelectorAll('[data-explicit]').forEach(b =>
-      b.addEventListener('click', () => alternar(i, b.dataset.explicit === 'on')));
-    alvo.append(card);
+    const local = dev.local || 'Outros';
+    if (!grupos.has(local)) grupos.set(local, []);
+    grupos.get(local).push(dev);
+  }
+  for (const [local, devs] of grupos){
+    const lig = devs.filter(d => estadoDe(d.nome).ligado === true).length;
+    const sabidos = devs.filter(d => estadoDe(d.nome).ligado !== null).length;
+    const cab = document.createElement('div');
+    cab.className = 'comodo';
+    cab.innerHTML = '<h2>' + esc(local) + '</h2><span>' + (sabidos
+      ? lig + ' de ' + devs.length + ' ligado' + (lig === 1 ? '' : 's')
+      : devs.length + ' sem leitura') + '</span>';
+    alvo.append(cab);
+    for (const dev of devs) alvo.append(linhaDispositivo(dev));
   }
 }
 function restante(alvoMs){
@@ -1024,13 +1474,20 @@ function restante(alvoMs){
 }
 
 /* Alterna/comanda e devolve o resultado real; lança em falha. */
+/* Aparelhos com comando a caminho: a linha fica ocupada e novos toques são ignorados até a resposta. */
+const emAndamento = new Set();
 async function alternar(i, forcar){
   const dev = CFG.devices[i];
   if (!dev) throw new Error('Dispositivo inexistente');
+  emAndamento.add(dev.nome);
+  try { return await alternarAgora(i, dev, forcar); }
+  finally { emAndamento.delete(dev.nome); desenharDispositivos(); }
+}
+async function alternarAgora(i, dev, forcar){
   const atual = estadoDe(dev.nome).ligado;
   const ligar = forcar === undefined ? !(atual === true) : !!forcar;
   const card = $('.device[data-i="' + i + '"]');
-  if (card) card.classList.add('busy');
+  if (card){ card.classList.add('busy'); card.setAttribute('aria-busy', 'true'); }
   try {
     const r = await acionar(dev, ligar);
     const ligadoFinal = typeof r.ligado === 'boolean' ? r.ligado : ligar;
@@ -1058,15 +1515,15 @@ function abrirMenuTimer(dev, event){
   pop.className = 'timer-popover';
   pop.setAttribute('role', 'menu');
   const titulo = document.createElement('div');
-  titulo.style.cssText = 'font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 8px';
-  titulo.textContent = 'TIMER: ' + dev.nome;
+  titulo.className = 'titulo';
+  titulo.textContent = 'Timer de ' + dev.nome;
   pop.append(titulo);
   const opcoes = [[15, 'Desligar em 15 min'], [30, 'Desligar em 30 min'],
                   [60, 'Desligar em 1 hora'], ['cancel', 'Cancelar timer']];
   for (const [min, rotulo] of opcoes){
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = rotulo;
-    if (min === 'cancel') b.style.color = 'var(--pulse)';
+    if (min === 'cancel') b.className = 'perigo';
     b.addEventListener('click', async () => {
       fecharPopover();
       if (min === 'cancel'){
@@ -1119,11 +1576,11 @@ function desenharTimers(){
   $('#timers-count').textContent = CFG.bridge ? String(timersAtivos.length) : '—';
   const alvo = $('#timers-list');
   if (!CFG.bridge){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Timers rodam na ponte. Configure a ponte para usar.</div>';
+    alvo.innerHTML = '<div class="empty curta">Timers rodam na ponte. Configure a ponte para usar.</div>';
     return;
   }
   if (!timersAtivos.length){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Nenhum temporizador em andamento.</div>';
+    alvo.innerHTML = '<div class="empty curta">Nenhum temporizador em andamento.</div>';
     return;
   }
   alvo.innerHTML = '';
@@ -1134,8 +1591,8 @@ function desenharTimers(){
       ' (' + (t.acao === 'on' ? 'Ligar' : 'Desligar') + ')</span>' +
       '<span class="t-time">Faltam <span data-timer-alvo="' + esc(t.alvo) + '">' +
       esc(restante(t.alvo)) + '</span></span></div>' +
-      '<button class="btn ghost del" style="padding:4px 8px;color:var(--pulse)" aria-label="Cancelar timer de ' +
-      esc(t.dispositivo) + '">✕</button>';
+      '<button class="tool-btn del" aria-label="Cancelar timer de ' +
+      esc(t.dispositivo) + '">' + icone('i-fechar') + '</button>';
     el.querySelector('.del').addEventListener('click', async () => {
       try { await cancelarTimer(t.id); toast('Timer cancelado', 'ok'); }
       catch (e){ toast('Não consegui cancelar: ' + e.message, 'err'); }
@@ -1145,6 +1602,7 @@ function desenharTimers(){
 }
 /* Contagem regressiva sem redesenhar a grade (não rouba foco). */
 setInterval(() => {
+  if (document.hidden) return;
   $$('[data-timer-alvo]').forEach(el => { el.textContent = restante(el.dataset.timerAlvo); });
 }, 1000);
 
@@ -1187,15 +1645,15 @@ function desenharAutomacoes(){
   $('#auto-count').textContent = automacoesCarregadas ? String(automacoesAtivas.length) : '—';
   const alvo = $('#auto-list'); alvo.innerHTML = '';
   if (!CFG.bridge){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Automações rodam na ponte. Configure a ponte para criar.</div>';
+    alvo.innerHTML = '<div class="empty curta">Automações rodam na ponte. Configure a ponte para criar.</div>';
     return;
   }
   if (!automacoesCarregadas){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Carregando da ponte…</div>';
+    alvo.innerHTML = '<div class="empty curta">Carregando da ponte…</div>';
     return;
   }
   if (!automacoesAtivas.length){
-    alvo.innerHTML = '<div class="empty" style="padding:6px 0">Nenhuma automação. Crie a primeira abaixo.</div>';
+    alvo.innerHTML = '<div class="empty curta">Nenhuma automação. Crie a primeira abaixo.</div>';
     return;
   }
   automacoesAtivas.forEach((a, idx) => {
@@ -1203,13 +1661,13 @@ function desenharAutomacoes(){
     el.className = 'item';
     el.innerHTML =
       '<input type="checkbox" ' + (a.ativo ? 'checked' : '') + ' aria-label="Ativar automação ' + esc(a.nome) + '">' +
-      '<div class="lb" style="display:flex;flex-direction:column">' +
-        '<span style="font-weight:600;font-size:.9rem">' + esc(a.nome) + '</span>' +
-        '<span style="font-size:.78rem;color:var(--muted)">' +
+      '<div class="lb t-info">' +
+        '<span class="t-name">' + esc(a.nome) + '</span>' +
+        '<span class="t-time">' +
           esc(rotuloDias(a.dias)) + (a.hora ? ' às ' + esc(a.hora) : '') + ' → ' +
           esc(a.acao === 'on' ? 'ligar' : 'desligar') + ' ' + esc(a.alvo || '') + '</span></div>' +
-      '<button class="btn ghost small editar" aria-label="Editar ' + esc(a.nome) + '">✎</button>' +
-      '<button class="del excluir" aria-label="Excluir ' + esc(a.nome) + '">✕</button>';
+      '<button class="tool-btn editar" aria-label="Editar ' + esc(a.nome) + '">' + icone('i-lapis') + '</button>' +
+      '<button class="del excluir" aria-label="Excluir ' + esc(a.nome) + '">' + icone('i-fechar') + '</button>';
     el.querySelector('input').addEventListener('change', async e => {
       const anterior = automacoesAtivas.map(x => ({ ...x }));
       a.ativo = e.target.checked;
@@ -1314,58 +1772,117 @@ async function comandarVarios(indices, ligar){
   }
   return { ok, falhas };
 }
-const tudo = ligar => comandarVarios(CFG.devices.map((_, i) => i), ligar);
+/* Aparelhos que nunca desligam (geladeira, roteador): valem para Desligar tudo,
+   Boa noite, Sair, o comando de voz e o timer de dormir. Ficam guardados no aparelho. */
+const CHAVE_EXCECOES = 'hub_excecoes_desligar';
+function excecoesDesligar(){
+  const campo = $('#excecoes-desligar');
+  const texto = campo ? campo.value : (localStorage.getItem(CHAVE_EXCECOES) || '');
+  return texto.split(',').map(x => semAcento(x).trim()).filter(Boolean);
+}
+function indicesParaDesligar(){
+  const fora = excecoesDesligar();
+  return CFG.devices.map((_, i) => i).filter(i => !fora.some(e => semAcento(CFG.devices[i].nome).includes(e)));
+}
+const tudo = ligar => comandarVarios(ligar ? CFG.devices.map((_, i) => i) : indicesParaDesligar(), ligar);
 const ligarPorLocal = (local, ligar) => comandarVarios(
   CFG.devices.map((d, i) => semAcento(d.local) === semAcento(local) ? i : -1).filter(i => i >= 0), ligar);
-function relatarCena(nome, resultados){
+function relatarCena(nome, resultados, tipo = 'Cena'){
   const ok = resultados.flatMap(r => r.ok || []);
   const falhas = resultados.flatMap(r => r.falhas || []);
+  const rotulo = tipo ? tipo + ' ' + nome : nome;
   if (!CFG.devices.length){
-    toast('Cena ' + nome + ': nenhum dispositivo configurado', 'err');
+    toast(rotulo + ': nenhum dispositivo configurado', 'err');
     return 'Nenhum dispositivo configurado.';
   }
-  let msg = 'Cena ' + nome + ': ' + (ok.length ? ok.join(', ') : 'nada comandado');
+  /* Nada comandado não é sucesso: diz que não havia o que fazer. */
+  if (!ok.length && !falhas.length){
+    const msg = rotulo + ': nenhum aparelho para comandar';
+    toast(msg); registrar(msg); falar(msg + '.');
+    return msg;
+  }
+  const semConfirmacao = ok.filter(x => x.endsWith('(sem confirmação)')).length;
+  let msg = rotulo + ': ' + (ok.length ? ok.join(', ') : 'nada comandado');
   if (falhas.length) msg += ' · Falhou: ' + falhas.join('; ');
   toast(msg, falhas.length ? 'err' : 'ok');
   registrar(msg);
-  falar(falhas.length ? 'Cena ' + nome + ' com falhas. Veja o painel.' : 'Cena ' + nome + ' aplicada.');
+  falar(falhas.length
+    ? rotulo + ': ' + falhas.length + (falhas.length > 1 ? ' falhas' : ' falha') + '. Veja o painel.'
+    : semConfirmacao
+      ? rotulo + ': comando enviado, ' + semConfirmacao + ' sem confirmação do aparelho.'
+      : rotulo + ': pronto.');
   return msg;
 }
+/* Spotify entra no relatório da cena: pausar só se estiver tocando. */
+async function spotifyNaCena(acao){
+  if (!Spotify.token || (acao === 'pausar' && !Spotify.tocando)) return { ok:[], falhas:[] };
+  try {
+    await Spotify[acao]();
+    return { ok:['Spotify ' + (acao === 'tocar' ? 'tocando' : 'pausado')], falhas:[] };
+  } catch (e){ return { ok:[], falhas:['Spotify: ' + e.message] }; }
+}
 const CENAS = [
-  { nome:'Bom dia', emoji:'🌅', fazer: async () => {
+  { nome:'Bom dia', icone:'i-amanhecer', fazer: async () => {
       const r = [await ligarPorLocal('Sala', true), await ligarPorLocal('Cozinha', true)];
-      if (Spotify.token) await Spotify.tocar().catch(() => {});
+      r.push(await spotifyNaCena('tocar'));
       return relatarCena('Bom dia', r);
   }},
-  { nome:'Modo cinema', emoji:'🎬', fazer: async () => {
+  { nome:'Modo cinema', icone:'i-filme', fazer: async () => {
       const r = [await ligarPorLocal('Sala', false)];
       try { await Adaptadores.roku('PowerOn'); r.push({ ok:['Roku PowerOn'], falhas:[] }); }
       catch (e){ r.push({ ok:[], falhas:['Roku: ' + e.message] }); }
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+      r.push(await spotifyNaCena('pausar'));
       return relatarCena('Modo cinema', r);
   }},
-  { nome:'Boa noite', emoji:'🌙', fazer: async () => {
-      const r = [await tudo(false)];
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+  { nome:'Boa noite', icone:'i-lua', amplo:true, fazer: async () => {
+      const r = [await tudo(false), await spotifyNaCena('pausar')];
       return relatarCena('Boa noite', r);
   }},
-  { nome:'Sair', emoji:'🚪', fazer: async () => {
-      const r = [await tudo(false)];
-      if (Spotify.token) await Spotify.pausar().catch(() => {});
+  { nome:'Sair', icone:'i-porta', amplo:true, fazer: async () => {
+      const r = [await tudo(false), await spotifyNaCena('pausar')];
       return relatarCena('Sair', r);
   }},
-  { nome:'Tudo ligado', emoji:'⚡', fazer: async () => relatarCena('Tudo ligado', [await tudo(true)]) }
+  { nome:'Tudo ligado', icone:'i-raio', amplo:true, liga:true, fazer: async () => relatarCena('Tudo ligado', [await tudo(true)]) }
 ];
+/* Cenas que mexem na casa toda pedem um segundo toque em até 4 s:
+   o primeiro só mostra quantos aparelhos vão mudar. Voz e timers não passam
+   por aqui (a fala já é a intenção explícita). */
+function armarCena(b, c){
+  b.classList.add('armada');
+  /* Conta só o que vai mudar: aparelho já confirmado no estado pedido fica de fora. */
+  const alvos = c.liga ? CFG.devices.map((_, i) => i) : indicesParaDesligar();
+  const n = alvos.filter(i => { const e = estadoDe(CFG.devices[i].nome); return !(e.ligado === !!c.liga && e.confirmado); }).length;
+  const poupados = CFG.devices.length - alvos.length;
+  b.innerHTML = icone('i-alerta') + 'Toque de novo: ' +
+    (n ? (c.liga ? 'liga ' : 'desliga ') + n + (n === 1 ? ' aparelho' : ' aparelhos')
+       : (c.liga ? 'nada a ligar' : 'nada a desligar')) +
+    (poupados ? ', menos ' + poupados : '');
+  clearTimeout(b._desarmar);
+  b._desarmar = setTimeout(() => desarmarCena(b, c), 4000);
+}
+function desarmarCena(b, c){
+  clearTimeout(b._desarmar);
+  b.classList.remove('armada');
+  b.innerHTML = icone(c.icone) + esc(c.nome);
+}
+async function rodarCena(b, c){
+  if (c.amplo && CFG.devices.length && !b.classList.contains('armada')){ armarCena(b, c); return; }
+  desarmarCena(b, c);
+  b.disabled = true; b.classList.add('rodando'); b.setAttribute('aria-busy', 'true');
+  registrar('cena · ' + c.nome);
+  try { await c.fazer(); } catch (e){ toast(e.message, 'err'); }
+  finally { b.disabled = false; b.classList.remove('rodando'); b.removeAttribute('aria-busy'); }
+}
 function desenharCenas(){
   const alvo = $('#scenes'); alvo.innerHTML = '';
   for (const c of CENAS){
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'scene';
-    b.innerHTML = '<span class="emoji" aria-hidden="true">' + esc(c.emoji) + '</span>' + esc(c.nome);
-    b.addEventListener('click', async () => {
-      registrar('cena · ' + c.nome);
-      try { await c.fazer(); } catch (e){ toast(e.message, 'err'); }
-    });
+    b.dataset.cena = c.nome;
+    b.innerHTML = icone(c.icone) + esc(c.nome);
+    b.addEventListener('click', () => rodarCena(b, c));
+    b.addEventListener('blur', () => { if (b.classList.contains('armada')) desarmarCena(b, c); });
     alvo.append(b);
   }
 }
@@ -1379,22 +1896,22 @@ function desenharRoku(){
   } else if (rokuVerificada){
     selo.textContent = 'conectada' + (CFG.roku ? ' · ' + CFG.roku : ''); selo.className = 'pill live';
   } else {
-    selo.textContent = 'não verificado'; selo.className = 'pill';
+    selo.textContent = 'não verificada'; selo.className = 'pill';
   }
   $('#roku-hint').textContent = CFG.roku || CFG.bridge
     ? 'Use “Testar conexão” para verificar de verdade. Comandos diretos (sem ponte) são enviados sem confirmação de leitura.'
-    : 'Informe o IP da Roku ou configure a ponte em ⚙️ Configurações.';
+    : 'Informe o IP da Roku ou configure a ponte em Configurações.';
   const alvo = $('#roku-apps'); alvo.innerHTML = '';
   const apps = (CFG.rokuApps || '').split(',').map(s => s.trim()).filter(Boolean);
   if (!apps.length){
-    alvo.innerHTML = '<div class="empty">Nenhum app configurado. Cadastre em ⚙️ (nome:ID).</div>';
+    alvo.innerHTML = '<div class="empty">Nenhum app configurado. Cadastre em Configurações, no formato nome:ID.</div>';
   }
   for (const par of apps){
     const [nome, id] = par.split(':').map(s => (s || '').trim());
     if (!nome || !id) continue;
     const b = document.createElement('button');
     b.className = 'app';
-    b.innerHTML = '<span aria-hidden="true">▶</span>' + esc(nome);
+    b.innerHTML = icone('i-play') + esc(nome);
     b.setAttribute('aria-label', 'Abrir ' + nome + ' na Roku');
     b.addEventListener('click', () => roku(id));
     alvo.append(b);
@@ -1477,7 +1994,7 @@ const Spotify = {
       toast('Abra o hub pelo servidor (http://127.0.0.1:8099) para conectar o Spotify', 'err');
       return;
     }
-    if (!CFG.spotifyId){ toast('Configure o Client ID do Spotify em ⚙️', 'err'); return; }
+    if (!CFG.spotifyId){ toast('Configure o Client ID do Spotify em Configurações', 'err'); return; }
     const verifier = crypto.randomUUID() + crypto.randomUUID();
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
@@ -1536,7 +2053,7 @@ const Spotify = {
     $('#sp-status').textContent = 'conectado';
     $('#sp-status').className = 'pill live';
     this.atualizar();
-    if (!this.timer) this.timer = setInterval(() => this.atualizar(), 3000);
+    if (!this.timer) this.timer = setInterval(() => { if (!document.hidden) this.atualizar(); }, 3000);
   },
   desconectado(motivo){
     this.tocando = null; this.volumeAtual = null;
@@ -1572,10 +2089,10 @@ const Spotify = {
         $('#sp-device').textContent = d && d.device ? 'Aparelho ativo: ' + d.device.name : '';
         $('#sp-bar').style.width = '0%';
         this.tocando = false;
-        $('#sp-play').textContent = '▶';
+        $('#sp-play').innerHTML = icone('i-play');
       } else {
         this.tocando = !!d.is_playing;
-        $('#sp-play').textContent = d.is_playing ? '⏸' : '▶';
+        $('#sp-play').innerHTML = icone(d.is_playing ? 'i-pausa' : 'i-play');
         $('#sp-title').textContent = d.item.name || '—';
         $('#sp-artist').textContent = (d.item.artists || []).map(a => a.name).join(', ');
         $('#sp-device').textContent = d.device ? 'Tocando em ' + d.device.name : '';
@@ -1648,7 +2165,7 @@ function desenharLembretes(){
       '<span class="lb' + (l.feito ? ' done' : '') + '">' + esc(l.texto) + '</span>' +
       (l.hora ? '<span class="when">' + esc(l.hora) +
         (l.antecedenciaMin ? ' (−' + l.antecedenciaMin + 'min)' : '') + '</span>' : '') +
-      '<button class="del" aria-label="Remover lembrete ' + esc(l.texto) + '">✕</button>';
+      '<button class="del" aria-label="Remover lembrete ' + esc(l.texto) + '">' + icone('i-fechar') + '</button>';
     li.querySelector('input').addEventListener('change', e => {
       l.feito = e.target.checked; guardarLembretes();
     });
@@ -1658,6 +2175,17 @@ function desenharLembretes(){
     lista.append(li);
   });
   $('#notes-count').textContent = lembretes.filter(l => !l.feito).length;
+  proximoLembrete();
+}
+/* Rodapé da folha: o próximo lembrete com hora ainda hoje, se houver. */
+function proximoLembrete(){
+  const el = $('#proximo-lembrete'); if (!el) return;
+  const agora = new Date();
+  const hhmm = String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
+  const prox = lembretes.filter(l => !l.feito && /^\d{2}:\d{2}$/.test(l.hora || '') && l.hora >= hhmm)
+    .sort((a, b) => a.hora.localeCompare(b.hora))[0];
+  el.hidden = !prox;
+  if (prox) el.innerHTML = icone('i-relogio') + '<span>' + esc(prox.hora) + ' · ' + esc(prox.texto) + '</span>';
 }
 function guardarLembretes(){
   localStorage.setItem('hub_lembretes', JSON.stringify(lembretes));
@@ -1686,7 +2214,7 @@ function verificarAlarmes(){
                   String(alvo.getMinutes()).padStart(2, '0');
       if (pre === hhmm){
         l.preAvisado = true; mudou = true;
-        toast('⏰ Em ' + l.antecedenciaMin + ' min: ' + l.texto, 'ai');
+        toast('Em ' + l.antecedenciaMin + ' min: ' + l.texto, 'ai');
         falar('Lembrete em ' + l.antecedenciaMin + ' minutos: ' + l.texto +
               ', às ' + l.hora.replace(':', ' e ') + '.');
         tocarAlarme();
@@ -1694,7 +2222,7 @@ function verificarAlarmes(){
     }
     if (!l.feito && !l.avisado && l.hora === hhmm){
       l.avisado = true; mudou = true;
-      toast('⏰ Lembrete: ' + l.texto, 'ai');
+      toast('Lembrete: ' + l.texto, 'ai');
       registrar('alarme de lembrete · ' + l.texto);
       falar('Lembrete: ' + l.texto);
       tocarAlarme();
@@ -1705,7 +2233,7 @@ function verificarAlarmes(){
   }
   if (mudou) guardarLembretes();
 }
-setInterval(verificarAlarmes, 20000);
+setInterval(() => { verificarAlarmes(); proximoLembrete(); }, 20000);
 $('#add-reminder').addEventListener('click', () => {
   novoLembrete($('#new-reminder').value, $('#new-time').value, $('#new-antecedencia').value);
   $('#new-reminder').value = ''; $('#new-time').value = '';
@@ -1744,7 +2272,7 @@ async function executarComandoIA(fala){
           contexto:{ clima: $('#weather').hidden ? '' :
             $('#w-temp').textContent + ' ' + $('#w-desc').textContent }
         }});
-        if (d && d.resposta){ toast('✨ ' + d.resposta, 'ai'); falar(d.resposta); }
+        if (d && d.resposta){ toast(d.resposta, 'ai'); falar(d.resposta); }
         else toast('A ponte executou sem resposta textual.', 'ok');
         await carregarEstadoRemoto();
         return;
@@ -1858,7 +2386,7 @@ async function interpretarLocal(fala){
   if (timerVoz){
     const min = Number(timerVoz[1]);
     falar('Timer de ' + min + ' minutos iniciado.');
-    setTimeout(() => { falar('Timer acabou: ' + min + ' minutos.'); toast('⏲️ Timer de ' + min + ' min acabou'); }, min * 60000);
+    setTimeout(() => { falar('Timer acabou: ' + min + ' minutos.'); toast('Timer de ' + min + ' min acabou'); }, min * 60000);
     return;
   }
   const tradVoz = t.match(/traduzir? (.+?) para (ingles|espanhol)/);
@@ -2019,7 +2547,7 @@ const Radio = {
       for (const e of estacoes){
         const linha = document.createElement('div');
         linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
-        linha.innerHTML = '<button class="btn small">▶ Ouvir</button><span><b>' +
+        linha.innerHTML = '<button class="btn small">' + icone('i-play') + 'Ouvir</button><span><b>' +
           esc(e.name.trim()) + '</b>' +
           (e.state ? ' · ' + esc(e.state) : '') +
           (e.bitrate ? ' · ' + e.bitrate + ' kbps' : '') + '</span>';
@@ -2089,7 +2617,7 @@ async function procurarPodcast(termo){
     for (const pod of d.results){
       const linha = document.createElement('div');
       linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
-      linha.innerHTML = '<button class="btn small">▶ Episódios</button><span><b>' +
+      linha.innerHTML = '<button class="btn small">Episódios</button><span><b>' +
         esc(pod.collectionName) + '</b> · ' + esc(pod.artistName || '') + '</span>';
       linha.querySelector('button').addEventListener('click', () => episodiosPodcast(pod));
       lista.append(linha);
@@ -2112,7 +2640,7 @@ async function episodiosPodcast(pod){
       if (!audio) continue;
       const linha = document.createElement('div');
       linha.style.cssText = 'display:flex;gap:8px;align-items:center;padding:4px 0';
-      linha.innerHTML = '<button class="btn small">▶ Ouvir</button><span>' + esc(titulo) + '</span>';
+      linha.innerHTML = '<button class="btn small">' + icone('i-play') + 'Ouvir</button><span>' + esc(titulo) + '</span>';
       linha.querySelector('button').addEventListener('click', async () => {
         const player = $('#pod-player'); player.src = audio;
         try { await player.play(); falar('Tocando ' + titulo + '.'); }
@@ -2193,7 +2721,7 @@ document.querySelectorAll('[data-modo]').forEach(btn => {
       Radio.parar();
       if (Spotify.token) await Spotify.tocar().catch(() => {});
       falar('Modo foco.');
-    } else falar('Modo cinema.');
+    }
   });
 });
 async function marcarPresenca(presente){
@@ -2231,7 +2759,7 @@ $('#btn-escuta').addEventListener('click', () => {
   if (!Reconhecimento){ toast('Este navegador não tem reconhecimento de voz', 'err'); return; }
   escutaContinua = !escutaContinua;
   btn.setAttribute('aria-pressed', String(escutaContinua));
-  btn.textContent = '🎙️ Escuta contínua: ' + (escutaContinua ? 'ligada (diga “Hub…”)' : 'desligada');
+  btn.textContent = 'Escuta contínua: ' + (escutaContinua ? 'ligada (diga “Hub…”)' : 'desligada');
   if (!escutaContinua){ if (recContinuo) recContinuo.stop(); return; }
   recContinuo = new Reconhecimento();
   recContinuo.lang = 'pt-BR'; recContinuo.continuous = true; recContinuo.interimResults = false;
@@ -2252,7 +2780,7 @@ $('#btn-escuta').addEventListener('click', () => {
   recContinuo.onerror = e => {
     if (e.error === 'not-allowed'){
       escutaContinua = false;
-      btn.textContent = '🎙️ Escuta contínua: desligada';
+      btn.textContent = 'Escuta contínua: desligada';
       toast('Permita o microfone para a escuta contínua', 'err');
     }
   };
@@ -2271,8 +2799,8 @@ async function carregarNotas(){
       const li = document.createElement('li'); li.className = 'item';
       li.innerHTML = '<input type="checkbox" ' + (n.feito ? 'checked' : '') +
         ' aria-label="Concluir ' + esc(n.texto) + '"><span class="lb' +
-        (n.feito ? ' done' : '') + '">' + (n.tipo === 'compra' ? '🛒 ' : '📝 ') +
-        esc(n.texto) + '</span><button class="del" aria-label="Remover ' + esc(n.texto) + '">✕</button>';
+        (n.feito ? ' done' : '') + '">' + (n.tipo === 'compra' ? '<span class="tag">compra</span>' : '') +
+        esc(n.texto) + '</span><button class="del" aria-label="Remover ' + esc(n.texto) + '">' + icone('i-fechar') + '</button>';
       li.querySelector('input').addEventListener('change', async () => {
         await ponteFetch('/api/notas', { method:'DELETE', body:{ alternar:n.id } }).catch(() => {});
         carregarNotas();
@@ -2394,9 +2922,9 @@ function desenharAlarmes(){
   lista.innerHTML = alarmes.length ? '' : '<li class="empty">Nenhum alarme.</li>';
   alarmes.forEach((a, i) => {
     const li = document.createElement('li'); li.className = 'item';
-    li.innerHTML = '<span class="lb">⏰ ' + esc(a.hora) + ' · ' + esc(a.nome) + ' · ' +
+    li.innerHTML = '<span class="lb"><span class="when">' + esc(a.hora) + '</span> ' + esc(a.nome) + ' · ' +
       a.dias.map(d => DIAS_SEMANA[d]).join(', ') + '</span>' +
-      '<button class="del" aria-label="Remover alarme ' + esc(a.nome) + '">✕</button>';
+      '<button class="del" aria-label="Remover alarme ' + esc(a.nome) + '">' + icone('i-fechar') + '</button>';
     li.querySelector('.del').addEventListener('click', () => {
       alarmes.splice(i, 1);
       localStorage.setItem('hub_alarmes', JSON.stringify(alarmes));
@@ -2425,7 +2953,7 @@ setInterval(() => {
     if (a.hora === hhmm && a.dias.includes(agora.getDay()) && ultimoAlarme !== chave){
       ultimoAlarme = chave;
       falar('Alarme: ' + a.nome + '. São ' + hhmm.replace(':', ' e ') + '.');
-      toast('⏰ ' + a.nome);
+      toast('Alarme: ' + a.nome);
     }
   }
 }, 20000);
@@ -2466,10 +2994,10 @@ $('#radio-gravar').addEventListener('click', async () => {
       const url = URL.createObjectURL(new Blob(pedacosGravacao, { type: 'audio/webm' }));
       const a = document.createElement('a');
       a.href = url; a.download = 'trecho-radio-' + Date.now() + '.webm'; a.click();
-      btn.textContent = '⏺ Gravar trecho';
+      btn.lastElementChild.textContent = 'Gravar trecho';
       falar('Trecho gravado e baixado. Nota: grava pelo microfone do aparelho.');
     };
-    gravador.start(); btn.textContent = '⏹ Parar gravação';
+    gravador.start(); btn.lastElementChild.textContent = 'Parar gravação';
   } catch { toast('Permita o microfone para gravar', 'err'); }
 });
 
@@ -2589,19 +3117,18 @@ $('#btn-conta-luz').addEventListener('click', async () => {
     falar(texto);
   } catch (e){ box.textContent = 'Energia indisponível: ' + e.message; }
 });
+$('#excecoes-desligar').value = localStorage.getItem(CHAVE_EXCECOES) || '';
+$('#excecoes-desligar').addEventListener('change', e => localStorage.setItem(CHAVE_EXCECOES, e.target.value.trim()));
 $('#btn-desligar-tudo').addEventListener('click', async () => {
-  const excecoes = $('#excecoes-desligar').value.toLowerCase()
-    .split(',').map(x => x.trim()).filter(Boolean);
-  const alvos = CFG.devices.filter(d =>
-    !excecoes.some(e => d.nome.toLowerCase().includes(e)));
-  if (!confirm('Desligar ' + alvos.length + ' dispositivos? Exceções: ' +
+  const excecoes = excecoesDesligar();
+  const indices = indicesParaDesligar();
+  if (!indices.length){ toast('Nenhum aparelho para desligar com essas exceções'); return; }
+  if (!confirm('Desligar ' + indices.length + ' dispositivos? Exceções: ' +
     (excecoes.join(', ') || 'nenhuma'))) return;
-  let ok = 0, falhou = 0;
-  for (const d of alvos){
-    try { await executarComandoIA('desligar ' + d.nome); ok++; }
-    catch { falhou++; }
-  }
-  falar('Desliguei ' + ok + ' dispositivos' + (falhou ? ', ' + falhou + ' falharam' : '') + '.');
+  const btn = $('#btn-desligar-tudo'); btn.disabled = true;
+  /* Cada aparelho conta como feito só com a resposta da integração. */
+  try { relatarCena('Desligar tudo', [await comandarVarios(indices, false)], ''); }
+  finally { btn.disabled = false; }
 });
 $('#camera-url').value = localStorage.getItem('hub_camera_url') || '';
 $('#btn-camera').addEventListener('click', () => {
@@ -2631,11 +3158,15 @@ $('#btn-irrigacao').addEventListener('click', async () => {
   await executarComandoIA('ligar irrigação');
 });
 $('#btn-manutencao-ar').addEventListener('click', () => {
-  const horas = Number(localStorage.getItem('hub_ar_horas')) || 0;
+  /* As horas vêm só do que este painel viu ligado enquanto estava aberto: diz isso,
+     em vez de afirmar que o filtro está bom. */
+  const temAr = CFG.devices.some(d => /ar.condicionado|ar split/i.test(d.nome));
+  if (!temAr){ falar('Nenhum ar-condicionado cadastrado, então não há horas de uso para contar.'); return; }
+  const horas = Math.round(Number(localStorage.getItem('hub_ar_horas')) || 0);
   const limite = 500;
   falar(horas >= limite
-    ? 'Hora de limpar o filtro do ar-condicionado: ' + horas + ' horas de uso registradas.'
-    : 'Filtro do ar ok: ' + horas + ' de ' + limite + ' horas até a limpeza.');
+    ? 'Hora de limpar o filtro do ar-condicionado: ' + horas + ' horas de uso contadas por este painel.'
+    : 'Ar-condicionado com ' + horas + ' horas de uso contadas por este painel, só enquanto ele fica aberto. A limpeza é sugerida a cada ' + limite + ' horas.');
 });
 setInterval(() => {
   const ar = CFG.devices.find(d => /ar.condicionado|ar split/i.test(d.nome));
@@ -2756,24 +3287,37 @@ $('#btn-cofre').addEventListener('click', async () => {
 $('#btn-qr-visita').addEventListener('click', () => {
   const img = $('#qr-visita');
   img.hidden = false;
+  img.onerror = () => { img.hidden = true; toast('Não consegui gerar o QR agora: o serviço de QR não respondeu', 'err'); };
   img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' +
     encodeURIComponent(location.href);
   falar('QR do hub na tela. A visita escaneia e abre o painel.');
 });
+/* Modo visita: só música, TV e os aparelhos. Sai pelo cadeado da faixa, com PIN.
+   O PIN fica na sessão desta aba, então recarregar a página não tira o modo. */
+function aplicarModoVisita(ligado){
+  document.body.classList.toggle('modo-visita', ligado);
+  $('#btn-sair-visita').hidden = !ligado;
+  const aba = $('.tab[aria-selected="true"]');
+  if (ligado && aba && !['music', 'tv'].includes(aba.dataset.pane)) ativarAba('music');
+}
 $('#btn-modo-visita').addEventListener('click', () => {
-  const pin = prompt('PIN para sair do modo visita (4 dígitos)');
-  if (!pin || pin.length < 4) return;
-  sessionStorage.setItem('hub_visita_pin', pin);
-  document.body.classList.add('modo-visita');
-  falar('Modo visita ligado: só música e luzes. Para sair, aperte o botão de novo.');
-  $('#btn-modo-visita').onclick = () => {
-    if (prompt('PIN de saída') === sessionStorage.getItem('hub_visita_pin')){
-      document.body.classList.remove('modo-visita');
-      sessionStorage.removeItem('hub_visita_pin');
-      falar('Modo visita desligado.');
-    } else toast('PIN errado', 'err');
-  };
+  const pin = prompt('Crie um PIN de pelo menos 4 dígitos para sair do modo visita');
+  if (pin === null) return;
+  if (pin.trim().length < 4){ toast('O PIN precisa ter pelo menos 4 dígitos', 'err'); return; }
+  sessionStorage.setItem('hub_visita_pin', pin.trim());
+  aplicarModoVisita(true);
+  falar('Modo visita ligado: só música, TV e aparelhos. Para sair, toque no cadeado no topo.');
 });
+$('#btn-sair-visita').addEventListener('click', () => {
+  const pin = prompt('PIN para sair do modo visita');
+  if (pin === null) return;
+  if (pin.trim() === sessionStorage.getItem('hub_visita_pin')){
+    sessionStorage.removeItem('hub_visita_pin');
+    aplicarModoVisita(false);
+    falar('Modo visita desligado.');
+  } else toast('PIN errado', 'err');
+});
+if (sessionStorage.getItem('hub_visita_pin')) aplicarModoVisita(true);
 
 /* ---------- PR9: plataforma (itens 41–50) ---------- */
 $('#btn-atualizar-hub').addEventListener('click', async () => {
@@ -2782,7 +3326,7 @@ $('#btn-atualizar-hub').addEventListener('click', async () => {
   try {
     const d = await ponteFetch('/api/atualizar', { method: 'POST', body: {}, timeout: 70000 });
     falar('Atualizado. ' + (d.observacao || ''));
-    $('#vida-info').textContent = d.saida || 'Atualizado.';
+    $('#sistema-info').textContent = d.saida || 'Atualizado.';
   } catch (e){ falar('Atualização falhou: ' + e.message); }
 });
 $('#btn-saude-hub').addEventListener('click', async () => {
@@ -2794,7 +3338,7 @@ $('#btn-saude-hub').addEventListener('click', async () => {
       ' megabytes' + (sis.discoLivreMB != null
         ? ', ' + sis.discoLivreMB + ' megabytes livres' : '') +
       '. Testes internos: ' + (smoke.ok ? 'todos verdes' : 'com falha') + '.';
-    $('#vida-info').textContent = texto;
+    $('#sistema-info').textContent = texto;
     falar(texto);
   } catch (e){ toast('Saúde: ' + e.message, 'err'); }
 });
@@ -2813,6 +3357,9 @@ function aplicarAcessibilidade(){
     localStorage.getItem('hub_fonte_grande') === '1' ? '20px' : '';
   document.body.classList.toggle('alto-contraste',
     localStorage.getItem('hub_contraste') === '1');
+  /* O botão diz a verdade também depois de recarregar a página. */
+  $('#btn-fonte-grande').setAttribute('aria-pressed', String(localStorage.getItem('hub_fonte_grande') === '1'));
+  $('#btn-contraste').setAttribute('aria-pressed', String(localStorage.getItem('hub_contraste') === '1'));
 }
 $('#btn-fonte-grande').addEventListener('click', e => {
   const ligado = localStorage.getItem('hub_fonte_grande') === '1';
@@ -2849,22 +3396,27 @@ async function iniciarSSE(){
     ticket = d && (d.ticket || d.token);
     if (!ticket) throw new Error('ponte não emitiu ticket');
   } catch (e){
-    seloSSE('desconectado', 'err');
+    seloSSE('desconectada', 'err');
+    marcarPonteFora();
     agendarReconectarSSE();
     return;
   }
   const ev = new EventSource(ponteBase() + '/api/stream?ticket=' + encodeURIComponent(ticket));
   sse = ev;
-  ev.onopen = () => { sseTentativa = 0; seloSSE('conectado', 'live'); };
+  ev.onopen = () => {
+    sseTentativa = 0; seloSSE('conectada', 'live');
+    if (ponteForaDesde) carregarEstadoRemoto();   // relê tudo ao voltar
+  };
   ev.onerror = () => {
-    seloSSE('desconectado', 'err');
+    seloSSE('desconectada', 'err');
+    marcarPonteFora();
     ev.close(); if (sse === ev) sse = null;
     agendarReconectarSSE();
   };
   const aoReceber = fn => e => { try { fn(parseJSONSeguro(e.data, null)); } catch {} };
   ev.addEventListener('conectado', aoReceber(d => {
     if (!d) return;
-    if (d.estado) estados = normalizarEstadoBruto(d.estado);
+    if (d.estado){ estados = normalizarEstadoBruto(d.estado); ponteForaDesde = null; }
     if (Array.isArray(d.timers)) timersAtivos = d.timers;
     if (Array.isArray(d.automacoes)){ automacoesAtivas = d.automacoes; automacoesCarregadas = true; }
     if (typeof d.modoFerias === 'boolean') atualizarModoFeriasUI(d.modoFerias);
@@ -2890,7 +3442,7 @@ async function iniciarSSE(){
   ev.addEventListener('energia', aoReceber(() => atualizarEnergiaUI()));
   ev.addEventListener('campainha', aoReceber(() => {
     falar('A campainha tocou.');
-    toast('🔔 Campainha');
+    toast('Campainha tocou');
   }));
 }
 function agendarReconectarSSE(){
@@ -2929,13 +3481,13 @@ async function carregarIntegracoes(){
           : (x.ok === false || x.online === false) ? 'offline'
           : x.configurada === false ? 'não configurada' : 'desconhecido');
         const detalhe = x.detalhe || x.mensagem || x.erro || '';
-        return '<div class="kv"><span>' + (ok ? '🟢' : '⚪') + ' ' + esc(nome) + '</span>' +
+        return '<div class="kv"><span><span class="ponto' + (ok ? ' ok' : '') + '" aria-hidden="true"></span>' + esc(nome) + '</span>' +
           '<strong>' + esc(status) + (detalhe ? ' · ' + esc(detalhe) : '') + '</strong></div>';
       }).join('');
     }
     const gemini = lista.find(x => /gemini|assistente|ia/i.test(String(x.nome || x.id || '')));
     if (gemini && (gemini.ok === true || /online|ativo|ok/i.test(String(gemini.status || '')))){
-      $('#ai-engine-status').textContent = 'Gemini na ponte 🧠';
+      $('#ai-engine-status').textContent = 'Gemini, na ponte';
       $('#ai-engine-status').className = 'pill live';
     } else {
       $('#ai-engine-status').textContent = 'NLP local (Gemini não confirmado)';
@@ -3087,6 +3639,7 @@ $('#btn-backup').addEventListener('click', async () => {
     toast('Backup baixado da ponte', 'ok');
   } catch (e){ toast('Backup indisponível: ' + e.message, 'err'); }
 });
+$('#btn-restaurar').addEventListener('click', () => $('#backup-file').click());
 $('#backup-file').addEventListener('change', async e => {
   const arquivo = e.target.files[0];
   e.target.value = '';
@@ -3109,8 +3662,6 @@ function atualizarModoFeriasUI(ativo){
   const btn = $('#btn-toggle-ferias');
   btn.textContent = modoFeriasAtivo ? 'Desativar' : 'Ativar';
   btn.setAttribute('aria-pressed', String(modoFeriasAtivo));
-  btn.style.background = modoFeriasAtivo ? 'var(--iris)' : 'transparent';
-  btn.style.color = modoFeriasAtivo ? '#fff' : 'var(--iris)';
 }
 $('#btn-toggle-ferias').addEventListener('click', async () => {
   try {
@@ -3137,17 +3688,19 @@ $('#global-search').addEventListener('input', e => {
   const resultados = [];
   CFG.devices.forEach((d, i) => {
     if (semAcento(d.nome + ' ' + (d.local || '')).includes(q))
-      resultados.push({ rotulo:'🔌 ' + d.nome + (d.local ? ' · ' + d.local : '') + ' — ' + rotuloEstado(d),
+      resultados.push({ rotulo:'Dispositivo: ' + d.nome + (d.local ? ' · ' + d.local : '') + ' — ' + rotuloEstado(d),
         acao: () => { comodoAtivo = 'Todos'; desenharComodos(); desenharDispositivos();
           const card = $('.device[data-i="' + i + '"] .device-main');
           if (card){ card.scrollIntoView({ block:'center' }); card.focus(); } } });
   });
   for (const c of CENAS)
     if (semAcento(c.nome).includes(q))
-      resultados.push({ rotulo:'🎬 Cena: ' + c.nome, acao: () => c.fazer() });
+      resultados.push({ rotulo:'Cena: ' + c.nome, acao: () => {
+        const b = $('.scene[data-cena="' + c.nome + '"]');
+        if (b){ b.focus(); rodarCena(b, c); } else c.fazer(); } });
   automacoesAtivas.forEach(a => {
     if (semAcento(a.nome + ' ' + (a.alvo || '')).includes(q))
-      resultados.push({ rotulo:'⚡ Automação: ' + a.nome + (a.hora ? ' às ' + a.hora : ''),
+      resultados.push({ rotulo:'Automação: ' + a.nome + (a.hora ? ' às ' + a.hora : ''),
         acao: () => ativarAba('ai') });
   });
   alvo.innerHTML = '';
@@ -3204,7 +3757,7 @@ document.addEventListener('keydown', e => {
 });
 $('#btn-modelo-devices').addEventListener('click', () => {
   $('#cfg-devices').value = JSON.stringify([
-    { nome:'Nome do dispositivo', local:'Cômodo', icone:'💡', cor:'brand',
+    { nome:'Nome do dispositivo', local:'Cômodo',
       via:'ifttt', on:'evento_para_ligar', off:'evento_para_desligar' }
   ], null, 2);
   toast('Modelo inserido — troque pelos dados reais do seu aparelho');
@@ -3229,7 +3782,7 @@ $('#btn-descobrir-roku').addEventListener('click', async e => {
       toast('Roku encontrada em ' + achados[0], 'ok');
     } else toast('Nenhuma Roku respondeu. Verifique se a TV está ligada no Wi-Fi.', 'err');
   } catch (err){ toast('Busca falhou: ' + err.message, 'err'); }
-  finally { btn.disabled = false; btn.textContent = '🔍 Buscar Roku na rede local'; }
+  finally { btn.disabled = false; btn.textContent = 'Buscar Roku na rede local'; }
 });
 $('#btn-limpar-local').addEventListener('click', () => {
   if (!confirm('Apagar configurações, tokens, lembretes e favoritos deste navegador?')) return;
@@ -3248,18 +3801,50 @@ $('#btn-limpar-local').addEventListener('click', () => {
   fecharConfig();
   toast('Dados locais apagados. O hub voltou ao estado inicial, sem dispositivos.', 'ok');
 });
+$('#cfg-devices').addEventListener('input', e => e.target.removeAttribute('aria-invalid'));
 $('#cfg-save').addEventListener('click', async () => {
   let devs;
-  try { devs = JSON.parse($('#cfg-devices').value); if (!Array.isArray(devs)) throw 0; }
-  catch { toast('JSON dos dispositivos inválido', 'err'); return; }
+  const campoDevs = $('#cfg-devices');
+  const marcarErro = msg => {
+    campoDevs.setAttribute('aria-invalid', 'true'); campoDevs.focus();
+    toast(msg, 'err');
+  };
+  try { devs = JSON.parse(campoDevs.value); }
+  catch (e){
+    /* Cada navegador descreve o erro de um jeito: usa a posição quando ela vem na mensagem. */
+    const pos = /position (\d+)/.exec(e.message), lc = /line (\d+) column (\d+)/.exec(e.message);
+    const simbolo = /Unexpected token '(.)'/.exec(e.message);
+    if (pos){
+      const n = Number(pos[1]);
+      campoDevs.setSelectionRange(n, n + 1);
+      marcarErro('JSON dos dispositivos inválido na linha ' + campoDevs.value.slice(0, n).split('\n').length + '. O cursor está no ponto do erro.');
+    } else if (lc) marcarErro('JSON dos dispositivos inválido na linha ' + lc[1] + ', coluna ' + lc[2] + '.');
+    else if (simbolo) marcarErro('JSON dos dispositivos inválido: "' + simbolo[1] + '" fora do lugar. Confira vírgulas sobrando, aspas e chaves.');
+    else if (/end of JSON/i.test(e.message)) marcarErro('JSON dos dispositivos inválido: o texto termina antes de fechar a lista.');
+    else marcarErro('JSON dos dispositivos inválido. Confira vírgulas, aspas e chaves.');
+    return;
+  }
+  if (!Array.isArray(devs)){ marcarErro('O JSON dos dispositivos precisa ser uma lista: [ ... ]'); return; }
   const lat = $('#cfg-lat').value.trim(), lon = $('#cfg-lon').value.trim();
   if ((lat && !Number.isFinite(Number(lat))) || (lon && !Number.isFinite(Number(lon))) ||
       (lat && (Number(lat) < -90 || Number(lat) > 90)) ||
       (lon && (Number(lon) < -180 || Number(lon) > 180))){
     toast('Latitude/longitude inválidas', 'err'); return;
   }
-  const invalidos = devs.filter(d => !d || !d.nome);
-  if (invalidos.length){ toast('Todo dispositivo precisa de "nome"', 'err'); return; }
+  const semNome = devs.findIndex(d => !d || !d.nome);
+  if (semNome !== -1){ marcarErro('O item ' + (semNome + 1) + ' da lista não tem "nome". Todo dispositivo precisa de um.'); return; }
+  /* O nome é a chave do estado e dos comandos: dois iguais se confundem. */
+  const vistos = new Set();
+  const repetido = devs.find(d => { const k = semAcento(d.nome).trim(); if (vistos.has(k)) return true; vistos.add(k); return false; });
+  if (repetido){ marcarErro('O nome "' + repetido.nome + '" aparece duas vezes. Cada dispositivo precisa de um nome só dele.'); return; }
+  for (const d of devs) if (d.via) d.via = normalizarVia(d.via);
+  const viaRuim = devs.findIndex(d => !VIAS_CONHECIDAS.includes(normalizarVia(d.via)));
+  if (viaRuim !== -1){
+    marcarErro('O item ' + (viaRuim + 1) + ' ("' + devs[viaRuim].nome + '") usa a via "' + (devs[viaRuim].via || '(vazia)') +
+      '", que o hub não conhece. Vias aceitas: ' + VIAS_CONHECIDAS.join(', ') + '.');
+    return;
+  }
+  campoDevs.removeAttribute('aria-invalid');
   Object.assign(CFG, {
     nome: $('#cfg-nome').value.trim() || 'Casa',
     pessoa: $('#cfg-pessoa').value.trim(),
@@ -3292,11 +3877,15 @@ function ativarAba(nome){
     t.tabIndex = ativa ? 0 : -1;
   });
   $$('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + nome));
+  if ($('#navbar [aria-current="true"]:not([data-ir="casa"])')) marcarAtalho(nome);
   if (nome === 'system'){ carregarIntegracoes(); carregarPresenca(); carregarLogs(); atualizarEnergiaUI(); }
 }
-$$('.tab').forEach((tab, idx, todas) => {
+$$('.tab').forEach(tab => {
   tab.addEventListener('click', () => ativarAba(tab.dataset.pane));
   tab.addEventListener('keydown', e => {
+    /* Só as abas visíveis: no modo visita as escondidas não entram no giro. */
+    const todas = $$('.tab').filter(t => getComputedStyle(t).display !== 'none');
+    const idx = todas.indexOf(tab);
     let alvo = null;
     if (e.key === 'ArrowRight') alvo = todas[(idx + 1) % todas.length];
     else if (e.key === 'ArrowLeft') alvo = todas[(idx - 1 + todas.length) % todas.length];
@@ -3305,6 +3894,25 @@ $$('.tab').forEach((tab, idx, todas) => {
     if (alvo){ e.preventDefault(); ativarAba(alvo.dataset.pane); alvo.focus(); }
   });
 });
+/* Atalhos fixos no celular: Casa volta para a folha; as outras abrem a aba
+   do painel e rolam até ele. O botão marcado segue o que está na tela. */
+function marcarAtalho(ir){
+  $$('#navbar [data-ir]').forEach(b => b.setAttribute('aria-current', String(b.dataset.ir === ir)));
+}
+$$('#navbar [data-ir]').forEach(b => b.addEventListener('click', () => {
+  const ir = b.dataset.ir;
+  const suave = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  if (ir === 'casa') window.scrollTo({ top: 0, behavior: suave });
+  else { ativarAba(ir); $('#painel').scrollIntoView({ behavior: suave, block: 'start' }); }
+  marcarAtalho(ir);
+}));
+if ('IntersectionObserver' in window){
+  new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) { marcarAtalho('casa'); return; }
+    const aba = $('.tab[aria-selected="true"]');
+    marcarAtalho(aba ? aba.dataset.pane : 'casa');
+  }, { threshold: 0.35 }).observe($('#painel'));
+}
 $('#btn-theme').addEventListener('click', () => {
   CFG.tema = CFG.tema === 'light' ? 'dark' : 'light';
   salvarConfig(); aplicarTema();
@@ -3320,7 +3928,10 @@ document.addEventListener('fullscreenchange', () => {
   else if (wakeLock){ wakeLock.release().catch(() => {}); wakeLock = null; }
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && document.fullscreenElement) manterAcesa();
+  if (document.hidden) return;
+  if (document.fullscreenElement) manterAcesa();
+  relogio();
+  if (Spotify.timer) Spotify.atualizar().catch(() => {});
 });
 $('#btn-full').addEventListener('click', () => {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -3336,8 +3947,10 @@ async function carregarEstadoRemoto(){
       /* A ponte é a fonte da verdade dos dispositivos quando configurada */
       const locais = new Map(CFG.devices.map(x => [x.nome, x]));
       CFG.devices = d.dispositivos.map(x => Object.assign({}, locais.get(x.nome) || {}, x));
+      try { localStorage.setItem(CHAVE_APARELHOS_PONTE, JSON.stringify(CFG.devices)); } catch {}
       desenharComodos();
     }
+    if (d && (d.estado || Array.isArray(d.dispositivos))) ponteForaDesde = null;
     if (d && d.estado) estados = normalizarEstadoBruto(d.estado);
     else if (d && Array.isArray(d.dispositivos)){
       estados = {};
@@ -3357,7 +3970,7 @@ async function carregarEstadoRemoto(){
         : '<div class="empty">Sem leitura de sensor ainda.</div>';
     }
     desenharDispositivos(); desenharTimers(); desenharAutomacoes();
-  } catch { /* selo SSE e painéis mostram a indisponibilidade */ }
+  } catch { marcarPonteFora(); /* selo SSE e painéis mostram a indisponibilidade */ }
 }
 async function recarregarTudo(){
   iniciarSSE();
@@ -3366,6 +3979,7 @@ async function recarregarTudo(){
 }
 document.title = 'Hub · ' + CFG.nome;
 if (location.protocol === 'file:') $('#banner-file').style.display = 'flex';
+$('#vias-aceitas').textContent = VIAS_CONHECIDAS.join(', ') + ' (webhook vale como url)';
 desenharCenas();
 desenharComodos();
 desenharDispositivos();

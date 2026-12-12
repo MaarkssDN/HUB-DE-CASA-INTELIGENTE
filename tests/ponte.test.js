@@ -34,6 +34,7 @@ before(async () => {
   for (const f of ['ponte.js', 'google-home.js', 'index.html', 'hub_inteligente.html'])
     fs.copyFileSync(path.join(RAIZ, f), path.join(pasta, f));
   fs.cpSync(path.join(RAIZ, 'src'), path.join(pasta, 'src'), { recursive: true });
+  fs.cpSync(path.join(RAIZ, 'assets'), path.join(pasta, 'assets'), { recursive: true });
   fs.writeFileSync(path.join(pasta, 'ponte.config.json'), JSON.stringify({
     porta: 0, token: TOKEN,
     dispositivos: [
@@ -73,6 +74,19 @@ test('saúde pública não vaza estado da casa', async () => {
 test('página inicial não contém token nem chave IFTTT', async () => {
   const html = await (await fetch(base + '/')).text();
   assert.ok(!html.includes(TOKEN), 'token vazou no HTML');
+});
+
+test('fontes da interface são servidas localmente e a CSP não depende de CDN', async () => {
+  const r = await fetch(base + '/assets/fonts/sofia-sans-latin.woff2');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'font/woff2');
+  assert.ok((await r.arrayBuffer()).byteLength > 1000);
+  const fora = await fetch(base + '/assets/fonts/..%2Fponte.config.json');
+  assert.notEqual(fora.status, 200);
+  const pagina = await fetch(base + '/');
+  const csp = pagina.headers.get('content-security-policy');
+  assert.match(csp, /font-src 'self'/);
+  assert.ok(!csp.includes('googleapis') && !csp.includes('gstatic'), csp);
 });
 
 test('sem token: 401; visitante não comanda: 403', async () => {

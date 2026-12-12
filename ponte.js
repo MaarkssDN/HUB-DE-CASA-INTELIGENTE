@@ -1203,7 +1203,7 @@ const manifesto = () => JSON.stringify({
   description: 'Controle inteligente da casa: luzes, TV, música, automações e IA.',
   start_url: '/', scope: '/',
   display: 'standalone', orientation: 'any',
-  background_color: '#0a0b10', theme_color: '#0a0b10',
+  background_color: '#121419', theme_color: '#1d3fbf',
   lang: 'pt-BR',
   icons: [
     { src:'/icone.png', sizes:'512x512', type:'image/png', purpose:'any' },
@@ -1211,10 +1211,14 @@ const manifesto = () => JSON.stringify({
   ]
 });
 
+const FONTES_UI = new Set([
+  'sofia-sans-latin.woff2', 'sofia-sans-latin-ext.woff2',
+  'sofia-sans-extra-condensed-latin.woff2', 'sofia-sans-extra-condensed-latin-ext.woff2'
+]);
 const SERVICE_WORKER = `
-const CACHE = 'hub-v3';
+const CACHE = 'hub-v4';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/manifest.webmanifest', '/icone.png']))
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/manifest.webmanifest', '/icone.png', '/assets/fonts/sofia-sans-latin.woff2', '/assets/fonts/sofia-sans-extra-condensed-latin.woff2']))
     .then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
@@ -1304,7 +1308,7 @@ const servidor = http.createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type':'text/html; charset=utf-8',
       'Cache-Control':'no-cache',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://open.spotify.com; connect-src 'self' https: http:; media-src 'self' https:",
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; frame-src https://open.spotify.com; connect-src 'self' https: http:; media-src 'self' https:",
       ...CABECALHOS_SEGURANCA
     });
     return res.end(html);
@@ -1317,6 +1321,15 @@ const servidor = http.createServer(async (req, res) => {
   if (rota === '/sw.js'){
     res.writeHead(200, { 'Content-Type':'text/javascript; charset=utf-8', 'Cache-Control':'no-cache' });
     return res.end(SERVICE_WORKER);
+  }
+  /* Fontes self-hosted da interface (Sofia Sans, OFL). Lista fechada: nada de
+     caminho livre vindo da URL, então não há como sair da pasta assets/fonts. */
+  const fonte = /^\/assets\/fonts\/([a-z0-9-]+\.woff2)$/.exec(rota);
+  if (fonte && FONTES_UI.has(fonte[1])){
+    const arquivo = path.join(PASTA, 'assets', 'fonts', fonte[1]);
+    if (!fs.existsSync(arquivo)) return responder(res, 404, { erro:'Fonte não encontrada' });
+    res.writeHead(200, { 'Content-Type':'font/woff2', 'Cache-Control':'public, max-age=31536000, immutable', 'X-Content-Type-Options':'nosniff' });
+    return res.end(fs.readFileSync(arquivo));
   }
   if (rota === '/icone.png'){
     res.writeHead(200, { 'Content-Type':'image/png', 'Cache-Control':'public, max-age=86400' });
