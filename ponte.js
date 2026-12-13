@@ -1203,7 +1203,7 @@ const manifesto = () => JSON.stringify({
   description: 'Controle inteligente da casa: luzes, TV, música, automações e IA.',
   start_url: '/', scope: '/',
   display: 'standalone', orientation: 'any',
-  background_color: '#0a0b10', theme_color: '#0a0b10',
+  background_color: '#0b1120', theme_color: '#0b1120',
   lang: 'pt-BR',
   icons: [
     { src:'/icone.png', sizes:'512x512', type:'image/png', purpose:'any' },
@@ -1212,10 +1212,13 @@ const manifesto = () => JSON.stringify({
 });
 
 const SERVICE_WORKER = `
-const CACHE = 'hub-v3';
+const CACHE = 'hub-v4';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/manifest.webmanifest', '/icone.png']))
-    .then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll([
+    '/', '/manifest.webmanifest', '/icone.png',
+    '/ui/tokens.css', '/ui/layout.css', '/ui/components.css',
+    '/ui/icons.js', '/ui/components.js', '/ui/app.js'
+  ])).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
@@ -1304,10 +1307,26 @@ const servidor = http.createServer(async (req, res) => {
     res.writeHead(200, {
       'Content-Type':'text/html; charset=utf-8',
       'Cache-Control':'no-cache',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://open.spotify.com; connect-src 'self' https: http:; media-src 'self' https:",
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https: http:; frame-src https://open.spotify.com; connect-src 'self' https: http:; media-src 'self' https: http:",
       ...CABECALHOS_SEGURANCA
     });
     return res.end(html);
+  }
+
+  /* Servir módulos estáticos da interface (/ui/*.css, /ui/*.js) com contenção de caminho */
+  if (rota.startsWith('/ui/') && req.method === 'GET'){
+    const nomeArq = rota.slice('/ui/'.length);
+    if (!/^[a-z0-9._-]+\.(css|js)$/i.test(nomeArq)) return responder(res, 404, { erro:'Arquivo não encontrado' });
+    const raizUi = path.resolve(PASTA, 'ui');
+    const alvo = path.resolve(raizUi, nomeArq);
+    if (!alvo.startsWith(raizUi + path.sep) || !fs.existsSync(alvo)) return responder(res, 404, { erro:'Arquivo não encontrado' });
+    const mime = nomeArq.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8';
+    res.writeHead(200, {
+      'Content-Type': mime,
+      'Cache-Control': 'public, max-age=300',
+      ...CABECALHOS_SEGURANCA
+    });
+    return res.end(fs.readFileSync(alvo));
   }
 
   if (rota === '/manifest.webmanifest'){

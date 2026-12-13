@@ -34,6 +34,8 @@ before(async () => {
   for (const f of ['ponte.js', 'google-home.js', 'index.html', 'hub_inteligente.html'])
     fs.copyFileSync(path.join(RAIZ, f), path.join(pasta, f));
   fs.cpSync(path.join(RAIZ, 'src'), path.join(pasta, 'src'), { recursive: true });
+  if (fs.existsSync(path.join(RAIZ, 'ui')))
+    fs.cpSync(path.join(RAIZ, 'ui'), path.join(pasta, 'ui'), { recursive: true });
   fs.writeFileSync(path.join(pasta, 'ponte.config.json'), JSON.stringify({
     porta: 0, token: TOKEN,
     dispositivos: [
@@ -58,7 +60,24 @@ before(async () => {
   throw new Error('ponte não subiu');
 });
 
-after(() => { if (alvo) alvo.close(); if (haServidor) haServidor.close(); if (processo) processo.kill(); if (pasta) fs.rmSync(pasta, { recursive: true, force: true }); });
+after(async () => {
+  if (alvo) alvo.close();
+  if (haServidor) haServidor.close();
+  if (processo) {
+    await new Promise(resolve => {
+      if (processo.exitCode !== null || processo.killed) return resolve();
+      processo.once('exit', resolve);
+      processo.kill();
+      setTimeout(resolve, 1500);
+    });
+  }
+  if (pasta) {
+    for (let i = 0; i < 5; i++) {
+      try { fs.rmSync(pasta, { recursive: true, force: true }); break; }
+      catch { await new Promise(r => setTimeout(r, 120)); }
+    }
+  }
+});
 
 const auth = t => ({ Authorization: 'Bearer ' + (t || TOKEN), 'Content-Type': 'application/json' });
 
@@ -181,4 +200,31 @@ test('notas/compras sincronizadas na ponte', async () => {
   assert.equal(r.status, 201);
   const lista = await (await fetch(base + '/api/notas', { headers: auth() })).json();
   assert.ok(lista.notas.some(n => n.texto === 'leite' && n.tipo === 'compra'));
+});
+
+test('serve módulos estáticos /ui/* e bloqueia path traversal', async () => {
+  const css = await fetch(base + '/ui/tokens.css');
+  assert.equal(css.status, 200);
+  assert.match(css.headers.get('content-type') || '', /text\/css/);
+  const js = await fetch(base + '/ui/app.js');
+  assert.equal(js.status, 200);
+  assert.match(js.headers.get('content-type') || '', /text\/javascript/);
+  const trav = await fetch(base + '/ui/../ponte.config.json');
+  assert.equal(trav.status, 404);
+});
+
+test('automações aceitam esquema horario e solar com acao=dispositivo e estado', async () => {
+  const r = await fetch(base + '/api/automacoes', {
+    method: 'POST', headers: auth(),
+    body: JSON.stringify({
+      automacoes: [
+        { nome: 'Sala noite', tipo: 'horario', hora: '19:30', acao: 'dispositivo', estado: 'on', alvo: 'Luz da sala', dias: [1,2,3,4,5], ativo: true },
+        { nome: 'Manhã solar', tipo: 'solar', evento: 'nascer', acao: 'dispositivo', estado: 'off', alvo: 'Luz da sala', dias: [0,1,2,3,4,5,6], ativo: true }
+      ]
+    })
+  });
+  assert.equal(r.status, 200);
+  const d = await r.json();
+  assert.equal(d.ok, true);
+  assert.equal(d.automacoes.length, 2);
 });
