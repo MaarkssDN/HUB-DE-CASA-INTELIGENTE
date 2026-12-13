@@ -1,0 +1,25 @@
+INVENTÁRIO DE ARQUIVOS CRIADOS E ALTERADOS — HUB-DE-CASA-INTELIGENTE
+====================================================================
+
+[CRIADOS]
+- PRODUCT.md                      (Onda 01: escopo real do produto e contrato de honestidade)
+- DESIGN.md                       (Onda 05: sistema de design, tokens, acessibilidade WCAG 2.2 AA e segurança)
+- src/design/tokens.css           (Onda 04: tokens CSS reutilizáveis Dark, Light, Alto Contraste e reduced-motion)
+- tests/ui-regressions.test.js    (Onda 05: 7 testes automatizados de UI, acessibilidade, CSP e paridade)
+- evidencias/RELATORIO-ONDAS.md   (Onda 06: relatório completo por onda, limitações e classificação GO COM RESSALVAS)
+- evidencias/INVENTARIO-ARQUIVOS.txt (Onda 06: este inventário)
+- evidencias/TESTES-E-LINT.txt    (Onda 06: log real de execução de npm test, npm run lint e validação HTTP)
+
+[MODIFICADOS]
+- index.html                      (Redesign visual completo, acessibilidade WCAG 2.2 AA, #hub-dialog, resumo operacional honesto, parser aritmético seguro, validação de URLs, correções de presença/sensores/modo-visita e gráfico HiDPI)
+- hub_inteligente.html            (Sincronizado byte-a-byte com index.html — servido prioritariamente por ponte.js)
+- ponte.js                        (Nova rota GET /design/tokens.css com cabeçalhos de segurança e cache; manifest theme_color/background_color atualizados para #0b0d10; Service Worker cache atualizado para hub-v4)
+
+[EXCLUÍDOS DO ZIP DE ENTREGA]
+- .git/ (inexistente no workspace)
+- node_modules/ (inexistente / zero deps)
+- .env (preservado apenas .env.example)
+- ponte.config.json e arquivos runtime ponte.*.json
+- backups/
+- public/assets/aistudio/ (anexo de prompt do ambiente)
+- caches temporários e o próprio arquivo .zip

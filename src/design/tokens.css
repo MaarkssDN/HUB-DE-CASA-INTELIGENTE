@@ -1,0 +1,190 @@
+/* =============================================================================
+   HUB DE CASA INTELIGENTE — DESIGN TOKENS (Chromatic Vibrant Bento System)
+   Paleta cromática rica sem fontes pretas ou brancas, com fundos coloridos
+   nos cards e cores dedicadas para Spotify (verde), Roku (roxo) e Amazon (azul).
+   ========================================================================== */
+
+:root {
+  /* Palette — Deep Twilight Sapphire & Vibrant Colored Surfaces */
+  --bg: #0c142c;
+  --bg-glow-1: rgba(56, 189, 248, 0.16);
+  --bg-glow-2: rgba(168, 85, 247, 0.18);
+  --bg-glow-3: rgba(34, 197, 94, 0.11);
+
+  --surface: #132044;
+  --surface-2: #192a57;
+  --surface-3: #223870;
+  --input: #0e1938;
+
+  --line: rgba(125, 211, 252, 0.22);
+  --line-strong: rgba(165, 180, 252, 0.42);
+
+  /* Colored Fonts — ZERO pure white (#fff) and ZERO pure black (#000) */
+  --text: #bceeff;
+  --text-display: #ffd466;
+  --text-secondary: #a8c7ff;
+  --muted: #78b4db;
+
+  /* Intentional Accents — Calibrated for WCAG 2.2 AA Contrast */
+  --brand: #f5b638;
+  --brand-ink: #2a1604;
+  --brand-soft: rgba(245, 182, 56, 0.22);
+
+  --cyan: #22d3ee;
+  --cyan-ink: #06283d;
+  --cyan-soft: rgba(34, 211, 238, 0.2);
+
+  --iris: #b37cff;
+  --iris-ink: #230b4a;
+  --iris-soft: rgba(179, 124, 255, 0.22);
+
+  --pulse: #fb6580;
+  --pulse-ink: #3b0818;
+  --pulse-soft: rgba(251, 101, 128, 0.2);
+
+  --ok: #34d399;
+  --ok-ink: #052e1c;
+  --ok-soft: rgba(52, 211, 153, 0.22);
+
+  /* Dedicated Brand Card Tokens */
+  --spotify-bg: linear-gradient(145deg, #0b5d2a 0%, #15803d 55%, #0a4622 100%);
+  --spotify-border: #34d399;
+  --spotify-text: #bbf7d0;
+  --spotify-accent: #fef08a;
+  --spotify-surface: rgba(5, 46, 28, 0.55);
+
+  --roku-bg: linear-gradient(145deg, #3b0d75 0%, #6d28d9 55%, #2e0a5c 100%);
+  --roku-border: #c084fc;
+  --roku-text: #e9d5ff;
+  --roku-accent: #fde68a;
+  --roku-surface: rgba(35, 11, 74, 0.56);
+
+  --amazon-bg: linear-gradient(145deg, #0b3a7a 0%, #1d4ed8 55%, #0c2b5e 100%);
+  --amazon-border: #38bdf8;
+  --amazon-text: #bae6fd;
+  --amazon-accent: #fde68a;
+  --amazon-surface: rgba(8, 36, 77, 0.56);
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Spatial & Radius Math */
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-xs: 7px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Elevation */
+  --shadow-subtle: 0 6px 20px -10px rgba(7, 13, 36, 0.72);
+  --shadow-elevated: 0 20px 44px -16px rgba(6, 10, 30, 0.85);
+
+  /* Motion Budget */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 260ms;
+}
+
+html[data-theme="light"] {
+  --bg: #dce8ff;
+  --bg-glow-1: rgba(56, 189, 248, 0.24);
+  --bg-glow-2: rgba(168, 85, 247, 0.18);
+  --bg-glow-3: rgba(52, 211, 153, 0.2);
+
+  --surface: #edf4ff;
+  --surface-2: #dfecff;
+  --surface-3: #cde0ff;
+  --input: #f2f8ff;
+
+  --line: rgba(37, 99, 235, 0.22);
+  --line-strong: rgba(79, 70, 229, 0.38);
+
+  /* Colored Deep-Jewel Fonts — ZERO black (#000) and ZERO white (#fff) */
+  --text: #163075;
+  --text-display: #4c1d95;
+  --text-secondary: #0f4c75;
+  --muted: #35559c;
+
+  --brand: #b45309;
+  --brand-ink: #fef3c7;
+  --brand-soft: rgba(245, 158, 11, 0.22);
+
+  --cyan: #0369a1;
+  --cyan-ink: #e0f2fe;
+  --cyan-soft: rgba(14, 165, 233, 0.2);
+
+  --iris: #6d28d9;
+  --iris-ink: #f3e8ff;
+  --iris-soft: rgba(139, 92, 246, 0.2);
+
+  --pulse: #be123c;
+  --pulse-ink: #ffe4e6;
+  --pulse-soft: rgba(244, 63, 94, 0.18);
+
+  --ok: #047857;
+  --ok-ink: #d1fae5;
+  --ok-soft: rgba(16, 185, 129, 0.2);
+
+  /* Brand Cards remain vibrant Green, Purple, Blue in Light Mode too */
+  --spotify-bg: linear-gradient(145deg, #0d6e32 0%, #16a34a 55%, #0e5a2b 100%);
+  --spotify-border: #86efac;
+  --spotify-text: #dcfce7;
+  --spotify-accent: #fef08a;
+  --spotify-surface: rgba(6, 56, 32, 0.45);
+
+  --roku-bg: linear-gradient(145deg, #4c1d95 0%, #7c3aed 55%, #3b0764 100%);
+  --roku-border: #d8b4fe;
+  --roku-text: #f3e8ff;
+  --roku-accent: #fde68a;
+  --roku-surface: rgba(46, 16, 101, 0.48);
+
+  --amazon-bg: linear-gradient(145deg, #0c4a8a 0%, #2563eb 55%, #1e3a8a 100%);
+  --amazon-border: #7dd3fc;
+  --amazon-text: #e0f2fe;
+  --amazon-accent: #fef08a;
+  --amazon-surface: rgba(12, 42, 92, 0.48);
+
+  --shadow-subtle: 0 6px 18px -10px rgba(30, 58, 138, 0.22);
+  --shadow-elevated: 0 20px 44px -16px rgba(30, 58, 138, 0.3);
+}
+
+/* High Contrast Mode (WCAG AAA — Colored High-Luminance Fonts, Zero Pure Black/White) */
+body.alto-contraste {
+  --bg: #05091a;
+  --surface: #0a1230;
+  --surface-2: #101d4a;
+  --surface-3: #182b68;
+  --input: #05091a;
+  --line: #67e8f9;
+  --line-strong: #fde047;
+  --text: #7dd3fc;
+  --text-display: #fde047;
+  --text-secondary: #a5f3fc;
+  --muted: #67e8f9;
+  --brand: #fde047;
+  --brand-ink: #1e1204;
+  --cyan: #5ef2ff;
+  --cyan-ink: #041d2e;
+  --iris: #e0b3ff;
+  --iris-ink: #1e073d;
+  --pulse: #ff859a;
+  --pulse-ink: #300612;
+  --ok: #6ee7b7;
+  --ok-ink: #042919;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}

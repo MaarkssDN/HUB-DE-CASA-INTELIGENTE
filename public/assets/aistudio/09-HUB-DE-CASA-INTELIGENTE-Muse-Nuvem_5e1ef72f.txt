@@ -1,0 +1,86 @@
+MUSE — MISSÃO AUTÔNOMA NA NUVEM
+
+MISSÃO — HUB-DE-CASA-INTELIGENTE
+
+Utilize integralmente a skill Impeccable para realizar uma reformulação visual, funcional e técnica do projeto remoto no GitHub:
+
+https://github.com/MaarkssDN/HUB-DE-CASA-INTELIGENTE
+
+Confirme que a skill está instalada e leia suas instruções integralmente. Verifique os comandos disponíveis na versão instalada; se algum não existir, registre a limitação e utilize apenas um equivalente documentado. Leia as instruções do repositório e registre o estado inicial antes de modificar qualquer arquivo.
+
+
+AMBIENTE E ACESSO REMOTO
+Execute pelo site do Muse, em ambiente de trabalho na nuvem. Não dependa do computador do Marcelo, de PowerShell, de unidades Windows ou de arquivos locais. Use a integração GitHub autorizada para localizar e clonar exclusivamente o repositório desta missão. Confirme proprietário, nome, branch padrão e SHA de origem; o endereço indicado é candidato e deve ser validado. Se não houver acesso ou houver ambiguidade, solicite autorização ou identificação correta; não use outro projeto.
+Crie workspace isolado e branch de trabalho apenas no clone da nuvem. Registre baseline Git, dependências, versões e testes antes de editar. Use o gerenciador e lockfile existentes. Não solicite senhas ou tokens em texto; use conexões seguras. Não altere produção nem acione serviços reais com efeitos externos.
+
+ATIVAÇÃO DA IMPECCABLE NO MUSE
+Consulte https://impeccable.style/docs/ e a distribuição oficial indicada pela documentação. Verifique se o Muse suporta skills nativamente; se suportar, carregue a Impeccable. Caso contrário, obtenha as instruções oficiais e referências no workspace isolado, valide procedência e aplique-as explicitamente como protocolo de trabalho. Não presuma que $impeccable ou comandos de barra funcionem no Muse. Registre versão, fonte e modo de uso. Se não conseguir acessar a skill, informe o bloqueio; não declare que a utilizou. Os nomes das ondas abaixo são objetivos de execução sujeitos à versão oficial disponível.
+Use o máximo de agentes especializados que o Muse realmente disponibilizar, com escopos separados, coordenação central e revisão independente quando suportada. Não simule agentes nem auditorias. Execute a aplicação em preview isolado na nuvem, navegue pelas rotas e capture evidências reais em desktop e mobile, nos temas aplicáveis. Não invente resultados de testes ou screenshots.
+
+Execute a missão em ondas sequenciais:
+
+**Onda 01 — Diagnóstico**
+- init
+- audit
+- critique
+
+**Onda 02 — Direção artística**
+- shape
+- layout
+- typeset
+- colorize
+- bolder
+
+**Onda 03 — Experiência do usuário**
+- distill
+- clarify
+- adapt
+- animate
+- delight
+
+**Onda 04 — Qualidade técnica**
+- harden
+- optimize
+- extract
+
+**Onda 05 — Refinamento**
+- polish
+- document
+
+**Onda 06 — Validação final**
+- audit
+- critique
+
+Antes de modificar qualquer arquivo, analise integralmente o projeto e registre o estado atual, incluindo rotas, componentes, identidade visual, funcionalidades, estado Git e evidências visuais.
+
+Crie uma interface premium, moderna, tecnológica, autoral e sofisticada, adequada a uma central de gerenciamento residencial inteligente.
+
+Priorize, quando presentes no escopo real do projeto:
+- Dashboard de dispositivos inteligentes.
+- controle de iluminação.
+- monitoramento de ambientes.
+- consumo energético.
+- automações e rotinas.
+- visualização de sensores.
+- feedback em tempo real.
+- Animações e microinterações.
+- Temas claro e escuro, respeitando a identidade existente.
+- Responsividade completa.
+- Acessibilidade WCAG 2.2 AA.
+- Componentes reutilizáveis.
+- Identidade visual consistente.
+
+Evite interfaces genéricas, excesso de cards, gradientes indiscriminados, efeitos sem propósito e aparência de templates gerados por inteligência artificial.
+
+Preserve todas as funcionalidades existentes. Não substitua dados reais por dados fictícios. As prioridades específicas são hipóteses de foco a validar no código, não autorização para inventar funcionalidades ou integrações. Preserve alterações preexistentes no workspace remoto e não modifique outros repositórios.
+
+Utilize os recursos disponíveis da Impeccable, incluindo análise visual no navegador, quando possível. Valide os temas, estados de carregamento, erro e vazio, navegação por teclado e prefers-reduced-motion.
+
+Execute testes após cada onda e produza evidências visuais de antes e depois. Utilize os comandos de lint, typecheck, build e testes realmente disponíveis no projeto. Registre falhas preexistentes e bloqueios sem mascará-los.
+
+Não realize push, merge ou deploy sem autorização.
+
+Ao final, apresente um relatório completo das melhorias, comandos executados, arquivos modificados, testes, pendências e resultados da auditoria final. Diferencie verificações executadas de verificações não realizadas e não declare sucesso sem evidências.
+
+ENTREGA OBRIGATÓRIA PELO SITE DO MUSE
+Não encerre apenas com um plano ou relatório: implemente as melhorias permitidas e devolva um ZIP baixável com o projeto completo atualizado, incluindo código-fonte, assets, configurações necessárias, lockfiles e documentação. Exclua .git, node_modules, caches, credenciais, arquivos .env reais e dados privados. Preserve exemplos de configuração sem segredos. Inclua uma pasta de evidências com relatório por onda, inventário de arquivos alterados, SHA de origem, instruções de execução, logs resumidos, screenshots antes/depois, resultados de testes e limitações. Inclua um patch Git das alterações quando possível. Valide a integridade do ZIP e, se o ambiente permitir, extraia em pasta limpa e confirme instalação/build/testes. Informe o que não pôde validar. Entregue o link do ZIP na resposta do Muse. Não publique alterações no GitHub, não abra PR, não faça push, merge ou deploy sem autorização expressa. Se o Muse não permitir exportar ZIP, informe a limitação e disponibilize os artefatos pelo mecanismo de exportação realmente suportado. Classifique a entrega como GO, GO COM RESSALVAS ou NO-GO com evidências.
