@@ -1,142 +1,258 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T18:45:00.000Z",
+  "generatedAt": "2026-12-13T00:58:17.651Z",
   "title": "Design System: Hub de Casa Inteligente",
   "extensions": {
     "colorMeta": {
-      "rail-charcoal": {
+      "bg-canvas-dark": {
         "role": "neutral",
-        "displayName": "Carvão do Rail",
-        "canonical": "#1b1d1c",
-        "tonalRamp": ["#0b0c0c", "#111312", "#1b1d1c", "#272b28", "#414843", "#737a74", "#b5b8b2", "#f4f2ec"]
+        "displayName": "Fundo no escuro",
+        "canonical": "#101114"
       },
-      "tungsten-amber-dark": {
+      "bg-canvas-light": {
+        "role": "neutral",
+        "displayName": "Fundo no claro",
+        "canonical": "#fff3d8"
+      },
+      "bg-surface-dark": {
+        "role": "neutral",
+        "displayName": "Painel no escuro",
+        "canonical": "#1a1c21"
+      },
+      "bg-surface-light": {
+        "role": "neutral",
+        "displayName": "Painel no claro",
+        "canonical": "#fffcf2"
+      },
+      "text-primary-dark": {
+        "role": "neutral",
+        "displayName": "Texto no escuro",
+        "canonical": "#cfb5ff"
+      },
+      "text-primary-light": {
+        "role": "neutral",
+        "displayName": "Texto no claro",
+        "canonical": "#4722ad"
+      },
+      "text-secondary-dark": {
+        "role": "neutral",
+        "displayName": "Texto de apoio no escuro",
+        "canonical": "#91d3ff"
+      },
+      "text-secondary-light": {
+        "role": "neutral",
+        "displayName": "Texto de apoio no claro",
+        "canonical": "#55418d"
+      },
+      "btn-primary-bg-dark": {
         "role": "primary",
-        "displayName": "Âmbar Tungstênio",
-        "canonical": "#e5a535",
-        "tonalRamp": ["#2e2515", "#543d14", "#7a5819", "#9a5b00", "#c27d12", "#e5a535", "#f3c76d", "#fdf4e3"]
+        "displayName": "Ação principal no escuro",
+        "canonical": "#4220ba"
       },
-      "signal-emerald-dark": {
+      "btn-primary-bg-light": {
+        "role": "primary",
+        "displayName": "Ação principal no claro",
+        "canonical": "#5020d6"
+      },
+      "btn-primary-fg-dark": {
+        "role": "neutral",
+        "displayName": "Texto da ação no escuro",
+        "canonical": "#a0fff2"
+      },
+      "btn-primary-fg-light": {
+        "role": "neutral",
+        "displayName": "Texto da ação no claro",
+        "canonical": "#a0fff2"
+      },
+      "c-sky-dark": {
         "role": "secondary",
-        "displayName": "Esmeralda Sinal",
-        "canonical": "#3cc48b",
-        "tonalRamp": ["#081c13", "#13281f", "#126b44", "#1d8a59", "#2da871", "#3cc48b", "#86dfba", "#e6f5ee"]
+        "displayName": "Seleção no escuro",
+        "canonical": "#63dcff"
       },
-      "cobalt-slate-dark": {
+      "c-sky-light": {
+        "role": "secondary",
+        "displayName": "Seleção no claro",
+        "canonical": "#4320a6"
+      },
+      "c-amber-dark": {
         "role": "tertiary",
-        "displayName": "Ardósia Cobalto",
-        "canonical": "#6cb4e0",
-        "tonalRamp": ["#0a1720", "#14242f", "#1b5882", "#2c5b78", "#488ab5", "#6cb4e0", "#a6d3ee", "#e7f2f9"]
+        "displayName": "Iluminação no escuro",
+        "canonical": "#ffdf44"
       },
-      "terracotta-crimson-dark": {
+      "c-amber-light": {
+        "role": "tertiary",
+        "displayName": "Iluminação no claro",
+        "canonical": "#823806"
+      },
+      "c-emerald-dark": {
+        "role": "success",
+        "displayName": "Confirmação no escuro",
+        "canonical": "#4dffac"
+      },
+      "c-emerald-light": {
+        "role": "success",
+        "displayName": "Confirmação no claro",
+        "canonical": "#005c41"
+      },
+      "c-danger-dark": {
         "role": "danger",
-        "displayName": "Carmesim Terracota",
-        "canonical": "#f06e60",
-        "tonalRamp": ["#1f0a08", "#2e1715", "#7e332b", "#b52b1f", "#d44a3d", "#f06e60", "#f7a89f", "#fceceb"]
+        "displayName": "Falha no escuro",
+        "canonical": "#ff7ba6"
+      },
+      "c-danger-light": {
+        "role": "danger",
+        "displayName": "Falha no claro",
+        "canonical": "#a31151"
       }
     },
     "typographyMeta": {
-      "display-clock": { "displayName": "Display Clock", "purpose": "Relógio tabular de consulta rápida no cabeçalho." },
-      "headline": { "displayName": "Headline", "purpose": "Identidade da casa (h1) no topo do workspace." },
-      "section-title": { "displayName": "Section Title", "purpose": "Cabeçalhos principais das 6 visões operacionais." },
-      "panel-title": { "displayName": "Panel Title", "purpose": "Títulos de painéis de controle e telemetria." },
-      "body": { "displayName": "Body", "purpose": "Texto de interface, dicas e piso mínimo de inputs." },
-      "label": { "displayName": "Label", "purpose": "Rótulos de controles, chips e badges de estado." },
-      "telemetry-mono": { "displayName": "Telemetry Mono", "purpose": "Leituras numéricas reais (kWh, W, sensores, JSON)." }
+      "headline": {
+        "displayName": "Título",
+        "purpose": "Saudação e nome da área aberta."
+      },
+      "card-title": {
+        "displayName": "Seção",
+        "purpose": "Títulos de cada grupo de controles."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Instruções e conteúdo geral."
+      },
+      "clock": {
+        "displayName": "Hora",
+        "purpose": "Relógio com algarismos tabulares."
+      }
     },
     "shadows": [
-      { "name": "shadow-sm", "value": "0 1px 2px rgba(0, 0, 0, 0.28)", "purpose": "Elevação sutil de painéis e cards em repouso." },
-      { "name": "shadow-md", "value": "0 6px 20px rgba(0, 0, 0, 0.36)", "purpose": "Hover de card de dispositivo, toasts e skip-link." },
-      { "name": "shadow-lg", "value": "0 16px 40px rgba(0, 0, 0, 0.48)", "purpose": "Modais acessíveis, popovers de timer e resultados Ctrl+K." }
+      {
+        "name": "shadow-sm",
+        "value": "none",
+        "purpose": "Painéis em repouso."
+      },
+      {
+        "name": "shadow-md",
+        "value": "0 8px 24px rgb(0 0 0 / .16)",
+        "purpose": "Avisos e sugestões."
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 20px 54px rgb(0 0 0 / .24)",
+        "purpose": "Janelas e resultados de pesquisa."
+      }
     ],
     "motion": [
-      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Desaceleração firme para entradas de view, modais e hover." },
-      { "name": "dur-fast", "value": "140ms", "purpose": "Feedback imediato em botões, chips e interruptores." },
-      { "name": "dur-base", "value": "220ms", "purpose": "Troca de views, abertura de modal e barras de energia." }
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Desaceleração."
+      },
+      {
+        "name": "dur-fast",
+        "value": "140ms",
+        "purpose": "Feedback de controles."
+      },
+      {
+        "name": "dur-base",
+        "value": "220ms",
+        "purpose": "Transições de interface."
+      }
     ],
     "breakpoints": [
-      { "name": "mobile", "value": "768px" },
-      { "name": "compact-rail", "value": "860px" },
-      { "name": "tablet", "value": "1120px" }
+      {
+        "name": "mobile",
+        "value": "780px"
+      },
+      {
+        "name": "tablet",
+        "value": "1050px"
+      },
+      {
+        "name": "compact",
+        "value": "1300px"
+      }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Botão principal escuro",
       "kind": "button",
       "refersTo": "button-primary-dark",
-      "description": "Ação primária monocromática de alto contraste (≥ 15:1).",
-      "html": "<button type=\"button\" class=\"ds-btn-primary\">Salvar alterações</button>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #f2f0eb;background:#f2f0eb;color:#141615;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background-color 140ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-primary:hover{background:#ffffff}.ds-btn-primary:focus-visible{outline:2px solid #e5a535;outline-offset:2px}.ds-btn-primary:active{transform:translateY(1px)}"
+      "description": "Destaca a ação principal em azul elétrico.",
+      "html": "<button>Salvar alterações</button>",
+      "css": "button{font:600 15px \"Hanken Grotesk\",sans-serif;background:#4220ba;color:#a0fff2;padding:0 14px;border:1px solid transparent;border-radius:999px;min-height:40px}button:focus-visible{outline:2px solid #63dcff;outline-offset:2px}"
     },
     {
-      "name": "Secondary Button",
+      "name": "Botão principal claro",
       "kind": "button",
-      "refersTo": "button-secondary-dark",
-      "description": "Ação secundária tonal com borda sutil e foco acessível.",
-      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Reconectar</button>",
-      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #2c312e;background:#272b28;color:#f2f0eb;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:background-color 140ms,border-color 140ms}.ds-btn-secondary:hover{background:#2e332f;border-color:#414843}.ds-btn-secondary:focus-visible{outline:2px solid #e5a535;outline-offset:2px}"
-    },
-    {
-      "name": "Tactile Device Rocker Card",
-      "kind": "custom",
-      "refersTo": "device-card-dark",
-      "description": "Card de dispositivo com marcador geométrico de confirmação real e rocker Ligar/Desligar.",
-      "html": "<div class=\"ds-device\"><div class=\"ds-device-top\"><span class=\"ds-device-ico\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><path d=\"M9 18h6\"/><path d=\"M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.3 1.4 1.4 2.4h4.8c.1-1 .7-1.8 1.4-2.4A6 6 0 0 0 12 3z\"/></svg></span><div><div class=\"ds-device-name\">Luz da sala</div><div class=\"ds-device-state\"><span class=\"ds-pip\"></span>Ligado · confirmado</div></div></div><div class=\"ds-rocker\"><button type=\"button\" class=\"ds-rk ds-rk-on\">Ligar</button><button type=\"button\" class=\"ds-rk\">Desligar</button></div></div>",
-      "css": ".ds-device{background:#2e2515;border:1px solid #7a5819;border-radius:12px;padding:16px;color:#f2f0eb;font-family:'Hanken Grotesk',sans-serif;display:flex;flex-direction:column;gap:12px;max-width:260px}.ds-device-top{display:flex;align-items:center;gap:12px}.ds-device-ico{width:40px;height:40px;border-radius:8px;background:#e5a535;color:#16120a;display:grid;place-items:center}.ds-device-name{font-weight:600;font-size:16px}.ds-device-state{font-size:12px;font-weight:600;color:#e5a535;display:inline-flex;align-items:center;gap:6px}.ds-pip{width:9px;height:9px;border-radius:50%;background:currentColor}.ds-rocker{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ds-rk{min-height:40px;border-radius:8px;border:1px solid #414843;background:#272b28;color:#f2f0eb;font-weight:600;font-size:14px;cursor:pointer}.ds-rk-on{background:#e5a535;border-color:#e5a535;color:#16120a}.ds-rk:focus-visible{outline:2px solid #e5a535;outline-offset:2px}"
-    },
-    {
-      "name": "Honest Status Pill",
-      "kind": "chip",
-      "refersTo": "button-secondary-dark",
-      "description": "Selo de estado ao vivo com marcador geométrico duplo (cor + forma).",
-      "html": "<span class=\"ds-pill\"><span class=\"ds-pill-pip\"></span>Ponte: ao vivo</span>",
-      "css": ".ds-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid #256449;background:#13281f;color:#3cc48b;font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:600}.ds-pill-pip{width:8px;height:8px;border-radius:50%;background:currentColor}"
-    },
-    {
-      "name": "Command Input Bar",
-      "kind": "input",
-      "refersTo": "device-card-dark",
-      "description": "Barra unificada Ctrl+K para comandos em linguagem natural e busca instantânea.",
-      "html": "<div class=\"ds-cmd\"><input class=\"ds-cmd-in\" type=\"text\" placeholder=\"Comande a casa ou busque aparelhos…\" aria-label=\"Comando\"><span class=\"ds-kbd\">Ctrl+K</span></div>",
-      "css": ".ds-cmd{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;border:1px solid #414843;background:#1f2220;font-family:'Hanken Grotesk',sans-serif}.ds-cmd:focus-within{outline:2px solid #e5a535;outline-offset:1px}.ds-cmd-in{flex:1;min-height:40px;border:0;background:transparent;color:#f2f0eb;font-size:16px;outline:none}.ds-cmd-in::placeholder{color:#969b94}.ds-kbd{font-family:'JetBrains Mono',monospace;font-size:12px;color:#b5b8b2;background:#272b28;border:1px solid #2c312e;border-radius:4px;padding:3px 7px}"
-    },
-    {
-      "name": "Navigation Rail Item",
-      "kind": "nav",
       "refersTo": "button-primary-light",
-      "description": "Item do rail arquitetônico lateral com estado ativo âmbar.",
-      "html": "<button type=\"button\" class=\"ds-nav\" aria-current=\"page\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5.5 9.5V20h13V9.5\"/></svg><span>Painel</span></button>",
-      "css": ".ds-nav{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid #252927;background:#262b28;color:#f2f0eb;font-family:'Hanken Grotesk',sans-serif;font-size:14px;font-weight:600;cursor:pointer}.ds-nav svg{color:#e5a535}.ds-nav:hover{background:#2e332f}.ds-nav:focus-visible{outline:2px solid #e5a535;outline-offset:2px}"
+      "description": "Usa violeta sobre o fundo creme.",
+      "html": "<button>Salvar alterações</button>",
+      "css": "button{font:600 15px \"Hanken Grotesk\",sans-serif;background:#5020d6;color:#a0fff2;padding:0 14px;border:1px solid transparent;border-radius:999px;min-height:40px}button:focus-visible{outline:2px solid #63dcff;outline-offset:2px}"
+    },
+    {
+      "name": "Navegação",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "Mantém a área atual identificada por aria-current.",
+      "html": "<button aria-current=\"page\">Visão geral</button>",
+      "css": "button{font:600 15px \"Hanken Grotesk\",sans-serif;background:#1a1c21;color:#63dcff;padding:13px 15px;border:1px solid transparent;border-radius:999px;min-height:40px}button:focus-visible{outline:2px solid #63dcff;outline-offset:2px}button[aria-current]{background:#192c4d}"
+    },
+    {
+      "name": "Comando",
+      "kind": "input",
+      "refersTo": "command",
+      "description": "Combina busca e execução pelo atalho Ctrl+K.",
+      "html": "<input aria-label=\"Comando\" placeholder=\"Buscar ou dar um comando…\">",
+      "css": "input{font:600 15px \"Hanken Grotesk\",sans-serif;background:#1a1c21;color:#cfb5ff;padding:6px 4px;border:1px solid transparent;border-radius:999px;min-height:40px}input:focus-visible{outline:2px solid #63dcff;outline-offset:2px}input::placeholder{color:#b09de4}"
+    },
+    {
+      "name": "Filtro de cômodo",
+      "kind": "chip",
+      "refersTo": "room",
+      "description": "Indica o filtro pressionado por aria-pressed.",
+      "html": "<button aria-pressed=\"true\">Todos</button>",
+      "css": "button{font:600 15px \"Hanken Grotesk\",sans-serif;background:#63dcff;color:#321479;padding:6px 12px;border:1px solid transparent;border-radius:999px;min-height:40px}button:focus-visible{outline:2px solid #63dcff;outline-offset:2px}"
+    },
+    {
+      "name": "Painel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Reúne estado, ação e ajuda no mesmo local.",
+      "html": "<section>Dispositivos</section>",
+      "css": "section{font:600 15px \"Hanken Grotesk\",sans-serif;background:#1a1c21;color:#cfb5ff;padding:20px;border:1px solid transparent;border-radius:26px;min-height:40px}section:focus-visible{outline:2px solid #63dcff;outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "Arquitetura Ulm — Precisão Residencial",
-    "overview": "O sistema visual do Hub de Casa Inteligente nasce da tradição funcional da Escola de Ulm e do desenho industrial residencial de precisão: cada superfície, cor e indicador geométrico existe para comunicar o estado físico real da casa, sem ruído decorativo nem leituras inventadas. A interface foi projetada em modo Operate para uso diário contínuo em desktop, tablet fixo na parede (kiosk) e celular (PWA).\n\nA direção rejeita explicitamente a estética genérica de templates escuros de IA — halos neon ciano/roxo, glassmorfismo indiscriminado (backdrop-filter), cards aninhados, emojis de sistema como ícones de interface e botões primários competindo em excesso. No lugar disso, um rail lateral carvão comprometido ancora a navegação enquanto o espaço de trabalho de rolagem única prioriza dispositivos, iluminação, ambientes/sensores, energia medida e automações.",
+    "northStar": "Arquitetura residencial em dois temas",
+    "overview": "O desenho vetorial da casa identifica a visão geral. No tema escuro, o traçado azul se destaca sobre o grafite. No claro, a mesma estrutura aparece em linhas violetas sobre creme. Os comandos mantêm a posição nos dois temas.",
     "keyCharacteristics": [
-      "Honestidade operacional codificada em geometria (marcador sólido = confirmado, anel vazado = enviado sem confirmação, tracejado = desconhecido).",
-      "Contraste WCAG 2.2 AA garantido nos temas Escuro (Grafite Fosco), Claro (Pedra-Osso + Rail Carvão) e Alto Contraste (≥ 7:1 em ambos os temas).",
-      "Iconografia SVG autoral de traço uniforme (1.75px, 24×24) e numerais tabulares (tabular-nums) em relógios, sensores, energia e temporizadores.",
-      "Arquitetura zero-dependências organizada em módulos reutilizáveis sob ui/ (tokens.css, layout.css, components.css, icons.js, components.js, app.js)."
+      "A busca global fica ao lado dos controles de voz, tema e configurações.",
+      "As cenas frequentes precedem os controles por dispositivo."
     ],
     "rules": [
-      { "name": "The Honest Signal Rule", "body": "Nenhuma cor de destaque é usada como decoração; âmbar significa luz/energia ativa, esmeralda significa confirmação real de hardware, cobalto indica contexto/regra e carmesim indica falha ou ação destrutiva.", "section": "colors" },
-      { "name": "The Dual-Cue State Rule", "body": "Todo estado comunicado por cor é duplicado por forma geométrica (.state-pip.confirmed, .sent, .unknown) e rótulo textual explícito.", "section": "colors" },
-      { "name": "The Flat Surface Rule", "body": "Painéis (.panel) nunca são aninhados dentro de outros painéis; subdivisões internas usam apenas espaçamento, divisores de 1px (.panel-divider) ou <details class=\"disclosure\">.", "section": "elevation" }
+      {
+        "section": "colors",
+        "name": "Cor e estado",
+        "body": "Use o azul para seleção e foco, o âmbar para iluminação, o verde para confirmação e o vermelho para falhas. Acompanhe cada estado de texto legível."
+      },
+      {
+        "section": "typography",
+        "name": "Leitura rápida",
+        "body": "Hanken Grotesk organiza títulos e controles. Use algarismos tabulares no relógio e JetBrains Mono em código e valores técnicos."
+      },
+      {
+        "section": "elevation",
+        "name": "Camadas",
+        "body": "Delimite os painéis com borda fina. Reserve sombras para elementos sobrepostos, como a lista de resultados e as janelas de configuração."
+      }
     ],
     "dos": [
-      "Do manter contraste mínimo de 4.5:1 para texto e placeholders e 3:1 para controles e anéis de foco nos temas escuro, claro e alto contraste.",
-      "Do preservar a separação entre estado confirmado (pip sólido), enviado (pip vazado) e desconhecido (pip tracejado), e nunca fabricar leituras de sensores ou kWh.",
-      "Do usar exclusivamente tokens de ui/tokens.css, ícones SVG de ui/icons.js e diálogos acessíveis de ui/components.js.",
-      "Do atualizar cards de dispositivo no DOM in-place em eventos SSE para nunca roubar o foco do teclado.",
-      "Do manter index.html e hub_inteligente.html rigorosamente sincronizados."
+      "Mantenha visível a diferença entre uma leitura medida e uma estimativa.",
+      "Ofereça uma ação de cadastro quando a lista de dispositivos estiver vazia."
     ],
     "donts": [
-      "Don't aninhar .panel dentro de .panel ou adicionar kickers/eyebrows acima de títulos.",
-      "Don't usar backdrop-filter: blur(), halos luminosos de deslocamento zero (box-shadow: 0 0 ...) ou gradientes neon ciano/roxo.",
-      "Don't remover :focus-visible com outline: none em inputs ou usar alert(), confirm() e prompt() nativos do navegador.",
-      "Don't enviar URLs privadas da casa para APIs externas (QR de visita deve ser gerado localmente via HubUI.renderQrSvg).",
-      "Don't disparar requisições autenticadas em lote para a ponte antes de o token estar configurado."
+      "Não apresente a ilustração da casa como telemetria.",
+      "Não interprete um comando enviado como confirmação do aparelho."
     ]
   }
 }

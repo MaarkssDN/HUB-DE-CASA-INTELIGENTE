@@ -28,7 +28,7 @@
   };
 
   const PADRAO = {
-    nome: 'Casa', pessoa: '', voz: false, tema: 'dark', lat: '', lon: '',
+    nome: 'Casa', pessoa: '', voz: false, tema: 'light', lat: '', lon: '',
     roku: '', rokuApps: '', bridge: '', bridgeToken: '',
     spotifyId: '', spotifyRedirect: '', playlist: '', devices: []
   };
@@ -75,7 +75,7 @@
     const isLight = CFG.tema === 'light';
     document.documentElement.dataset.theme = isLight ? 'light' : 'dark';
     const metaTheme = $('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#eaf0f8' : '#0b1120');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#fff3d8' : '#101114');
     const themeBtn = $('#btn-theme');
     if (themeBtn) {
       themeBtn.innerHTML = Icons.svg(isLight ? 'moon' : 'sun');
@@ -95,7 +95,7 @@
     const nomeCasa = CFG.nome || 'Casa';
     document.title = 'Hub · ' + nomeCasa;
     const h1 = $('#home-title');
-    if (h1) h1.textContent = nomeCasa === 'Casa' ? 'Hub de Casa Inteligente' : 'Hub · ' + nomeCasa;
+    if (h1) h1.textContent = nomeCasa === 'Casa' ? 'Minha casa' : nomeCasa;
     const railName = $('#rail-home-name');
     if (railName) railName.textContent = nomeCasa;
   }
@@ -185,13 +185,74 @@
     return document.body.classList.contains('modo-visita') || papelAtual === 'visitante';
   }
 
+  // Resposta breve ao toque e à ativação pelo teclado, sem atrasar o comando.
+  const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
+  document.addEventListener('click', evento => {
+    const botao = evento.target.closest('button');
+    if (!botao || !botao.animate || movimentoReduzido.matches) return;
+    botao.animate([
+      { transform: 'scale(.95)', boxShadow: '0 0 0 1px var(--neon-blue)' },
+      { transform: 'scale(1)', boxShadow: '0 0 0 7px transparent' }
+    ], { duration: 320, easing: 'cubic-bezier(.16,1,.3,1)' });
+  }, true);
+
+  const botaoControles = $('#btn-controls');
+  let rolagemPainel = 0;
+
+  function selecionarControles(grupo) {
+    const botoes = Array.from(document.querySelectorAll('[data-control]'));
+    if (!botoes.some(b => b.dataset.control === grupo)) return;
+    $('#bento-grid').dataset.controlGroup = grupo;
+    botoes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.control === grupo)));
+  }
+
+  $('.control-switch').addEventListener('click', event => {
+    const alvo = event.target.closest('[data-control]');
+    if (!alvo) return;
+    selecionarControles(alvo.dataset.control);
+    localStorage.setItem('hub_grupo_controles', alvo.dataset.control);
+    window.scrollTo(0, 0);
+  });
+
+  const telaCompacta = matchMedia('(max-width: 520px)');
+  function ajustarBusca() {
+    $('#ai-input').placeholder = telaCompacta.matches ? 'Buscar…' : 'Buscar ou dar um comando…';
+  }
+  ajustarBusca();
+  telaCompacta.addEventListener('change', ajustarBusca);
+
+  function modoControles(ativo) {
+    if (ativo) {
+      rolagemPainel = window.scrollY;
+      selecionarControles(localStorage.getItem('hub_grupo_controles') || (CFG.devices.length ? 'devices' : 'audio'));
+    }
+    document.body.classList.toggle('so-controles', ativo);
+    botaoControles.setAttribute('aria-pressed', String(ativo));
+    botaoControles.innerHTML = Icons.svg(ativo ? 'back' : 'tiles') +
+      '<span>' + (ativo ? 'Voltar ao painel' : 'Só controles') + '</span>';
+    localStorage.setItem('hub_so_controles', ativo ? '1' : '0');
+    window.scrollTo(0, ativo ? 0 : rolagemPainel);
+    atualizarTela();
+  }
+
+  botaoControles.addEventListener('click', () => {
+    modoControles(!document.body.classList.contains('so-controles'));
+  });
+
   function ativarView(nome) {
     if (!VIEWS_ORDEM.includes(nome)) nome = 'overview';
     if (isVisitanteRestrito() && ['automations', 'system'].includes(nome)) {
       toast('Área restrita ao perfil de morador ou administrador.', 'err');
       return;
     }
+    if (document.body.classList.contains('so-controles')) modoControles(false);
     viewAtiva = nome;
+    const geral = nome === 'overview';
+    $('.residence').hidden = !geral;
+    $('.scene-section').hidden = !geral && nome !== 'rooms';
+    $('#view-title').hidden = geral;
+    $('#view-title').textContent = $('.panel-filters [data-view="' + nome + '"]').textContent;
+    window.scrollTo(0, 0);
     const grid = $('#bento-grid');
     if (grid) grid.dataset.focus = nome;
     $$('[data-view]').forEach(btn => {
@@ -247,7 +308,7 @@
         if (!w) return;
         w.hidden = false;
         $('#bat-pct').textContent = Math.round(bat.level * 100) + '%';
-        $('#bat-state').textContent = bat.charging ? 'carregando' : 'aparelho';
+        $('#bat-state').textContent = bat.charging ? 'em carga' : 'restante';
       };
       upd();
       bat.addEventListener('levelchange', upd);
@@ -381,7 +442,10 @@
     const nAuto = automacoesAtivas.filter(a => a.ativo !== false).length;
 
     const elDev = $('#stat-devices');
-    if (elDev) elDev.textContent = total ? ligados + '/' + total + ' ativos' : '0 ativos';
+    const desconhecidos = CFG.devices.filter(d => estadoDe(d.nome).ligado === null).length;
+    if (elDev) elDev.textContent = desconhecidos === total
+      ? total + (total === 1 ? ' aparelho' : ' aparelhos')
+      : ligados + '/' + total + ' ativos' + (desconhecidos ? ' · ' + desconhecidos + ' sem leitura' : '');
     const elDevFoot = $('#stat-devices-foot');
     if (elDevFoot) elDevFoot.textContent = total ? (ligados === 1 ? '1 ligado agora' : ligados + ' ligados agora') : 'Nenhum cadastrado';
 
@@ -479,7 +543,7 @@
       '<div class="device-card-inner">' +
         '<div class="device-top">' +
           '<button type="button" class="device-main-btn">' +
-            '<span class="device-icon-wrap">' + Icons.forDevice(dev) + '</span>' +
+            '<span class="device-icon-wrap">' + Icons.emojiDispositivo(dev) + '</span>' +
             '<span class="device-title-row">' +
               '<span class="device-name">' + esc(dev.nome) + '</span>' +
               '<span class="device-room">' + esc(dev.local || 'Geral') + '</span>' +
@@ -506,7 +570,7 @@
         toast(alvoDev.nome + ': estado desconhecido. Use Ligar ou Desligar para comandar sem presumir.', 'err');
         return;
       }
-      alternar(idx);
+      alternar(idx).catch(() => {});
     });
 
     card.querySelector('.fav').addEventListener('click', () => {
@@ -528,7 +592,7 @@
     card.querySelectorAll('[data-explicit]').forEach(b => {
       b.addEventListener('click', () => {
         const idx = Number(card.dataset.i);
-        alternar(idx, b.dataset.explicit === 'on');
+        alternar(idx, b.dataset.explicit === 'on').catch(() => {});
       });
     });
 
@@ -585,24 +649,29 @@
     atualizarTelemetriaTopo();
     desenharPainelAmbientes();
     atualizarEstadoCenas();
+    $('#btn-quick-add-dev').hidden = !CFG.devices.length;
+    $('.room-toolbar').hidden = !CFG.devices.length;
+    $('#stat-devices').hidden = !CFG.devices.length;
 
     if (!CFG.devices.length) {
       alvo.innerHTML = '';
       const vazio = document.createElement('div');
       vazio.className = 'empty-panel';
       vazio.innerHTML =
-        '<h3>Pronto para conectar seus dispositivos reais</h3>' +
-        '<p>Sem aparelhos simulados: cole o token da ponte em <code>ponte.config.json</code> e adicione suas luzes, tomadas, TV ou sensores para acionar tudo com 1 clique.</p>';
+        Icons.svg('plug', 'ico-lg') +
+        '<h3>Nenhum dispositivo cadastrado</h3>' +
+        '<p>Adicione uma luz, tomada ou TV para começar.</p>';
       const actions = document.createElement('div');
       actions.className = 'inline-row';
       const btnCfg = document.createElement('button');
       btnCfg.type = 'button';
       btnCfg.className = 'btn primary';
-      btnCfg.innerHTML = Icons.svg('plus', 'ico-sm') + '<span>Adicionar dispositivo / Colar token</span>';
-      btnCfg.addEventListener('click', abrirConfig);
+      btnCfg.innerHTML = Icons.svg('plus', 'ico-sm') + '<span>Adicionar dispositivo</span>';
+      btnCfg.dataset.visitorHide = 'true';
+      btnCfg.addEventListener('click', () => abrirCampo('dev-add-nome'));
       const btnHelp = document.createElement('button');
       btnHelp.type = 'button';
-      btnHelp.className = 'btn violet';
+      btnHelp.className = 'btn ghost';
       btnHelp.innerHTML = Icons.svg('help', 'ico-sm') + '<span>Atalhos e voz</span>';
       btnHelp.addEventListener('click', abrirAjuda);
       actions.append(btnCfg, btnHelp);
@@ -682,7 +751,7 @@
       $('#btn-lights-all-off').disabled = !luzes.length;
       luzesList.innerHTML = '';
       if (!luzes.length) {
-        luzesList.innerHTML = '<div class="empty-inline">Nenhuma iluminação cadastrada. Aparelhos com "luz", "lâmpada", "led" ou "abajur" no nome aparecem automaticamente aqui.</div>';
+        luzesList.innerHTML = '<div class="empty-inline">Use “luz”, “lâmpada”, “LED” ou “abajur” no nome do dispositivo para vê-lo aqui.</div>';
       } else {
         for (const dev of luzes) {
           const i = CFG.devices.indexOf(dev);
@@ -1314,7 +1383,8 @@
       b.disabled = !CFG.devices.length;
       b.title = c.sub;
       if (c.global) b.dataset.visitorHide = 'true';
-      b.innerHTML = Icons.svg(c.icon) + '<span>' + esc(c.nome) + '</span>';
+      const simbolos = { sun: '🌞', film: '🎬', moon: '🌙', door: '🚪', bolt: '⚡' };
+      b.innerHTML = '<span class="scene-emoji" aria-hidden="true">' + (simbolos[c.icon] || '✨') + '</span><span>' + esc(c.nome) + '</span>';
       b.addEventListener('click', () => executarCenaComConfirmacao(c, b));
       alvo.append(b);
     }
@@ -1344,7 +1414,7 @@
     alvo.innerHTML = '';
     const apps = (CFG.rokuApps || '').split(',').map(s => s.trim()).filter(Boolean);
     if (!apps.length) {
-      alvo.innerHTML = '<div class="empty-inline">Nenhum app configurado. Cadastre em Configurações no formato Nome:ID.</div>';
+      alvo.innerHTML = '<div class="empty-inline panel-only">Nenhum app configurado. Cadastre em Configurações no formato Nome:ID.</div>';
       return;
     }
     for (const par of apps) {
@@ -1571,8 +1641,11 @@
         .catch(e => toast(e.message, 'err'));
     }
   };
-  $('#sp-login')?.addEventListener('click', () => Spotify.entrar());
-  $('#sp-play')?.addEventListener('click', () => Spotify.alternarPlay());
+  $('#sp-login')?.addEventListener('click', () => {
+    if (!CFG.spotifyId && !isVisitanteRestrito()) abrirCampo('cfg-sp-id');
+    else Spotify.entrar();
+  });
+  $('#sp-play')?.addEventListener('click', () => Spotify.alternarPlay()?.catch(() => {}));
   $('#sp-next')?.addEventListener('click', () => Spotify.proxima().catch(() => {}));
   $('#sp-prev')?.addEventListener('click', () => Spotify.anterior().catch(() => {}));
   $('#sp-vol')?.addEventListener('input', e => { $('#sp-vol-n').textContent = e.target.value + '%'; });
@@ -1998,6 +2071,13 @@
         }
       });
     }
+    for (const button of $$('.panel-filters [data-view]')) {
+      if (restrito && button.hasAttribute('data-visitor-hide')) continue;
+      const rotulo = button.textContent.trim();
+      if (semAcento(rotulo).includes(q)) {
+        resultados.push({ rotulo, meta: 'Abrir painel', acao: () => ativarView(button.dataset.view) });
+      }
+    }
     if (!resultados.length) { fecharResultadosBusca(); return; }
     alvo.innerHTML = '';
     resultadosBuscaAtuais = resultados.slice(0, 8);
@@ -2052,7 +2132,11 @@
       }
       executarComandoIA($('#ai-input').value, false);
     }
-    if (e.key === 'Escape') fecharResultadosBusca();
+    if (e.key === 'Escape') {
+      clearTimeout(buscaDebounce);
+      fecharResultadosBusca();
+      e.target.blur();
+    }
   });
   $('#ai-clear')?.addEventListener('click', () => {
     $('#ai-input').value = '';
@@ -2063,7 +2147,10 @@
   $('#ai-send')?.addEventListener('click', () => executarComandoIA($('#ai-input').value, false));
 
   document.addEventListener('click', e => {
-    if (!e.target.closest('.command-shell')) fecharResultadosBusca();
+    if (!e.target.closest('.command-shell')) {
+      clearTimeout(buscaDebounce);
+      fecharResultadosBusca();
+    }
   });
 
   $$('[data-suggest]').forEach(btn => {
@@ -2076,6 +2163,13 @@
 
   /* Atalhos globais de teclado (ignorados dentro de campos de edição) */
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('so-controles') &&
+        !e.defaultPrevented && !$('.modal-backdrop.open') && !document.fullscreenElement &&
+        !e.target.matches('input, textarea, select')) {
+      modoControles(false);
+      botaoControles.focus({ preventScroll: true });
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       ativarView('overview');
@@ -2186,19 +2280,23 @@
         return [];
       }
     },
-    async tocar(estacao) {
+    async tocar(estacao, manterOrdem = false) {
       const player = $('#radio-player');
       player.src = estacao.url_resolved;
       try {
         await player.play();
         this.atual = estacao;
         RadioFav.guardar(estacao);
+        if (!manterOrdem) this.fila = RadioFav.get();
+        $('#radio-resume').disabled = true;
         $('#radio-status').textContent = 'tocando';
         $('#radio-status').className = 'status-pill is-live';
         $('#radio-agora').textContent = 'Tocando: ' + estacao.name.trim();
         $('#radio-parar').disabled = false;
         registrar('rádio · ' + estacao.name.trim());
       } catch (err) {
+        if (err.name === 'AbortError') return;
+        this.parar();
         $('#radio-agora').textContent = 'Esta rádio não respondeu (' + err.message + '). Tente outra estação.';
       }
     },
@@ -2210,18 +2308,30 @@
       $('#radio-status').className = 'status-pill';
       $('#radio-agora').textContent = 'Nenhuma rádio tocando.';
       $('#radio-parar').disabled = true;
+      $('#radio-resume').disabled = false;
     }
   };
   $('#radio-procurar')?.addEventListener('click', () => Radio.procurar($('#radio-busca').value));
   $('#radio-busca')?.addEventListener('keydown', e => { if (e.key === 'Enter') Radio.procurar($('#radio-busca').value); });
   $('#radio-parar')?.addEventListener('click', () => Radio.parar());
 
-  let indiceFav = 0;
+  $('#radio-resume').addEventListener('click', async () => {
+    const termo = $('#radio-busca').value.trim();
+    const ultima = RadioFav.get()[0];
+    if (ultima && !termo) return Radio.tocar(ultima);
+    const botao = $('#radio-resume');
+    botao.disabled = true;
+    const [primeira] = await Radio.procurar(termo);
+    if (primeira) await Radio.tocar(primeira);
+    botao.disabled = !!Radio.atual;
+  });
+
   async function radioFavorita(delta) {
-    const fav = RadioFav.get();
-    if (!fav.length) { toast('Toque uma rádio primeiro para salvar nos favoritos', 'err'); return; }
-    indiceFav = (indiceFav + delta + fav.length) % fav.length;
-    await Radio.tocar(fav[indiceFav]);
+    const fav = Radio.fila || (Radio.fila = RadioFav.get());
+    if (!fav.length) { toast('Escolha uma rádio na busca para começar.'); return; }
+    const indice = fav.findIndex(e => e.url_resolved === Radio.atual?.url_resolved);
+    const proxima = indice < 0 ? 0 : (indice + delta + fav.length) % fav.length;
+    await Radio.tocar(fav[proxima], true);
   }
   $('#radio-ant')?.addEventListener('click', () => radioFavorita(-1));
   $('#radio-prox')?.addEventListener('click', () => radioFavorita(1));
@@ -3069,7 +3179,7 @@
       }
   }, 30000);
 
-  /* Aniversários (formulário inline + lista visível — zero prompt()!) */
+  /* Aniversários (formulário inline + lista visível) */
   let aniversarios = parseJSONSeguro(localStorage.getItem('hub_aniversarios'), []);
   if (!Array.isArray(aniversarios)) aniversarios = [];
   function desenharAniversarios() {
@@ -3603,7 +3713,17 @@
   }
 
   $('#btn-reconectar-ponte')?.addEventListener('click', () => { sseTentativa = 0; recarregarTudo(); });
-  $('#btn-config-ponte-banner')?.addEventListener('click', abrirConfig);
+  function abrirCampo(id) {
+    abrirConfig();
+    requestAnimationFrame(() => {
+      const campo = document.getElementById(id);
+      if ($('#modal').getAttribute('aria-hidden') === 'false') {
+        campo.focus();
+        campo.scrollIntoView({ block: 'center' });
+      }
+    });
+  }
+  $('#btn-config-ponte-banner')?.addEventListener('click', () => abrirCampo('cfg-bridge-token'));
   $('#rail-sse-status')?.addEventListener('click', () => {
     if (ultimoErroPonte) abrirConfig();
     else { sseTentativa = 0; recarregarTudo(); toast('Reconectando à ponte…'); }
@@ -3702,7 +3822,7 @@
 
   function fecharConfig() { closeModal($('#modal')); }
   $('#btn-config')?.addEventListener('click', abrirConfig);
-  $('#btn-quick-add-dev')?.addEventListener('click', abrirConfig);
+  $('#btn-quick-add-dev')?.addEventListener('click', () => abrirCampo('dev-add-nome'));
   $('#rail-config-btn')?.addEventListener('click', abrirConfig);
   $('#modal-close')?.addEventListener('click', fecharConfig);
   $('#cfg-cancel')?.addEventListener('click', fecharConfig);
@@ -3850,23 +3970,92 @@
     toast(CFG.voz ? 'Resposta falada ligada' : 'Resposta falada silenciada');
   });
 
+  const tela = $('#screen-modal');
+  const manter = $('#keep-screen');
+  manter.checked = localStorage.getItem('hub_tela_acesa') !== '0';
   let wakeLock = null;
-  async function manterAcesa() {
-    if (!document.fullscreenElement) return;
-    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+  let solicitandoTela = false;
+
+  function deveManterTela() {
+    return manter.checked && !document.hidden &&
+      (document.body.classList.contains('so-controles') || document.fullscreenElement);
   }
-  document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement) manterAcesa();
-    else if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+
+  function estadoTela(mensagem) {
+    $('#screen-status').textContent = mensagem;
+    $('#btn-screen').classList.toggle('acordada', !!wakeLock);
+    $('#btn-screen').title = 'Zoom e tela · ' + mensagem;
+  }
+
+  async function atualizarTela() {
+    if (!deveManterTela()) {
+      if (wakeLock) await wakeLock.release().catch(() => {});
+      estadoTela('O aparelho segue o tempo de bloqueio do sistema.');
+      return;
+    }
+    if (!navigator.wakeLock) {
+      estadoTela(window.isSecureContext ? 'Este navegador não oferece a opção de manter a tela ligada.'
+        : 'Abra o painel por HTTPS ou localhost para manter a tela ligada.');
+      return;
+    }
+    if (wakeLock || solicitandoTela) return;
+    solicitandoTela = true;
+    try {
+      const trava = await navigator.wakeLock.request('screen');
+      if (!deveManterTela()) { await trava.release(); return; }
+      wakeLock = trava;
+      estadoTela('Tela ligada enquanto o painel estiver visível.');
+      trava.addEventListener('release', () => {
+        if (wakeLock !== trava) return;
+        wakeLock = null;
+        estadoTela(manter.checked ? 'O sistema liberou a tela. Desative e ative a opção para tentar novamente.' : 'Bloqueio normal do aparelho.');
+      }, { once: true });
+    } catch {
+      estadoTela('O aparelho não permitiu manter a tela ligada. Verifique a economia de bateria.');
+    } finally {
+      solicitandoTela = false;
+    }
+  }
+
+  manter.addEventListener('change', () => {
+    localStorage.setItem('hub_tela_acesa', manter.checked ? '1' : '0');
+    atualizarTela();
   });
+  document.addEventListener('fullscreenchange', atualizarTela);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       relogio();
-      if (document.fullscreenElement) manterAcesa();
+      atualizarTela();
       if (CFG.bridge) atualizarEnergiaUI();
     }
   });
+
+  const niveisZoom = [90, 100, 110, 125];
+  let zoom = Number(localStorage.getItem('hub_zoom'));
+  function aplicarZoom(valor) {
+    zoom = niveisZoom.includes(valor) ? valor : 100;
+    document.documentElement.style.setProperty('--zoom-controles', String(zoom / 100));
+    $('#zoom-value').textContent = zoom + '%';
+    $('#zoom-out').disabled = zoom === niveisZoom[0];
+    $('#zoom-in').disabled = zoom === niveisZoom[niveisZoom.length - 1];
+    localStorage.setItem('hub_zoom', String(zoom));
+  }
+  aplicarZoom(zoom);
+  $('#zoom-out').addEventListener('click', () => aplicarZoom(niveisZoom[niveisZoom.indexOf(zoom) - 1]));
+  $('#zoom-in').addEventListener('click', () => aplicarZoom(niveisZoom[niveisZoom.indexOf(zoom) + 1]));
+  $('#zoom-reset').addEventListener('click', () => aplicarZoom(100));
+  $('#btn-screen').addEventListener('click', () => {
+    atualizarTela();
+    openModal(tela, $('#screen-close'));
+  });
+  $('#screen-close').addEventListener('click', () => closeModal(tela));
+  tela.addEventListener('click', e => { if (e.target === tela) closeModal(tela); });
+
   $('#btn-full')?.addEventListener('click', () => {
+    if (!document.fullscreenEnabled) {
+      toast('Tela cheia indisponível neste navegador.', 'err');
+      return;
+    }
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen().catch(() => toast('Tela cheia bloqueada pelo navegador', 'err'));
   });
@@ -3916,7 +4105,7 @@
       try {
         const r = await fetch(ponteBase() + '/api/saude', { signal: AbortSignal.timeout(4000) });
         if (r.ok) {
-          seloSSE('aguardando token', 'info', 'Ponte local detectada em ' + ponteBase() + '. Cole o token de ponte.config.json em Configurações para conectar.');
+          seloSSE('aguardando token', 'info', 'Conecte a ponte local com o token de ponte.config.json.');
           return;
         }
       } catch {}
@@ -3956,6 +4145,7 @@
   atualizarCamposTipoAutomacao();
   desenharTimers();
   desenharAutomacoes();
+  if (localStorage.getItem('hub_so_controles') === '1') modoControles(true);
   Spotify.iniciar();
   registrar('Hub iniciado · leituras exibidas apenas com confirmação real');
   recarregarTudo();

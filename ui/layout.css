@@ -1,8 +1,3 @@
-/* ============================================================================
-   HUB DE CASA INTELIGENTE — LAYOUT DE PAINEL BENTO MULTI-CARDS
-   Tudo visível lado a lado em 1 tela para controle instantâneo com 1 clique.
-   ============================================================================ */
-
 .skip-link {
   position: fixed;
   top: -100px;
@@ -18,192 +13,87 @@
 }
 .skip-link:focus { top: var(--space-4); }
 
-.app-shell {
-  min-height: 100dvh;
+
+.app-shell { --rail: 222px; --pad: clamp(20px, 2.5vw, 44px); padding-left: var(--rail); }
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--rail);
   display: flex;
   flex-direction: column;
-}
-
-/* Barra superior colorida e compacta do Painel */
-.panel-topbar {
-  position: sticky;
-  top: 0;
-  z-index: 35;
+  padding: 22px 14px;
+  overflow: auto;
   background: var(--bg-topbar);
-  border-bottom: 1px solid var(--border-subtle);
-  padding: var(--space-3) var(--space-5);
-  box-shadow: var(--shadow-sm);
+  border-right: 1px solid var(--border-subtle);
 }
-
-.topbar-inner {
-  max-width: 1640px;
-  margin-inline: auto;
+.identity, .filter-pill, .panel-topbar, .header-controls, .calendar, .telemetry {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 12px;
 }
-
-.topbar-brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
+.identity { padding-inline: 10px; overflow-wrap: anywhere; flex: none; }
+.identity h1 { font-size: 1.25rem; }
 .brand-emblem {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  background: var(--c-amber);
-  color: var(--c-amber-fg);
   display: grid;
   place-items: center;
   flex: none;
-  box-shadow: var(--shadow-sm);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
 }
-
-.brand-titles {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.brand-titles h1 {
-  font-size: var(--text-xl);
-  color: var(--text-primary);
-}
-
-.brand-sub {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-}
-
-.brand-greeting {
-  color: var(--c-sky);
-  font-weight: 700;
-}
-
-/* Filtros rápidos no topo (default = Tudo no Painel!) */
-.panel-filters {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
+.panel-filters { display: grid; gap: 5px; margin: 38px 0; }
 .filter-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 0 10px;
+  border: none;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface-2);
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  transition: background-color var(--dur-fast) var(--ease-out),
-              border-color var(--dur-fast) var(--ease-out),
-              color var(--dur-fast) var(--ease-out);
-}
-.filter-pill:hover {
-  border-color: var(--border-strong);
-  color: var(--text-primary);
-}
-.filter-pill[aria-current="page"] {
-  background: var(--c-sky);
-  border-color: var(--c-sky);
-  color: var(--c-sky-fg);
-}
-.filter-pill[data-view="rooms"][aria-current="page"] {
-  background: var(--c-amber); border-color: var(--c-amber); color: var(--c-amber-fg);
-}
-.filter-pill[data-view="energy"][aria-current="page"] {
-  background: var(--c-coral); border-color: var(--c-coral); color: var(--c-coral-fg);
-}
-.filter-pill[data-view="automations"][aria-current="page"] {
-  background: var(--c-violet); border-color: var(--c-violet); color: var(--c-violet-fg);
-}
-.filter-pill[data-view="media"][aria-current="page"] {
-  background: var(--c-rose); border-color: var(--c-rose); color: var(--c-rose-fg);
-}
-.filter-pill[data-view="system"][aria-current="page"] {
-  background: var(--c-emerald); border-color: var(--c-emerald); color: var(--c-emerald-fg);
-}
-
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.clock-pill {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-  padding: 5px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--c-sky-bg);
-  border: 1px solid var(--c-sky-border);
-  color: var(--text-primary);
-}
-.clock-time {
-  font-size: 1.45rem;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.clock-time small {
-  font-family: var(--font-mono);
-  font-size: 0.52em;
-  color: var(--c-sky);
+  padding: 13px 15px;
+  text-align: left;
   font-weight: 600;
-}
-
-.weather-chip,
-.battery-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
   background: transparent;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--c-amber);
+  color: var(--text-secondary);
 }
-.battery-chip {
-  color: var(--c-emerald);
+.filter-pill:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
+.filter-pill[aria-current] { color: var(--c-sky); background: var(--c-sky-bg); }
+.side-footer { margin-top: auto; display: grid; justify-items: start; gap: 10px; padding: 18px 6px 0; border-top: 1px solid var(--border-subtle); }
+.panel-topbar, .panel-workspace {
+  max-width: 1600px;
+  margin: auto;
+  padding: 18px var(--pad);
+  justify-content: space-between;
 }
-
-.header-controls {
+.header-controls { gap: 5px; }
+.panel-workspace { display: flex; flex-direction: column; gap: 20px; padding-block: 4px 40px; }
+.residence {
   display: flex;
   align-items: center;
-  gap: 6px;
+  position: relative;
+  overflow: hidden;
+  min-height: 174px;
+  border: 1px solid var(--c-sky-border);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(108deg,#191e2a,#122a58 75%,#0f2245);
 }
-
-/* Workspace principal do Painel Bento */
-.panel-workspace {
-  max-width: 1640px;
-  width: 100%;
-  margin-inline: auto;
-  padding: var(--space-4) var(--space-5) var(--space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.daily { max-width: 56%; padding: 26px 32px; overflow-wrap: anywhere; }
+.daily h2, #view-title { font-size: clamp(1.8rem, 3vw, 2.75rem); letter-spacing: -.035em; }
+.calendar, .telemetry { flex-wrap: wrap; gap: 6px 14px; font-size: .9375rem; color: #9ce9ff; }
+.calendar { margin-top: 8px; }
+.telemetry:has(> :not([hidden])) { margin-top: 14px; }
+#time { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+#time small { margin-left: 3px; font-size: .65em; color: var(--c-sky); }
+.blueprint { position: absolute; right: 0; height: 100%; width: 48%; color: #79baff; mask-image: linear-gradient(90deg, transparent, black 18%); }
+.slab { fill: #184495; }
+.wall { fill: #10285a; }
+.glass { fill: var(--window-color, #2462d4); }
+html[data-theme="light"] .residence, .alto-contraste .residence { background: var(--bg-surface); border-color: var(--border-subtle); }
+html[data-theme="light"] :is(.calendar,.telemetry,.blueprint), .alto-contraste :is(.calendar,.telemetry) { color: var(--text-secondary); }
+html[data-theme="light"] .slab { fill: #e9ebee; }
+html[data-theme="light"] .wall { fill: white; }
+html[data-theme="light"] .blueprint { --window-color: #ced3db; }
+@media (prefers-reduced-motion: no-preference) {
+  .blueprint { animation: trace .65s var(--ease-out); }
+  @keyframes trace { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 }
-
 /* Banners operacionais */
 .op-banner {
   display: flex;
@@ -240,17 +130,6 @@
   flex-wrap: wrap;
 }
 
-/* Faixa superior de ação rápida: Comando Ctrl+K + Cenas 1-Clique lado a lado */
-.quick-command-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: var(--space-4);
-  align-items: stretch;
-}
-
-/* ============================================================================
-   GRADE BENTO DE 12 COLUNAS — VÁRIOS CARDS VIVOS LADO A LADO
-   ============================================================================ */
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -264,19 +143,16 @@
 .span-4  { grid-column: span 4; }
 
 /* Quando o usuário escolhe focar 1 categoria específica, oculta os outros cards e expande o focado */
-.bento-grid[data-focus]:not([data-focus="overview"]) > .bento-card:not([data-cat~="always"]) {
-  display: none;
-}
-.bento-grid[data-focus="rooms"]       > .bento-card[data-cat~="rooms"],
-.bento-grid[data-focus="energy"]      > .bento-card[data-cat~="energy"],
-.bento-grid[data-focus="automations"] > .bento-card[data-cat~="automations"],
-.bento-grid[data-focus="media"]       > .bento-card[data-cat~="media"],
-.bento-grid[data-focus="system"]      > .bento-card[data-cat~="system"] {
-  display: flex;
-  grid-column: span 6;
-}
-.bento-grid[data-focus="energy"] > .bento-card[data-cat~="energy"] {
-  grid-column: span 12;
+
+.bento-grid:not([data-focus="overview"]) > .bento-card { grid-column: span 12; }
+.bento-grid[data-focus="rooms"] > :not([data-cat~="rooms"]),
+.bento-grid[data-focus="energy"] > :not([data-cat~="energy"]),
+.bento-grid[data-focus="automations"] > :not([data-cat~="automations"]),
+.bento-grid[data-focus="media"] > :not([data-cat~="media"]),
+.bento-grid[data-focus="system"] > :not([data-cat~="system"]) { display: none; }
+@media (min-width: 1100px) {
+  .bento-grid[data-focus="media"] > .bento-card,
+  .bento-grid[data-focus="rooms"] > .span-4 { grid-column: span 6; }
 }
 
 /* Grade de dispositivos dentro do card principal */
@@ -309,29 +185,16 @@ body[data-role="morador"] [data-role-min="admin"] {
 /* ============================================================================
    RESPONSIVIDADE (Laptop ≤ 1240px, Tablet ≤ 960px, Mobile ≤ 768px)
    ============================================================================ */
-@media (max-width: 1240px) {
-  .quick-command-row {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 1300px) {
   .span-8 { grid-column: span 12; }
   .span-4 { grid-column: span 6; }
 }
-
-@media (max-width: 860px) {
-  .span-6,
-  .span-4,
-  .bento-grid[data-focus] > .bento-card {
-    grid-column: span 12 !important;
-  }
-}
-
-@media (max-width: 768px) {
-  .panel-topbar {
-    padding: max(var(--space-2), env(safe-area-inset-top)) max(var(--space-3), env(safe-area-inset-right)) var(--space-2) max(var(--space-3), env(safe-area-inset-left));
-  }
-  .panel-filters {
-    display: none;
-  }
+@media (max-width: 1050px) {
+  .app-shell { padding-left: 0; }
+  .sidebar { position: static; width: auto; padding: 12px var(--pad); flex-direction: row; justify-content: space-between; align-items: center; }
+  .identity { padding: 0; }
+  .side-footer { display: flex; margin: 0; padding: 0; border: none; flex-wrap: wrap; justify-content: end; }
+  .panel-filters { display: none; }
   .panel-workspace {
     padding: var(--space-3) max(var(--space-3), env(safe-area-inset-right)) calc(var(--mobile-nav-height) + var(--space-5) + env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
     gap: var(--space-3);
@@ -361,7 +224,8 @@ body[data-role="morador"] [data-role-min="admin"] {
     border-top: 1px solid var(--border-subtle);
     padding: 6px max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
     gap: 4px;
-    box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 -5px 22px rgb(109 45 241 / .14);
+    border-radius: 24px 24px 0 0;
   }
   .mobile-nav-btn {
     display: flex;
@@ -388,4 +252,71 @@ body[data-role="morador"] [data-role-min="admin"] {
   .device-grid {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 780px) {
+  .bento-grid[data-focus] > .bento-card { grid-column: span 12; }
+  .panel-topbar { flex-wrap: wrap; padding: 10px 12px 0; gap: 8px; }
+  .header-controls { justify-content: space-between; width: 100%; }
+  .app-shell { --pad: 12px; }
+  .daily { padding: 18px; max-width: 60%; }
+  .residence { min-height: 144px; }
+  .blueprint { width: 54%; right: -6%; }
+  .calendar { flex-direction: column; align-items: start; font-size: .8125rem; }
+  .identity h1 { font-size: 1rem; }
+  .op-banner-body { flex: auto; overflow-wrap: anywhere; }
+  .mobile-nav-btn { font-size: .625rem; }
+}
+
+/* A mesma árvore de controles mantém players, leituras e filtros ao alternar. */
+body:not(.so-controles) .controls-only { display: none; }
+.radio-controls { display: contents; }
+.so-controles :is(.sidebar, .mobile-nav, .command-shell, .residence, .op-banner, .scene-section, .panel-only),
+.so-controles #view-title,
+.so-controles .header-controls > :not(#btn-full, #btn-theme, #btn-screen),
+.so-controles #bento-grid > :not(.devices-panel, .audio-panel, .tv-panel),
+.so-controles #bento-grid :is(.disclosure, .device-tools, [data-som], #som-parar, #btn-letra, #letra-box, #btn-testar-roku, #roku-hint, #btn-quick-add-dev) {
+  display: none;
+}
+.so-controles .app-shell { padding: 0; }
+.so-controles :is(.panel-topbar, .panel-workspace) { max-width: 1540px; padding-inline: clamp(12px, 3vw, 48px); }
+.so-controles .panel-topbar {
+  position: sticky;
+  top: 0;
+  background: var(--bg-canvas);
+  padding-block: max(12px, env(safe-area-inset-top)) 12px;
+  z-index: 10;
+}
+.so-controles .header-controls { width: auto; }
+.so-controles .panel-workspace { padding-block: 4px max(24px, env(safe-area-inset-bottom)); }
+.so-controles #bento-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+.so-controles #bento-grid > :is(.devices-panel, .audio-panel, .tv-panel) {
+  display: flex;
+  grid-column: auto;
+  min-width: 0;
+}
+.so-controles #bento-grid > .devices-panel {
+  grid-column: 1 / -1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.so-controles .device-grid { grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr)); }
+.so-controles .devices-panel:has(#room-bar:empty, .room-toolbar[hidden]) > .card-head { display: none; }
+
+@media (min-width: 1180px) {
+  .so-controles #bento-grid:has(.device-card) { grid-template-columns: minmax(0, 1.45fr) repeat(2, minmax(0, 1fr)); }
+  .so-controles #bento-grid:has(.device-card) > .devices-panel { grid-column: auto; }
+}
+@media (max-width: 780px) {
+  body:not(.so-controles) .panel-topbar .command-shell { flex: 1; }
+  .so-controles #bento-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .so-controles .device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 359px) {
+  .so-controles .device-grid { grid-template-columns: 1fr; }
 }

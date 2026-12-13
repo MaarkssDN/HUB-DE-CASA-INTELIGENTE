@@ -1,7 +1,7 @@
 /* ============================================================================
    HUB DE CASA INTELIGENTE — COMPONENTES UI REUTILIZÁVEIS
    Diálogos acessíveis (sem confirm/prompt), Toasts com Desfazer,
-   Parser aritmético sem eval (CSP-safe) e utilitários de foco/acessibilidade.
+   Parser aritmético compatível com a CSP e utilitários de foco/acessibilidade.
    ============================================================================ */
 'use strict';
 

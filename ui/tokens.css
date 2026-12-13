@@ -1,12 +1,4 @@
-/* ============================================================================
-   HUB DE CASA INTELIGENTE — DESIGN TOKENS (PAINEL VIVO MULTI-CARDS)
-   Paleta rica, colorida por domínio, alto contraste WCAG 2.2 AA nos 2 temas.
-   Zero visual preto-e-branco monótono • Zero halos neon difusos • 1-Click Speed
-   ============================================================================ */
-
 :root {
-  color-scheme: dark;
-
   /* Tipografia */
   --font-sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -29,96 +21,64 @@
   --space-6: 24px;
 
   /* Geometria */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
+  --radius-xs: 12px;
+  --radius-sm: 18px;
+  --radius-md: 26px;
+  --radius-lg: 32px;
   --radius-pill: 999px;
 
-  /* =========================================================================
-     TEMA ESCURO — Azul Meia-Noite Profundo com Superfícies Vivas e Coloridas
-     ========================================================================= */
-  --bg-canvas: #0b1120;
-  --bg-topbar: #10192e;
-  --bg-surface: #141f38;
-  --bg-surface-2: #1c2b4a;
-  --bg-surface-hover: #24375e;
-  --bg-input: #0e1629;
-  --bg-overlay: rgba(7, 11, 22, 0.78);
+  color-scheme: dark;
+  --ink-pink: #ff90d4;
+  --ink-blue: #63dcff;
+  --ink-mint: #54f6cd;
+  --ink-violet: #cba2ff;
+  --orbit: #352464;
+  --orbit-edge: #985eff;
+  --neon-blue: #38dfff;
+  --neon-pink: #ff4aa9;
+  --neon-green: #4dffac;
+  --neon-yellow: #ffe02f;
+  --neon-purple: #b281ff;
+  --bg-canvas: #101114;
+  --bg-topbar: #16171b;
+  --bg-surface: #1a1c21;
+  --bg-surface-2: #23262d;
+  --bg-surface-hover: #2c3039;
+  --bg-input: #14161b;
+  --border-subtle: #30333b;
+  --border-strong: #484e5c;
+  --text-primary: #cfb5ff;
+  --text-secondary: #91d3ff;
+  --text-placeholder: #b09de4;
+  --btn-primary-bg: #4220ba;
+  --btn-primary-bg-hover: #361594;
+  --btn-primary-fg: #a0fff2;
+  --c-sky: #63dcff;
+  --c-sky-bg: #192c4d;
+  --c-sky-border: #3279a0;
+  --c-sky-fg: #321479;
+  --c-sky-tint: var(--bg-surface);
+  --c-amber: #ffdf44;
+  --c-amber-bg: #362c1d;
+  --c-amber-border: #997b20;
+  --c-amber-fg: #773313;
+  --c-amber-tint: var(--bg-surface);
+  --c-emerald: #4dffac;
+  --c-emerald-bg: #17332c;
+  --c-emerald-border: #21835d;
+  --c-emerald-fg: #084a43;
+  --c-emerald-tint: var(--bg-surface);
+  --c-danger: #ff7ba6;
+  --c-danger-bg: #3b2229;
+  --c-danger-border: #813f4c;
+  --c-danger-fg: #660c3d;
+  --c-danger-tint: var(--bg-surface);
 
-  --border-subtle: #253659;
-  --border-strong: #3a5282;
-
-  --text-primary: #eef4ff;
-  --text-secondary: #a8bbd9;
-  --text-placeholder: #8ca4c7;
-
-  /* Botão primário vibrante (Azul Oceano — nunca preto-e-branco!) */
-  --btn-primary-bg: #38bdf8;
-  --btn-primary-bg-hover: #7dd3fc;
-  --btn-primary-fg: #061826;
-
-  /* Cores vivas por domínio (contraste verificado ≥ 4.5:1) */
-  /* 1. Iluminação — Âmbar Solar */
-  --c-amber: #fbbf24;
-  --c-amber-bg: #262015;
-  --c-amber-tint: #1f1c1b;
-  --c-amber-border: #8a6214;
-  --c-amber-fg: #1c1204;
-
-  /* 2. Dispositivos — Azul Céu / Oceano */
-  --c-sky: #38bdf8;
-  --c-sky-bg: #10263f;
-  --c-sky-tint: #12213b;
-  --c-sky-border: #1e5b8c;
-  --c-sky-fg: #061826;
-
-  /* 3. Ambientes & Sensores — Esmeralda Viva */
-  --c-emerald: #34d399;
-  --c-emerald-bg: #0f2928;
-  --c-emerald-tint: #10242c;
-  --c-emerald-border: #1a6d56;
-  --c-emerald-fg: #041d15;
-
-  /* 4. Energia — Coral / Tangerina */
-  --c-coral: #fb923c;
-  --c-coral-bg: #2b1d1a;
-  --c-coral-tint: #221b22;
-  --c-coral-border: #8c481c;
-  --c-coral-fg: #210e03;
-
-  /* 5. Automações & IA — Violeta Índigo */
-  --c-violet: #a78bfa;
-  --c-violet-bg: #211b40;
-  --c-violet-tint: #1a1a38;
-  --c-violet-border: #553f9e;
-  --c-violet-fg: #140b2e;
-
-  /* 6. Mídia & TV — Rosa Framboesa */
-  --c-rose: #f472b6;
-  --c-rose-bg: #2d1831;
-  --c-rose-tint: #231830;
-  --c-rose-border: #8b3366;
-  --c-rose-fg: #260718;
-
-  /* 7. Falha / Alerta / Destrutivo */
-  --c-danger: #fb7185;
-  --c-danger-bg: #301624;
-  --c-danger-border: #992d44;
-  --c-danger-fg: #26060d;
-
-  /* Aliases semânticos */
-  --accent-light: var(--c-amber);
-  --accent-ok: var(--c-emerald);
-  --accent-info: var(--c-sky);
-  --accent-danger: var(--c-danger);
-  --focus-ring: #fbbf24;
-
-  /* Elevação real */
-  --shadow-sm: 0 2px 6px rgba(4, 8, 20, 0.34);
-  --shadow-md: 0 8px 24px rgba(4, 8, 20, 0.45);
-  --shadow-lg: 0 18px 44px rgba(4, 8, 20, 0.62);
-
+  --bg-overlay: rgb(5 8 14 / .72);
+  --shadow-sm: none;
+  --shadow-md: 0 8px 24px rgb(0 0 0 / .16);
+  --shadow-lg: 0 20px 54px rgb(0 0 0 / .24);
+  --focus-ring: var(--c-sky);
   /* Movimento */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 140ms;
@@ -126,103 +86,76 @@
   --mobile-nav-height: 66px;
 }
 
-/* ============================================================================
-   TEMA CLARO — Luminoso, Vibrante e Colorido (Azul-Gelo + Cards Vivos)
-   ============================================================================ */
 html[data-theme="light"] {
   color-scheme: light;
-
-  --bg-canvas: #eaf0f8;
-  --bg-topbar: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-surface-2: #edf3fb;
-  --bg-surface-hover: #dfe9f7;
-  --bg-input: #f7faff;
-  --bg-overlay: rgba(15, 25, 48, 0.56);
-
-  --border-subtle: #d0dcf0;
-  --border-strong: #9ab2d9;
-
-  --text-primary: #0f1b33;
-  --text-secondary: #3d5275;
-  --text-placeholder: #50668a;
-
-  --btn-primary-bg: #0369a1;
-  --btn-primary-bg-hover: #075985;
-  --btn-primary-fg: #ffffff;
-
-  --c-amber: #b45309;
-  --c-amber-bg: #fef3c7;
-  --c-amber-tint: #fffbeb;
-  --c-amber-border: #f59e0b;
-  --c-amber-fg: #ffffff;
-
-  --c-sky: #0369a1;
-  --c-sky-bg: #e0f2fe;
-  --c-sky-tint: #f0f9ff;
-  --c-sky-border: #38bdf8;
-  --c-sky-fg: #ffffff;
-
-  --c-emerald: #047857;
-  --c-emerald-bg: #d1fae5;
-  --c-emerald-tint: #ecfdf5;
-  --c-emerald-border: #34d399;
-  --c-emerald-fg: #ffffff;
-
-  --c-coral: #c2410c;
-  --c-coral-bg: #ffedd5;
-  --c-coral-tint: #fff7ed;
-  --c-coral-border: #fb923c;
-  --c-coral-fg: #ffffff;
-
-  --c-violet: #6d28d9;
-  --c-violet-bg: #ede9fe;
-  --c-violet-tint: #f5f3ff;
-  --c-violet-border: #a78bfa;
-  --c-violet-fg: #ffffff;
-
-  --c-rose: #be185d;
-  --c-rose-bg: #fce7f3;
-  --c-rose-tint: #fdf2f8;
-  --c-rose-border: #f472b6;
-  --c-rose-fg: #ffffff;
-
-  --c-danger: #be123c;
-  --c-danger-bg: #ffe4e6;
-  --c-danger-border: #fb7185;
-  --c-danger-fg: #ffffff;
-
-  --focus-ring: #0369a1;
-
-  --shadow-sm: 0 2px 8px rgba(15, 30, 65, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 30, 65, 0.11);
-  --shadow-lg: 0 18px 42px rgba(15, 30, 65, 0.18);
+  --ink-pink: #ac1268;
+  --ink-blue: #124dbe;
+  --ink-mint: #006956;
+  --ink-violet: #5a1acf;
+  --orbit: #f1e6ff;
+  --orbit-edge: #b281ff;
+  --neon-blue: #00ceff;
+  --neon-pink: #ff3695;
+  --neon-green: #00e791;
+  --neon-yellow: #ffe035;
+  --neon-purple: #9554ff;
+  --bg-canvas: #fff3d8;
+  --bg-topbar: #fff9e9;
+  --bg-surface: #fffcf2;
+  --bg-surface-2: #fff1d0;
+  --bg-surface-hover: #ffdfa8;
+  --bg-input: #fff9ed;
+  --border-subtle: #e1cca2;
+  --border-strong: #ac9364;
+  --text-primary: #4722ad;
+  --text-secondary: #55418d;
+  --text-placeholder: #675093;
+  --btn-primary-bg: #5020d6;
+  --btn-primary-bg-hover: #4110c0;
+  --btn-primary-fg: #a0fff2;
+  --c-sky: #4320a6;
+  --c-sky-bg: #eee5ff;
+  --c-sky-border: #b399fa;
+  --c-sky-fg: #a0fff2;
+  --c-sky-tint: var(--bg-surface);
+  --c-amber: #823806;
+  --c-amber-bg: #fff59e;
+  --c-amber-border: #ffcb2e;
+  --c-amber-fg: #ffef93;
+  --c-amber-tint: var(--bg-surface);
+  --c-emerald: #005c41;
+  --c-emerald-bg: #c8ffe5;
+  --c-emerald-border: #38db9c;
+  --c-emerald-fg: #deff88;
+  --c-emerald-tint: var(--bg-surface);
+  --c-danger: #a31151;
+  --c-danger-bg: #ffe0ee;
+  --c-danger-border: #ff87bb;
+  --c-danger-fg: #ffe494;
+  --c-danger-tint: var(--bg-surface);
 }
 
-/* ============================================================================
-   ALTO CONTRASTE — Escuro e Claro (≥ 7:1 mantendo cores vivas legíveis)
-   ============================================================================ */
 body.alto-contraste {
   --bg-canvas: #000000;
   --bg-topbar: #080808;
   --bg-surface: #0a0a0a;
   --bg-surface-2: #171717;
-  --bg-surface-hover: #262626;
+  --bg-surface-hover: #282046;
   --bg-input: #000000;
   --border-subtle: #ffffff;
   --border-strong: #ffffff;
-  --text-primary: #ffffff;
-  --text-secondary: #e8e8e8;
-  --text-placeholder: #d6d6d6;
+  --text-primary: #a0fff2;
+  --text-secondary: #80eaff;
+  --text-placeholder: #dba6ff;
   --btn-primary-bg: #66d9ff;
-  --btn-primary-fg: #000000;
-  --c-amber: #ffd24d; --c-amber-bg: #291d00; --c-amber-tint: #171200; --c-amber-border: #ffd24d; --c-amber-fg: #000000;
-  --c-sky: #66d9ff; --c-sky-bg: #002130; --c-sky-tint: #001520; --c-sky-border: #66d9ff; --c-sky-fg: #000000;
-  --c-emerald: #52f2a8; --c-emerald-bg: #002615; --c-emerald-tint: #00170d; --c-emerald-border: #52f2a8; --c-emerald-fg: #000000;
-  --c-coral: #ffaa66; --c-coral-bg: #2b1200; --c-coral-tint: #1a0b00; --c-coral-border: #ffaa66; --c-coral-fg: #000000;
-  --c-violet: #c7b3ff; --c-violet-bg: #1d103b; --c-violet-tint: #120926; --c-violet-border: #c7b3ff; --c-violet-fg: #000000;
-  --c-rose: #ff99cc; --c-rose-bg: #2e091e; --c-rose-tint: #1d0513; --c-rose-border: #ff99cc; --c-rose-fg: #000000;
-  --c-danger: #ff8095; --c-danger-bg: #30060f; --c-danger-border: #ff8095; --c-danger-fg: #000000;
+  --btn-primary-fg: #240b62;
+  --c-amber: #ffd24d; --c-amber-bg: #291d00; --c-amber-tint: #171200; --c-amber-border: #ffd24d; --c-amber-fg: #240b62;
+  --c-sky: #66d9ff; --c-sky-bg: #002130; --c-sky-tint: #001520; --c-sky-border: #66d9ff; --c-sky-fg: #240b62;
+  --c-emerald: #52f2a8; --c-emerald-bg: #002615; --c-emerald-tint: #00170d; --c-emerald-border: #52f2a8; --c-emerald-fg: #240b62;
+  --c-coral: #ffaa66; --c-coral-bg: #2b1200; --c-coral-tint: #1a0b00; --c-coral-border: #ffaa66; --c-coral-fg: #240b62;
+  --c-violet: #c7b3ff; --c-violet-bg: #1d103b; --c-violet-tint: #120926; --c-violet-border: #c7b3ff; --c-violet-fg: #240b62;
+  --c-rose: #ff99cc; --c-rose-bg: #2e091e; --c-rose-tint: #1d0513; --c-rose-border: #ff99cc; --c-rose-fg: #240b62;
+  --c-danger: #ff8095; --c-danger-bg: #30060f; --c-danger-border: #ff8095; --c-danger-fg: #240b62;
   --focus-ring: #ffd24d;
 }
 
@@ -235,18 +168,18 @@ html[data-theme="light"] body.alto-contraste {
   --bg-input: #ffffff;
   --border-subtle: #000000;
   --border-strong: #000000;
-  --text-primary: #000000;
-  --text-secondary: #141414;
-  --text-placeholder: #262626;
+  --text-primary: #240b62;
+  --text-secondary: #302085;
+  --text-placeholder: #402470;
   --btn-primary-bg: #004475;
-  --btn-primary-fg: #ffffff;
-  --c-amber: #7a3e00; --c-amber-bg: #fff5d6; --c-amber-tint: #fffaf0; --c-amber-border: #7a3e00; --c-amber-fg: #ffffff;
-  --c-sky: #004475; --c-sky-bg: #e0f2ff; --c-sky-tint: #f2f9ff; --c-sky-border: #004475; --c-sky-fg: #ffffff;
-  --c-emerald: #005734; --c-emerald-bg: #dffae8; --c-emerald-tint: #f0fcf5; --c-emerald-border: #005734; --c-emerald-fg: #ffffff;
-  --c-coral: #8c2700; --c-coral-bg: #ffe8db; --c-coral-tint: #fff4ed; --c-coral-border: #8c2700; --c-coral-fg: #ffffff;
-  --c-violet: #49129c; --c-violet-bg: #ede5ff; --c-violet-tint: #f7f3ff; --c-violet-border: #49129c; --c-violet-fg: #ffffff;
-  --c-rose: #8a0040; --c-rose-bg: #ffe3f0; --c-rose-tint: #fff2f8; --c-rose-border: #8a0040; --c-rose-fg: #ffffff;
-  --c-danger: #990024; --c-danger-bg: #ffe3e9; --c-danger-border: #990024; --c-danger-fg: #ffffff;
+  --btn-primary-fg: #a0fff2;
+  --c-amber: #7a3e00; --c-amber-bg: #fff5d6; --c-amber-tint: #fffaf0; --c-amber-border: #7a3e00; --c-amber-fg: #ffef93;
+  --c-sky: #004475; --c-sky-bg: #e0f2ff; --c-sky-tint: #f2f9ff; --c-sky-border: #004475; --c-sky-fg: #a0fff2;
+  --c-emerald: #005734; --c-emerald-bg: #dffae8; --c-emerald-tint: #f0fcf5; --c-emerald-border: #005734; --c-emerald-fg: #deff88;
+  --c-coral: #8c2700; --c-coral-bg: #ffe8db; --c-coral-tint: #fff4ed; --c-coral-border: #8c2700; --c-coral-fg: #a0fff2;
+  --c-violet: #49129c; --c-violet-bg: #ede5ff; --c-violet-tint: #f7f3ff; --c-violet-border: #49129c; --c-violet-fg: #a0fff2;
+  --c-rose: #8a0040; --c-rose-bg: #ffe3f0; --c-rose-tint: #fff2f8; --c-rose-border: #8a0040; --c-rose-fg: #a0fff2;
+  --c-danger: #990024; --c-danger-bg: #ffe3e9; --c-danger-border: #990024; --c-danger-fg: #ffe494;
   --focus-ring: #004475;
 }
 
@@ -298,4 +231,22 @@ code, pre, .mono { font-family: var(--font-mono); }
     transition-duration: 120ms !important;
   }
   .mic-btn.listening::after { animation: none !important; }
+}
+
+body {
+  --c-violet: var(--c-sky);
+  --c-violet-bg: var(--c-sky-bg);
+  --c-violet-border: var(--c-sky-border);
+  --c-violet-fg: var(--c-sky-fg);
+  --c-violet-tint: var(--c-sky-tint);
+  --c-rose: var(--c-sky);
+  --c-rose-bg: var(--c-sky-bg);
+  --c-rose-border: var(--c-sky-border);
+  --c-rose-fg: var(--c-sky-fg);
+  --c-rose-tint: var(--c-sky-tint);
+  --c-coral: var(--c-sky);
+  --c-coral-bg: var(--c-sky-bg);
+  --c-coral-border: var(--c-sky-border);
+  --c-coral-fg: var(--c-sky-fg);
+  --c-coral-tint: var(--c-sky-tint);
 }

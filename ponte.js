@@ -1212,7 +1212,7 @@ const manifesto = () => JSON.stringify({
 });
 
 const SERVICE_WORKER = `
-const CACHE = 'hub-v4';
+const CACHE = 'hub-v7';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([
     '/', '/manifest.webmanifest', '/icone.png',

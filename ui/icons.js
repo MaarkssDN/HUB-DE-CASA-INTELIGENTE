@@ -6,6 +6,7 @@
 
 window.HubIcons = (function () {
   const PATHS = {
+    tiles: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/>',
     bulb: '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.8 10.6c.7.6 1.3 1.4 1.4 2.4h4.8c.1-1 .7-1.8 1.4-2.4A6 6 0 0 0 12 3z"/>',
     bolt: '<path d="M13 2 4.5 13H12l-1 9 8.5-11H12l1-9z"/>',
@@ -68,17 +69,26 @@ window.HubIcons = (function () {
     return '<svg class="' + classes + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
   }
 
-  function forDevice(dev) {
+  function tipoDispositivo(dev) {
     const nome = String((dev && dev.nome) || '').toLowerCase();
     const ic = String((dev && dev.icone) || '').trim();
-    if (/luz|lâmpada|lampada|abajur|lustre|fita|led|spot|ilumina/i.test(nome) || ic === '💡' || ic === 'bulb') return svg('bulb');
-    if (/tv|roku|televis|projetor|cinema/i.test(nome) || ic === '📺' || ic === 'tv') return svg('tv');
-    if (/ar|clima|ventil|aquec|umidif/i.test(nome) || ic === '❄️' || ic === 'wind') return svg('wind');
-    if (/fechadura|porta|portão|portao|tranca|lock/i.test(nome) || ic === '🔒' || ic === 'lock') return svg('lock');
-    if (/câmera|camera|campainha/i.test(nome) || ic === '📷' || ic === 'camera') return svg('camera');
-    if (/irriga|jardim|água|agua|bomba/i.test(nome) || ic === '💧' || ic === 'droplet') return svg('droplet');
-    if (/som|música|musica|caixa|speaker/i.test(nome) || ic === '🎵' || ic === 'music') return svg('music');
-    return svg('plug');
+    if (/luz|lâmpada|lampada|abajur|lustre|fita|led|spot|ilumina/i.test(nome) || ic === '💡' || ic === 'bulb') return 'bulb';
+    if (/tv|roku|televis|projetor|cinema/i.test(nome) || ic === '📺' || ic === 'tv') return 'tv';
+    if (/\bar\b|clima|ventil|aquec|umidif/i.test(nome) || ic === '❄️' || ic === 'wind') return 'wind';
+    if (/fechadura|porta|portão|portao|tranca|lock/i.test(nome) || ic === '🔒' || ic === 'lock') return 'lock';
+    if (/câmera|camera|campainha/i.test(nome) || ic === '📷' || ic === 'camera') return 'camera';
+    if (/irriga|jardim|água|agua|bomba/i.test(nome) || ic === '💧' || ic === 'droplet') return 'droplet';
+    if (/som|música|musica|caixa|speaker/i.test(nome) || ic === '🎵' || ic === 'music') return 'music';
+    return 'plug';
+  }
+
+  function forDevice(dev) {
+    return svg(tipoDispositivo(dev));
+  }
+
+  function emojiDispositivo(dev) {
+    const emoji = { bulb: '💡', tv: '📺', wind: '❄️', lock: '🔒', camera: '📷', droplet: '💧', music: '🎵', plug: '🔌' };
+    return emoji[tipoDispositivo(dev)];
   }
 
   function isLightingDevice(dev) {
@@ -87,5 +97,5 @@ window.HubIcons = (function () {
     return /luz|lâmpada|lampada|abajur|lustre|fita|led|spot|ilumina|pendente|arandela|bulb|💡/.test(txt);
   }
 
-  return { svg, forDevice, isLightingDevice };
+  return { svg, forDevice, emojiDispositivo, isLightingDevice };
 })();
