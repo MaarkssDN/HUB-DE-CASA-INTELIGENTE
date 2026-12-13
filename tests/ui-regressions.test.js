@@ -93,7 +93,7 @@ test('UI: navegação equivalente no desktop e no celular, com áreas restritas'
 test('UI Ponte: módulos em cache no service worker', () => {
   const ponteSrc = fs.readFileSync(path.join(RAIZ, 'ponte.js'), 'utf8');
   assert.ok(ponteSrc.includes("rota.startsWith('/ui/')"));
-  assert.ok(ponteSrc.includes('hub-v7'));
+  assert.ok(ponteSrc.includes('hub-v8'));
   for (const [, asset] of INDEX_HTML.matchAll(/(?:href|src)="(ui\/[^"]+)"/g)) {
     assert.ok(ponteSrc.includes("'/" + asset + "'"), asset);
   }

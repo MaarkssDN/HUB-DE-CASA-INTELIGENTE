@@ -534,10 +534,121 @@
     return '';
   }
 
+  /* A prévia é uma escolha do usuário, nunca uma leitura da lâmpada. */
+  const painelLuz = $('#light-modal');
+  const faixaLuz = $('#light-range');
+  const seletorCor = $('#light-picker');
+  const aplicarLuz = $('#light-apply');
+  const ultimosAjustes = new Map();
+  let edicaoLuz = null;
+  const coresLuz = [
+    ['Vermelho', '#ff1933'], ['Laranja', '#ff7614'], ['Amarelo', '#ffd500'], ['Verde', '#00ed72'],
+    ['Turquesa', '#00ddeb'], ['Azul', '#265aff'], ['Violeta', '#933cff'], ['Rosa', '#ff299c'],
+    ['Branco quente', '#ffbd76'], ['Branco neutro', '#ffffff'], ['Branco frio', '#b9ddff'], ['Lavanda', '#dbaaff']
+  ];
+
+  function atualizarPreviaLuz() {
+    $('#light-percent').textContent = faixaLuz.value + '%';
+    faixaLuz.setAttribute('aria-valuetext', faixaLuz.value + '%');
+    painelLuz.querySelectorAll('[data-level]').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.level === faixaLuz.value)));
+    painelLuz.querySelectorAll('[data-color]').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.color === seletorCor.value)));
+  }
+
+  for (const [nome, cor] of coresLuz) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', nome);
+    b.title = nome;
+    b.dataset.color = cor;
+    b.style.setProperty('--amostra', cor);
+    b.addEventListener('click', () => { seletorCor.value = cor; atualizarPreviaLuz(); });
+    $('#light-swatches').append(b);
+  }
+  painelLuz.querySelectorAll('[data-level]').forEach(b => b.addEventListener('click', () => {
+    faixaLuz.value = b.dataset.level;
+    atualizarPreviaLuz();
+  }));
+  faixaLuz.addEventListener('input', atualizarPreviaLuz);
+  seletorCor.addEventListener('input', atualizarPreviaLuz);
+
+  function abrirAjusteLuz(dev, tipo) {
+    edicaoLuz = { nome: dev.nome, tipo };
+    const brilho = tipo === 'brilho';
+    const anterior = ultimosAjustes.get(dev.nome);
+    $('#light-title').textContent = (brilho ? '☀️ Brilho · ' : '🌈 Cor · ') + dev.nome;
+    $('#light-brightness').hidden = !brilho;
+    $('#light-color').hidden = brilho;
+    faixaLuz.value = anterior?.brilho ?? 60;
+    seletorCor.value = anterior?.cor ?? '#933cff';
+    atualizarPreviaLuz();
+    $('#light-note').textContent = 'Aplicar acende a luz com o ajuste escolhido.';
+    aplicarLuz.disabled = false;
+    aplicarLuz.textContent = 'Aplicar';
+    openModal(painelLuz, brilho ? faixaLuz : $('#light-close'));
+  }
+
+  function fecharAjusteLuz() {
+    edicaoLuz = null;
+    closeModal(painelLuz);
+  }
+  painelLuz._onCancel = fecharAjusteLuz;
+  $('#light-close').addEventListener('click', fecharAjusteLuz);
+  $('#light-cancel').addEventListener('click', fecharAjusteLuz);
+  painelLuz.addEventListener('click', e => { if (e.target === painelLuz) fecharAjusteLuz(); });
+
+  aplicarLuz.addEventListener('click', async () => {
+    const edicao = edicaoLuz;
+    const { nome, tipo } = edicao;
+    const valor = tipo === 'brilho' ? Number(faixaLuz.value) : seletorCor.value;
+    aplicarLuz.disabled = true;
+    aplicarLuz.textContent = 'Enviando…';
+    try {
+      const resposta = await Adaptadores.ponteComando({ dispositivo: nome, acao: 'luz', [tipo]: valor });
+      ultimosAjustes.set(nome, { ...ultimosAjustes.get(nome), [tipo]: valor });
+      if (typeof resposta.ligado === 'boolean') estados[nome] = { ligado: resposta.ligado, confirmado: resposta.confirmado };
+      if (edicao === edicaoLuz) fecharAjusteLuz();
+      desenharDispositivos();
+      const resumo = nome + ' · ' + (tipo === 'brilho' ? 'brilho ' + valor + '%' : 'cor ' + valor);
+      registrar(resumo + ' · enviado sem confirmação');
+      toast(resumo + ' · enviado sem confirmação');
+    } catch (erro) {
+      if (edicao !== edicaoLuz) { toast(erro.message, 'err'); return; }
+      $('#light-note').textContent = erro.message;
+      aplicarLuz.disabled = false;
+      aplicarLuz.textContent = 'Aplicar';
+    }
+  });
+
+  function adicionarAjustesLuz(alvo, dev) {
+    if (!CFG.bridge || !Icons.isLightingDevice(dev)) return;
+    const via = normalizarVia(dev.via);
+    const suporta = via === 'hue' || via === 'zigbee2mqtt' ||
+      (via === 'home-assistant' && /^light\./.test(dev.entityId)) ||
+      (via === 'esphome' && dev.tipoEntidade === 'light');
+    if (!suporta) return;
+    const grupo = document.createElement('div');
+    grupo.className = 'light-actions';
+    for (const [tipo, rotulo, emoji] of [['brilho', 'Brilho', '☀️'], ['cor', 'Cor', '🌈']]) {
+      if (Array.isArray(dev.ajustesLuz) && !dev.ajustesLuz.includes(tipo)) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.light = tipo;
+      b.setAttribute('aria-label', rotulo + ' de ' + dev.nome);
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.innerHTML = '<span aria-hidden="true">' + emoji + '</span>' + rotulo;
+      b.addEventListener('click', () => abrirAjusteLuz(dev, tipo));
+      grupo.append(b);
+    }
+    if (grupo.childElementCount) alvo.append(grupo);
+  }
+
   function criarCardDispositivo(dev, i) {
     const card = document.createElement('article');
     card.className = 'device-card';
     card.dataset.devName = dev.nome;
+    card.dataset.ajustes = JSON.stringify([dev.via, dev.ajustesLuz, dev.entityId, dev.tipoEntidade]);
     card.dataset.i = String(i);
     card.innerHTML =
       '<div class="device-card-inner">' +
@@ -562,6 +673,7 @@
         '</div>' +
       '</div>';
 
+    adicionarAjustesLuz(card.querySelector('.device-card-inner'), dev);
     card.querySelector('.device-main-btn').addEventListener('click', () => {
       const idx = Number(card.dataset.i);
       const alvoDev = CFG.devices[idx];
@@ -706,7 +818,8 @@
 
     const existing = [...alvo.querySelectorAll('.device-card')];
     const sameOrder = !forcarReconstrucao && existing.length === filtrados.length &&
-      existing.every((el, idx) => el.dataset.devName === filtrados[idx].nome);
+      existing.every((el, idx) => el.dataset.devName === filtrados[idx].nome &&
+        el.dataset.ajustes === JSON.stringify([filtrados[idx].via, filtrados[idx].ajustesLuz, filtrados[idx].entityId, filtrados[idx].tipoEntidade]));
 
     if (sameOrder) {
       filtrados.forEach((dev, idx) => {
@@ -767,8 +880,9 @@
               '<button type="button" class="btn compact' + (e.ligado === true ? ' amber' : '') + '" data-l="on">Acender</button>' +
               '<button type="button" class="btn compact" data-l="off">Apagar</button>' +
             '</div>';
-          row.querySelector('[data-l="on"]').addEventListener('click', () => alternar(i, true));
-          row.querySelector('[data-l="off"]').addEventListener('click', () => alternar(i, false));
+          row.querySelector('[data-l="on"]').addEventListener('click', () => alternar(i, true).catch(() => {}));
+          row.querySelector('[data-l="off"]').addEventListener('click', () => alternar(i, false).catch(() => {}));
+          adicionarAjustesLuz(row, dev);
           luzesList.append(row);
         }
       }

@@ -7,7 +7,7 @@
 #       e não recebe mais pacotes.
 #    2. Instale também o Termux:Boot (F-Droid) se quiser que o hub suba sozinho
 #       quando o celular ligar.
-#    3. Ponha ponte.js, google-home.js e hub_inteligente.html na mesma pasta
+#    3. Mantenha os arquivos do projeto e as pastas src/ e ui/ juntos.
 #       deste script e rode:  bash instalar-android.sh
 # =============================================================================
 set -e
@@ -38,10 +38,14 @@ for arquivo in ponte.js google-home.js hub_inteligente.html index.html; do
     exit 1
   fi
 done
-if [ -d "$ORIGEM/src" ]; then
-  cp -r "$ORIGEM/src" "$DESTINO/"
-  echo "  copiado: src/ (integrações)"
-fi
+for pasta in src ui; do
+  if [ ! -d "$ORIGEM/$pasta" ]; then
+    echo "  ERRO: falta a pasta $pasta/ em $ORIGEM" >&2
+    exit 1
+  fi
+  cp -r "$ORIGEM/$pasta" "$DESTINO/"
+  echo "  copiado: $pasta/"
+done
 
 # --- 3. Primeira execução para gerar a configuração --------------------------
 cd "$DESTINO"

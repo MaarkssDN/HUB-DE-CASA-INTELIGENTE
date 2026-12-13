@@ -14,6 +14,7 @@ WORKDIR /app
 # tokens ou arquivos de estado — eles vivem no volume /dados.
 COPY package.json server.js ponte.js google-home.js ./
 COPY src ./src
+COPY ui ./ui
 COPY index.html hub_inteligente.html icone.png ./
 
 # A ponte grava configuração e estado em arquivos JSON ao lado do código.

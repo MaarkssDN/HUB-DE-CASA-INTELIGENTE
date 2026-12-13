@@ -16,6 +16,14 @@ responde, o hub mostra isso; nunca finge sucesso.
 - **Spotify** (OAuth PKCE + player), **Google Home** (cloud-to-cloud),
   **Gemini** opcional para linguagem natural, com fallback local honesto
 
+## Brilho e cor das luzes
+
+Em **Dispositivos**, **Iluminação** ou **Só controles**, use **Brilho** para escolher de 1% a 100% ou **Cor** para selecionar uma amostra ou cor personalizada. **Aplicar** acende a lâmpada com o ajuste. A prévia reutiliza a última escolha desta sessão. Para apagar, use **Desligar**.
+
+O dispositivo precisa estar cadastrado na ponte. Os ajustes funcionam com entidades `light.` do Home Assistant, Philips Hue, ESPHome com `"tipoEntidade": "light"` e lâmpadas Zigbee2MQTT. Para identificar uma lâmpada Zigbee2MQTT sem indicação no nome, use também `"tipoEntidade": "light"`. O modelo precisa aceitar o comando escolhido.
+
+Em `ponte.config.json`, use `"ajustesLuz": ["brilho"]` no dispositivo que permite apenas regular intensidade. Use `"ajustesLuz": []` para exibir apenas ligar e desligar. Sem esse campo, a ponte oferece brilho e cor nas integrações de iluminação acima.
+
 ## Como rodar
 
 Requer Node.js 18+. Nenhuma dependência para instalar.

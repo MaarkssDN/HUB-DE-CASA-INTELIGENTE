@@ -72,7 +72,7 @@ window.HubIcons = (function () {
   function tipoDispositivo(dev) {
     const nome = String((dev && dev.nome) || '').toLowerCase();
     const ic = String((dev && dev.icone) || '').trim();
-    if (/luz|lâmpada|lampada|abajur|lustre|fita|led|spot|ilumina/i.test(nome) || ic === '💡' || ic === 'bulb') return 'bulb';
+    if (isLightingDevice(dev)) return 'bulb';
     if (/tv|roku|televis|projetor|cinema/i.test(nome) || ic === '📺' || ic === 'tv') return 'tv';
     if (/\bar\b|clima|ventil|aquec|umidif/i.test(nome) || ic === '❄️' || ic === 'wind') return 'wind';
     if (/fechadura|porta|portão|portao|tranca|lock/i.test(nome) || ic === '🔒' || ic === 'lock') return 'lock';
@@ -93,6 +93,7 @@ window.HubIcons = (function () {
 
   function isLightingDevice(dev) {
     if (!dev) return false;
+    if (dev.via === 'hue' || dev.tipoEntidade === 'light' || /^light\./.test(dev.entityId) || dev.ajustesLuz?.length) return true;
     const txt = String((dev.nome || '') + ' ' + (dev.tipo || '') + ' ' + (dev.icone || '')).toLowerCase();
     return /luz|lâmpada|lampada|abajur|lustre|fita|led|spot|ilumina|pendente|arandela|bulb|💡/.test(txt);
   }

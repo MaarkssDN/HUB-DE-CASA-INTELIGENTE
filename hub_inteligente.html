@@ -859,6 +859,39 @@
 </div>
 
 <!-- MODAL: GUIA DE COMANDOS E ATALHOS (?) -->
+<div class="modal-backdrop" id="light-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="light-title">
+  <div class="modal-sheet is-narrow">
+    <div class="modal-header">
+      <h2 id="light-title"></h2>
+      <button type="button" class="icon-btn" id="light-close" aria-label="Fechar"><span data-ico="close"></span></button>
+    </div>
+    <div class="modal-body">
+      <div id="light-brightness">
+        <div class="card-head">
+          <label for="light-range">Intensidade</label>
+          <output id="light-percent" for="light-range"></output>
+        </div>
+        <input id="light-range" type="range" min="1" max="100" step="1">
+        <div class="light-levels">
+          <button type="button" class="btn" data-level="10">10%</button>
+          <button type="button" class="btn" data-level="30">30%</button>
+          <button type="button" class="btn" data-level="60">60%</button>
+          <button type="button" class="btn" data-level="100">100%</button>
+        </div>
+      </div>
+      <div id="light-color">
+        <div id="light-swatches" role="group" aria-label="Cores rápidas"></div>
+        <label class="light-custom">Cor personalizada <input type="color" id="light-picker"></label>
+      </div>
+      <p class="hint" id="light-note" role="status">Aplicar acende a luz com o ajuste escolhido.</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn ghost" id="light-cancel">Cancelar</button>
+      <button type="button" class="btn primary" id="light-apply">Aplicar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="screen-modal" role="dialog" aria-modal="true" aria-labelledby="screen-title" aria-hidden="true">
   <div class="modal-sheet is-narrow">
     <div class="modal-header">

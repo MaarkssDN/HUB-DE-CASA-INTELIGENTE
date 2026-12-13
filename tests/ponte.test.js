@@ -11,6 +11,7 @@ const http = require('node:http');
 const { spawn } = require('node:child_process');
 
 const RAIZ = path.join(__dirname, '..');
+const chamadasLuz = [];
 let pasta, processo, base, hits, alvo, haHits, haServidor;
 const TOKEN = 'token-de-teste-1234567890';
 
@@ -24,6 +25,15 @@ before(async () => {
   haServidor = http.createServer((req, res) => {
     haHits.push(req.method + ' ' + req.url);
     res.setHeader('Content-Type', 'application/json');
+    if (req.url === '/api/states/light.escritorio') {
+      return res.end(JSON.stringify({ state: 'on', attributes: { supported_color_modes: ['rgb'] } }));
+    }
+    if (req.url === '/api/services/light/turn_on') {
+      let corpo = '';
+      req.on('data', chunk => { corpo += chunk; });
+      req.on('end', () => { chamadasLuz.push(JSON.parse(corpo)); res.end('[]'); });
+      return;
+    }
     if (req.url.startsWith('/api/states/')) return res.end(JSON.stringify({ entity_id: 'lock.porta', state: 'locked', attributes: {} }));
     res.end('[]');
   });
@@ -41,7 +51,8 @@ before(async () => {
     dispositivos: [
       { nome: 'Luz da sala', local: 'Sala', via: 'url',
         on: `http://127.0.0.1:${portaAlvo}/on`, off: `http://127.0.0.1:${portaAlvo}/off` },
-      { nome: 'Fechadura', local: 'Entrada', via: 'home-assistant', entityId: 'lock.porta' }
+      { nome: 'Fechadura', local: 'Entrada', via: 'home-assistant', entityId: 'lock.porta' },
+      { nome: 'Escritório', via: 'home-assistant', entityId: 'light.escritorio' }
     ],
     homeAssistant: { baseUrl: `http://127.0.0.1:${portaHa}`, token: 'ha-token-teste' },
     cenas: { 'Boa noite': [{ tudo: 'off' }] },
@@ -159,7 +170,7 @@ test('backup exige admin e restaura', async () => {
   assert.equal(negado.status, 403);
   const r = await fetch(base + '/api/backup', { headers: auth() });
   const backup = await r.json();
-  assert.equal(backup.config.dispositivos.length, 2);
+  assert.equal(backup.config.dispositivos.length, 3);
   const rr = await fetch(base + '/api/backup/restaurar', { method: 'POST', headers: auth(),
     body: JSON.stringify(backup) });
   assert.equal(rr.status, 200);
@@ -227,4 +238,23 @@ test('automações aceitam esquema horario e solar com acao=dispositivo e estado
   const d = await r.json();
   assert.equal(d.ok, true);
   assert.equal(d.automacoes.length, 2);
+});
+
+test('Ajuste de luz usa apenas parâmetros válidos e não presume confirmação de cor', async () => {
+  const enviar = (campos, token = TOKEN) => fetch(base + '/api/comando', {
+    method: 'POST', headers: auth(token),
+    body: JSON.stringify({ dispositivo: 'Escritório', acao: 'luz', ...campos })
+  });
+  chamadasLuz.length = 0;
+  const antes = hits.length;
+  assert.equal((await enviar({ brilho: 60 }, 'visitante-123')).status, 403);
+  assert.equal((await enviar({ dispositivo: 'Luz da sala', cor: '#0088ff' })).status, 400);
+  assert.equal(hits.length, antes);
+  for (const invalido of [{}, { brilho: 0 }, { brilho: 101 }, { brilho: 4.5 }, { cor: 'azul' }, { cor: '#000000' }])
+    assert.equal((await enviar(invalido)).status, 400);
+  assert.equal(chamadasLuz.length, 0);
+  const resp = await enviar({ brilho: 45, cor: '#0088FF', entity_id: 'light.outra' });
+  assert.equal(resp.status, 200);
+  assert.equal((await resp.json()).confirmado, false);
+  assert.deepEqual(chamadasLuz, [{ entity_id: 'light.escritorio', brightness_pct: 45, rgb_color: [0, 136, 255] }]);
 });

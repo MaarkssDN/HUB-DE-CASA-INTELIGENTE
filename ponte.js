@@ -297,11 +297,13 @@ setInterval(async () => {
   }
 }, 30000);
 
+const { recursosLuz, parametrosLuz } = require('./src/iluminacao');
 const CAMPOS_PUBLICOS = ['nome','local','icone','cor','via','entityId','topico','nomeZigbee','luzId','entidadeId','tipoEntidade','canal','favorito'];
 function dispositivosPublicos(){
   return (cfg.dispositivos || []).map(d => {
     const o = {};
     for (const c of CAMPOS_PUBLICOS) if (d[c] !== undefined) o[c] = d[c];
+    o.ajustesLuz = recursosLuz(d);
     o.estadoConhecido = Object.prototype.hasOwnProperty.call(estado, d.nome);
     return o;
   });
@@ -509,7 +511,7 @@ async function iniciarSensoresMqtt(){
   }
 }
 
-async function executar(dev, ligar){
+async function executar(dev, ligar, ajustes = {}){
   switch (dev.via){
     case 'ifttt': {
       const evento = ligar ? dev.on : dev.off;
@@ -537,7 +539,17 @@ async function executar(dev, ligar){
         alarm_control_panel: { on: 'alarm_arm_home', off: 'alarm_disarm' }
       };
       const servico = (SERVICOS[dominio] || { on: 'turn_on', off: 'turn_off' })[ligar ? 'on' : 'off'];
-      await ha.chamarServico(dominio, servico, { entity_id: dev.entityId });
+      if (Object.keys(ajustes).length) {
+        const atual = await ha.estado(dev.entityId);
+        const modos = atual?.attributes?.supported_color_modes;
+        if (Array.isArray(modos) && modos.length) {
+          if (ajustes.rgb_color && !modos.some(m => ['hs','xy','rgb','rgbw','rgbww'].includes(m)))
+            throw new Error('Esta lâmpada não aceita cores RGB.');
+          if (ajustes.brightness_pct && modos.every(m => m === 'onoff'))
+            throw new Error('Esta lâmpada não permite ajustar o brilho.');
+        }
+      }
+      await ha.chamarServico(dominio, servico, { entity_id: dev.entityId, ...ajustes });
       const depois = await ha.estado(dev.entityId).catch(() => null);
       dev._confirmado = !!(depois && (
         (ligar && ['on','locked','open','armed_home','heat','cool','auto'].includes(depois.state)) ||
@@ -552,7 +564,7 @@ async function executar(dev, ligar){
     }
     case 'zigbee2mqtt': {
       if (!dev.nomeZigbee) throw new Error('Dispositivo sem nomeZigbee: ' + dev.nome);
-      await mqttPublicar('zigbee2mqtt/' + dev.nomeZigbee + '/set', JSON.stringify({ state: ligar ? 'ON' : 'OFF' }));
+      await mqttPublicar('zigbee2mqtt/' + dev.nomeZigbee + '/set', JSON.stringify({ state: ligar ? 'ON' : 'OFF', ...ajustes }));
       return 'Zigbee2MQTT · ' + dev.nomeZigbee;
     }
     case 'shelly': {
@@ -568,7 +580,7 @@ async function executar(dev, ligar){
       if (!dev.luzId) throw new Error('Dispositivo Hue sem luzId: ' + dev.nome);
       const { Hue } = moduloIntegracao('hue');
       const hue = new Hue({ host: cfg.hue.ip, username: cfg.hue.usuario });
-      const depois = await hue.definirLuz(dev.luzId, { on: ligar, ...(ligar && dev.brilho ? { bri: dev.brilho } : {}) });
+      const depois = await hue.definirLuz(dev.luzId, { on: ligar, ...(ligar && dev.brilho && !Object.keys(ajustes).length ? { bri: dev.brilho } : {}), ...ajustes });
       dev._confirmado = !!(depois && depois.ligado === ligar);
       return 'Hue · luz ' + dev.luzId;
     }
@@ -576,7 +588,7 @@ async function executar(dev, ligar){
       if (!dev.ip || !dev.entidadeId) throw new Error('ESPHome sem ip/entidadeId: ' + dev.nome);
       const { ClienteESPHome } = moduloIntegracao('esphome');
       const esp = new ClienteESPHome({ host: dev.ip, porta: dev.porta || 80 });
-      await esp.comandar(dev.tipoEntidade || 'switch', dev.entidadeId, ligar ? 'turn_on' : 'turn_off');
+      await esp.comandar(dev.tipoEntidade || 'switch', dev.entidadeId, ligar ? 'turn_on' : 'turn_off', ajustes);
       return 'ESPHome · ' + dev.entidadeId;
     }
     case 'kasa': {
@@ -1212,7 +1224,7 @@ const manifesto = () => JSON.stringify({
 });
 
 const SERVICE_WORKER = `
-const CACHE = 'hub-v7';
+const CACHE = 'hub-v8';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([
     '/', '/manifest.webmanifest', '/icone.png',
@@ -1528,18 +1540,23 @@ const servidor = http.createServer(async (req, res) => {
       const dispositivo = corpo.dispositivo || corpo.id;
       const acao = corpo.acao || corpo.action;
       if (!dispositivo) return responder(res, 400, { erro:'Dispositivo obrigatório' });
-      if (!['on','off','toggle',true,false].includes(acao))
-        return responder(res, 400, { erro:'Ação precisa ser on, off ou toggle' });
+      if (!['on','off','toggle','luz',true,false].includes(acao))
+        return responder(res, 400, { erro:'Ação precisa ser on, off, toggle ou luz' });
       const dev = cfg.dispositivos.find(d => d.nome === dispositivo || d.id === dispositivo);
       if (!dev) return responder(res, 404, { erro:'Dispositivo não encontrado: ' + dispositivo });
-      const ligar = acao === 'toggle' ? !estado[dev.nome] : (acao === 'on' || acao === true);
-      const via = await executar(dev, ligar);
+      let ajustes;
+      if (acao === 'luz') {
+        try { ajustes = parametrosLuz(dev, corpo); }
+        catch (erro) { return responder(res, 400, { erro: erro.message }); }
+      }
+      const ligar = acao === 'toggle' ? !estado[dev.nome] : (acao === 'luz' || acao === 'on' || acao === true);
+      const via = await executar(dev, ligar, ajustes);
       estado[dev.nome] = ligar; salvarEstado();
       transmitir('estado', { estado, dispositivos: dispositivosPublicos() });
       adicionarHistorico(`${dev.nome} ${ligar ? 'ligado' : 'desligado'} · ${via}`, 'Web (' + papel + ')');
       registrar(dev.nome, ligar ? 'ligado' : 'desligado', '·', via);
       return responder(res, 200, { ok:true, via, ligado: ligar, dispositivo: dev.nome,
-        confirmado: dev.via === 'shelly' ? true : !!dev._confirmado });
+        confirmado: acao !== 'luz' && (dev.via === 'shelly' || !!dev._confirmado) });
     }
 
     /* Assistente de Inteligência Artificial */

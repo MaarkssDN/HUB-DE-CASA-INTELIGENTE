@@ -1122,3 +1122,51 @@ body:not(.alto-contraste) input:focus-visible { caret-color: var(--ink-pink); }
   .scene-tile:enabled:hover .scene-emoji { transform: scale(1.12) rotate(-8deg); }
   :is(.btn,.rk-btn,.icon-btn,.rocker-btn):enabled:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgb(102 61 228 / .22); }
 }
+
+/* Luzes reguláveis */
+.light-actions { display: flex; gap: 5px; width: 100%; }
+.light-actions button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 46px;
+  padding: 3px;
+  font-weight: 700;
+  font-size: .8125rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--c-amber-border);
+  color: var(--c-amber);
+  background: var(--c-amber-bg);
+}
+.light-actions [data-light="cor"] { background: var(--c-sky-bg); color: var(--c-sky); border-color: var(--c-sky-border); }
+.light-actions button:hover { border-color: currentColor; }
+#light-title { overflow-wrap: anywhere; font-size: 1.1rem; }
+#light-modal .btn, #light-close { min-height: 46px; min-width: 46px; }
+#light-modal .modal-body { gap: 12px; }
+#light-note { margin: 0; font-size: .875rem; }
+#light-brightness label, .light-custom { font-weight: 700; }
+#light-percent { color: var(--c-sky); font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#light-range { width: 100%; min-height: 48px; margin: 8px 0; accent-color: var(--c-sky); }
+.light-levels, #light-swatches { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 6px; }
+.light-levels .btn { padding: 0; }
+#light-swatches button {
+  background: var(--amostra);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  min-height: 48px;
+  margin: 3px;
+}
+#light-swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--text-primary); }
+.light-custom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+#light-picker { border-radius: var(--radius-pill); border: 1px solid var(--c-sky-border); background: var(--bg-input); width: 68px; min-width: 52px; min-height: 46px; padding: 3px; cursor: pointer; }
+#light-picker::-webkit-color-swatch-wrapper { padding: 0; }
+#light-picker::-webkit-color-swatch { border-radius: var(--radius-pill); border: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #light-swatches button[aria-pressed="true"] { animation: conectar .28s var(--ease-out); }
+}
+@media (max-width: 780px) {
+  .so-controles .light-actions button { flex-direction: column; gap: 1px; min-height: 49px; }
+  .so-controles .device-card-inner:has(.light-actions) { gap: 8px; }
+}
