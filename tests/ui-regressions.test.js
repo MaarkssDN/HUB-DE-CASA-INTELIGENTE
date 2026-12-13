@@ -82,8 +82,22 @@ test('UI Design Tokens: src/design/tokens.css contém temas Dark, Light e Alto C
   assert.ok(TOKENS_CSS.includes('prefers-reduced-motion'), 'Tokens de movimento reduzido ausentes');
 });
 
-test('UI Ponte: rota /design/tokens.css e cache SW v4 configurados em ponte.js', () => {
+test('UI Tema Cromático: cards Spotify (verde), Roku (roxo), Amazon Music (azul) e fontes sem preto/branco', () => {
+  assert.ok(INDEX_HTML.includes('class="panel-group card-spotify"'), 'Card verde do Spotify ausente');
+  assert.ok(INDEX_HTML.includes('class="panel-group card-amazon"'), 'Card azul do Amazon Music ausente');
+  assert.ok(INDEX_HTML.includes('class="panel-group card-roku"'), 'Card roxo da Roku ausente');
+  const textTokens = [...TOKENS_CSS.matchAll(/--text[^:]*:\s*([^;]+);/g)].map((m) => m[1].trim().toLowerCase());
+  assert.ok(textTokens.length >= 6, 'Tokens de texto cromáticos ausentes');
+  for (const cor of textTokens) {
+    assert.notEqual(cor, '#fff', 'Cor de texto branca pura proibida');
+    assert.notEqual(cor, '#ffffff', 'Cor de texto branca pura proibida');
+    assert.notEqual(cor, '#000', 'Cor de texto preta pura proibida');
+    assert.notEqual(cor, '#000000', 'Cor de texto preta pura proibida');
+  }
+});
+
+test('UI Ponte: rota /design/tokens.css e cache SW v5 configurados em ponte.js', () => {
   const ponteSrc = fs.readFileSync(path.join(RAIZ, 'ponte.js'), 'utf8');
   assert.ok(ponteSrc.includes("rota === '/design/tokens.css'"), 'Rota /design/tokens.css ausente em ponte.js');
-  assert.ok(ponteSrc.includes('hub-v4'), 'Versão de cache hub-v4 ausente em ponte.js');
+  assert.ok(ponteSrc.includes('hub-v5'), 'Versão de cache hub-v5 ausente em ponte.js');
 });

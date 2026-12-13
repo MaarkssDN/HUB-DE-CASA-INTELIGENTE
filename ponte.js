@@ -1202,7 +1202,7 @@ const manifesto = () => JSON.stringify({
   description: 'Controle inteligente da casa: luzes, TV, música, automações e IA.',
   start_url: '/', scope: '/',
   display: 'standalone', orientation: 'any',
-  background_color: '#0b0d10', theme_color: '#0b0d10',
+  background_color: '#0c142c', theme_color: '#0c142c',
   lang: 'pt-BR',
   icons: [
     { src:'/icone.png', sizes:'512x512', type:'image/png', purpose:'any' },
@@ -1211,7 +1211,7 @@ const manifesto = () => JSON.stringify({
 });
 
 const SERVICE_WORKER = `
-const CACHE = 'hub-v4';
+const CACHE = 'hub-v5';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/', '/design/tokens.css', '/manifest.webmanifest', '/icone.png']))
     .then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
