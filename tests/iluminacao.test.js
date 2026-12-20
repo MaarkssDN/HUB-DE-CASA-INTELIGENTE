@@ -11,6 +11,15 @@ test('Luz: converte brilho e cor na escala de cada integração', () => {
     { brightness: 152, color: { hex: '#00ff00' } });
   assert.deepEqual(parametrosLuz({ via: 'esphome', tipoEntidade: 'light' }, ajuste),
     { brightness: 153, r: 0, g: 255, b: 0 });
+  assert.deepEqual(parametrosLuz({ via: 'tuya', nome: 'Lâmpada Izy Sala', codigo: 'switch_led' }, ajuste), {
+    commands: [
+      { code: 'work_mode', value: 'colour' },
+      { code: 'colour_data_v2', value: { h: 120, s: 1000, v: 600 } }
+    ]
+  });
+  assert.deepEqual(parametrosLuz({ via: 'tuya', nome: 'Lâmpada Positivo' }, { brilho: 50 }), {
+    commands: [{ code: 'bright_value_v2', value: 505 }]
+  });
 });
 
 test('Luz: não envia campos ausentes nem converte interruptores em lâmpadas RGB', () => {
@@ -20,4 +29,6 @@ test('Luz: não envia campos ausentes nem converte interruptores em lâmpadas RG
   assert.deepEqual(recursosLuz({ via: 'home-assistant', entityId: 'switch.luz' }), []);
   assert.deepEqual(recursosLuz({ via: 'esphome', tipoEntidade: 'switch' }), []);
   assert.deepEqual(recursosLuz({ via: 'zigbee2mqtt', nome: 'Tomada' }), []);
+  assert.deepEqual(recursosLuz({ via: 'tuya', nome: 'Tomada Positivo', codigo: 'switch_1' }), []);
+  assert.deepEqual(recursosLuz({ via: 'tuya', nome: 'Lâmpada Izy', codigo: 'switch_led' }), ['brilho', 'cor']);
 });
